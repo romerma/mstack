@@ -1,8 +1,11 @@
+import { realpathSync } from "node:fs";
+import { join } from "node:path";
+
 import { git, gitExit } from "./git.ts";
 import type { ClosingCheck, ClosingProblem } from "./closing.ts";
 import { differsFromWorkingTree, heldCodeDiff, nameList, RUN_FROM_A_COPY, type CodeDiff } from "./mutation.ts";
 import { gitDirOf, lockExistsIn, shellWord } from "./mutation-lock.ts";
-import { isMstackCheckout, type Store } from "./paths.ts";
+import { isMstackCheckout, STORE_DIR, type Store } from "./paths.ts";
 import type { PathClass } from "./pathclass.ts";
 import { scopeClass } from "./size.ts";
 import type { Item, State } from "./state.ts";
@@ -182,14 +185,59 @@ export function rowHolds(store: Store, item: Item, row: MutationRow, judge: Judg
   return { holds: true };
 }
 
-/** The item's mutation rows in this store's `verification.tsv`; an unreadable file gives none. */
+/** A path compared as the filesystem names it: real, so `/tmp` and `/private/tmp` are one. */
+function real(path: string): string {
+  try {
+    return realpathSync(path);
+  } catch {
+    return path;
+  }
+}
+
+/**
+ * R12, Terms: the `verification.tsv` of this store, then of the store at the same
+ * place in every other worktree of the repository, from `git worktree list
+ * --porcelain -z` (fields ended by a NUL, a record by an empty field). A record
+ * with a `prunable` line, a bare one, and this worktree's own are left out. When
+ * git cannot list the worktrees, this store's file alone.
+ */
+export function storesRead(store: Store): string[] {
+  const files = [store.verification];
+  const where = git(store, ["rev-parse", "--show-toplevel", "--show-prefix"], { raw: true });
+  const listed = git(store, ["worktree", "list", "--porcelain", "-z"], { raw: true });
+  const [top, prefix] = where === null ? [] : where.split("\n");
+  if (top === undefined || top === "" || prefix === undefined || listed === null) return files;
+  const here = real(top);
+  let record: string[] = [];
+  const records: string[][] = [];
+  for (const field of listed.split("\0")) {
+    if (field !== "") {
+      record.push(field);
+      continue;
+    }
+    if (record.length > 0) records.push(record);
+    record = [];
+  }
+  if (record.length > 0) records.push(record);
+  for (const fields of records) {
+    const path = fields.find((f) => f.startsWith("worktree "))?.slice("worktree ".length);
+    if (path === undefined || fields.some((f) => f === "bare" || f === "prunable" || f.startsWith("prunable "))) continue;
+    if (real(path) === here) continue;
+    files.push(join(path, prefix, STORE_DIR, "verification.tsv"));
+  }
+  return files;
+}
+
+/** The item's mutation rows in the stores read; a file that is missing or cannot be read gives none. */
 function rowsOf(store: Store, slug: string): MutationRow[] {
   const outcomes: ReadonlySet<string> = new Set(MUTATION_OUTCOMES);
-  let records: Record<string, string>[];
-  try {
-    records = readRecords(store.verification);
-  } catch {
-    return [];
+  const records: Record<string, string>[] = [];
+  for (const file of storesRead(store)) {
+    try {
+      records.push(...readRecords(file));
+    } catch {
+      // R12: no rows and no failure; this store's own unreadable file is the verification check's to report.
+    }
   }
   return records
     .map((r, order) => ({

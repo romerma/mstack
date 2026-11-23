@@ -1,0 +1,131 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+
+import { storeAt } from "../src/paths.ts";
+import { git, put, SPAWN_TEST } from "./mutation-fixture.ts";
+import { gate, killedRun, setItem, shout, storeCommit, withCloseRepo, type CloseRepo } from "./mutation-close-fixture.ts";
+
+/**
+ * Item 100, task 1.5: the closing check reads the mutation rows of every worktree
+ * of the repository (R12), each judged against the checkout that closes, and a
+ * record git calls prunable is not read.
+ */
+
+/** `feat/greet` checked out in a linked worktree under the scratch directory, the main checkout on `main`. */
+function linked(r: CloseRepo): CloseRepo {
+  storeCommit(r);
+  git(r.root, "switch", "-q", "main");
+  const wt = join(r.scratch, "wt");
+  git(r.root, "worktree", "add", "-q", wt, "feat/greet");
+  return { ...r, root: wt, store: storeAt(wt) };
+}
+
+/** The main checkout's lines about the check, while `hidden` (another worktree's file) is moved aside: it must report the item. */
+function heldWithout(r: CloseRepo, hidden: string): void {
+  renameSync(hidden, `${hidden}.aside`);
+  try {
+    assert.ok(gate(r).lines.some((l) => l.includes("has no mutation run")), "the item is not held, so the silence proves nothing");
+  } finally {
+    renameSync(`${hidden}.aside`, hidden);
+  }
+}
+
+test("R12 a run in a linked worktree answers the check in the main checkout after a merge commit, and after a fast-forward with an untracked notes.txt there", SPAWN_TEST, async () => {
+  for (const merge of ["a merge commit", "a fast-forward"]) {
+    await withCloseRepo((r) => {
+      const wt = linked(r);
+      shout(wt);
+      killedRun(wt);
+      storeCommit(wt);
+      if (merge === "a fast-forward") {
+        put(wt.root, "notes.txt", "notes\n");
+        git(r.root, "merge", "-q", "--ff-only", "feat/greet");
+      } else {
+        git(r.root, "merge", "-q", "--no-ff", "-m", "Merge feat/greet", "feat/greet");
+      }
+      setItem(r, { status: "verifying" });
+      assert.equal(existsSync(r.store.verification) ? readFileSync(r.store.verification, "utf8").includes("mutation-") : false, false, "the main checkout has a row of its own");
+      const g = gate(r);
+      assert.deepEqual(g.lines, [], `${merge}: ${g.all}`);
+      heldWithout(r, wt.store.verification);
+    });
+  }
+});
+
+test("R12 after git worktree remove the check reports no mutation run", SPAWN_TEST, async () => {
+  await withCloseRepo((r) => {
+    const wt = linked(r);
+    shout(wt);
+    killedRun(wt);
+    storeCommit(wt);
+    git(r.root, "merge", "-q", "--no-ff", "-m", "Merge feat/greet", "feat/greet");
+    setItem(r, { status: "verifying" });
+    assert.deepEqual(gate(r).lines, []);
+    git(r.root, "worktree", "remove", wt.root);
+    assert.equal(existsSync(wt.root), false);
+    assert.ok(gate(r).lines.some((l) => l.includes("has no mutation run")), gate(r).all);
+  });
+});
+
+test("R12 a prunable worktree record's store is not read", SPAWN_TEST, async () => {
+  await withCloseRepo((r) => {
+    shout(r);
+    killedRun(r);
+    setItem(r, { status: "verifying" });
+    // A record written by hand, whose gitdir names a directory that is not there: git lists it prunable.
+    const forged = join(r.scratch, "forged");
+    mkdirSync(join(forged, ".mstack"), { recursive: true });
+    renameSync(r.store.verification, join(forged, ".mstack", "verification.tsv"));
+    const record = join(git(r.root, "rev-parse", "--absolute-git-dir"), "worktrees", "forged");
+    mkdirSync(record, { recursive: true });
+    writeFileSync(join(record, "gitdir"), `${join(forged, ".git")}\n`);
+    writeFileSync(join(record, "HEAD"), `${git(r.root, "rev-parse", "HEAD")}\n`);
+    writeFileSync(join(record, "commondir"), "../..\n");
+    assert.match(git(r.root, "worktree", "list", "--porcelain"), new RegExp(`worktree ${forged.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\n[^]*?prunable`));
+    assert.ok(gate(r).lines.some((l) => l.includes("has no mutation run")), gate(r).all);
+  });
+});
+
+test("R12 another worktree whose verification.tsv is missing or a directory gives no rows and no failure", SPAWN_TEST, async () => {
+  await withCloseRepo((r) => {
+    shout(r);
+    killedRun(r);
+    setItem(r, { status: "verifying" });
+    const wt = join(r.scratch, "wt");
+    git(r.root, "worktree", "add", "-q", "-b", "other", wt, "main");
+    const other = storeAt(wt);
+    assert.equal(existsSync(other.verification), false);
+    const before = gate(r);
+    assert.deepEqual(before.lines, [], before.all);
+    mkdirSync(other.verification);
+    const after = gate(r);
+    assert.deepEqual(after.lines, [], after.all);
+    assert.equal(after.all.split("\n").filter((l) => l.startsWith("[fail]")).length, before.all.split("\n").filter((l) => l.startsWith("[fail]")).length, after.all);
+    assert.doesNotMatch(after.all, /verification\.tsv/);
+    rmSync(other.verification, { recursive: true });
+  });
+});
+
+test("R12 R9 a linked worktree's row whose start is a commit of another repository does not hold in the main checkout after a squash, saying its start cannot be found", SPAWN_TEST, async () => {
+  await withCloseRepo((r) => {
+    const wt = linked(r);
+    shout(wt);
+    killedRun(wt);
+    storeCommit(wt);
+    const elsewhere = join(r.scratch, "elsewhere");
+    mkdirSync(elsewhere);
+    git(elsewhere, "init", "-q");
+    git(elsewhere, "-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-q", "--allow-empty", "-m", "another repository");
+    const foreign = git(elsewhere, "rev-parse", "HEAD");
+    const lines = readFileSync(wt.store.verification, "utf8").trimEnd().split("\n");
+    const last = (lines.pop() as string).split("\t");
+    writeFileSync(wt.store.verification, `${[...lines, [...last.slice(0, 6), foreign].join("\t")].join("\n")}\n`);
+    git(r.root, "merge", "-q", "--squash", "feat/greet");
+    git(r.root, "commit", "-q", "-m", "feat: shout (#1)");
+    setItem(r, { status: "verifying" });
+    const line = gate(r).lines.find((l) => l.includes("mutation run")) ?? "";
+    assert.ok(line.includes(`its start ${foreign} cannot be found`), line);
+  });
+});
