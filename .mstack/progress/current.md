@@ -7,9 +7,9 @@
 > empty template below.
 
 - **Item:** 100 mutation-closing-check (resumed 2026-11-23: the user answered Y for the receipt rule)
-- **Status:** specifying, round 5: spec revised (26 requirements, commit 2b9cdc6: the mutation row records its start), round 5 spec review running. Both forks answered (Y, A)
+- **Status:** in_progress, stage 1 of 2 (task group 1, the check); spec approved at round 5 (26 requirements)
 - **Branch:** feat/mutation-closing-check
-- **Base:** -
+- **Base:** 0edef0557b79138c2d3bc54c3c39c03f8e61a7ec
 - **Worktree:** none
 
 ## Plan
