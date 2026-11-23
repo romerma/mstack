@@ -32,6 +32,8 @@ SHA. CI green is an input to that verdict. An approving bot review is not one.
    --evidence <path> --verifier <who ran it>` if the merge SHA has not been verified yet, then
    `mstack state set <ref> --status done --closed-by "PR #N merged as <sha>"`. `closed_by` is a
    note for the next reader; the gate does not accept it in place of a verdict, and it will not
-   accept the implementer's own row either. Append to `history.md`, reset `current.md`.
+   accept the implementer's own row either. An item worked in a linked worktree is closed before
+   that worktree is removed, because `git worktree remove` deletes its mutation receipt. Append
+   to `history.md`, reset `current.md`.
 
 **Reply:** the PR, the gate's decision with its reasons, and the merge SHA.

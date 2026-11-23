@@ -19,7 +19,10 @@
   has that content; a file added after the run is not looked at, and nothing that moved after
   the run (the default branch, the base, the item's commits landing early) changes those paths.
   A base that is not a commit or a start lost after a squash is said, with the `--base` that
-  fixes it. Every problem names `verify --mutation` and the forced close. **Upgrading:** an item at `verifying` with code turns the
+  fixes it. Rows are read from the store of every worktree of the repository, a prunable record
+  left out, and judged against the checkout that closes; `/mstack:ship` closes an item before
+  its worktree is removed, since the remove deletes the receipt. Every problem names `verify
+  --mutation` and the forced close. **Upgrading:** an item at `verifying` with code turns the
   gate red until a run kills or a forced close records why, and a row written before the
   `start` column needs one new run. Getting-Started's walkthrough now runs `verify --mutation`
   before its close, and the size matrix and the feature and bug-fix playbooks say the close needs

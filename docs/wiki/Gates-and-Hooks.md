@@ -801,6 +801,13 @@ HEAD, so committing one moves HEAD and voids the receipt being committed; and a 
 another checkout would let one worktree's run stand in for a run nobody in this one ever did,
 when "somebody here actually executed it" is the entire claim.
 
+Mutation rows are the exception. The mutation closing check reads them from the
+`verification.tsv` of every worktree of the repository, a record `git worktree list` calls
+prunable left out, and judges each against this checkout's own tree, path by path, so what holds
+is this tree's content: a killed run in the linked worktree of `mstack worktree new` answers the
+close in the main checkout after the merge. A missing or unreadable file there adds no rows and
+no failure. `git worktree remove` deletes that worktree's rows, so close the item first.
+
 ### Upgrading a store that predates this
 
 A store created before this change has no `.mstack/.gitignore`, so its first `gate --full`

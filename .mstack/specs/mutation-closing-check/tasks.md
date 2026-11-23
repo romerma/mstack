@@ -212,7 +212,7 @@ unreachable.
   tests/mutation-close.test.ts` ends ` 0 fail`, the node command for `tests/mutation-merge.test.ts`
   prints `# fail 0`, and the doc-links command ends `0 broken`. (covers R3, R10)
 
-- [ ] 1.5 Rows of the other worktrees. In `src/mutation-close.ts`, add `storesRead` and read the
+- [x] 1.5 Rows of the other worktrees. In `src/mutation-close.ts`, add `storesRead` and read the
   rows of every store it names (design.md "Shape"), leaving out a record with a `prunable` line;
   each row gets R7 and R9 as a row of this store does. In `skills/ship/SKILL.md` step 7
   (`:31-35`), add one sentence: an item worked in a linked worktree is closed before that worktree
