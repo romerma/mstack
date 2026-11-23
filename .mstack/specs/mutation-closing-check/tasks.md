@@ -168,7 +168,7 @@ unreachable.
   Every git call `rowHolds` makes runs as `git --literal-pathspecs`, and "differs from the working
   tree" reads the index too (spec.md Terms). (covers R1, R2, R4, R5, R6, R7, R8, R9, R11, R18)
 
-- [ ] 1.4 The check after a merge. In `src/mutation-close.ts`, judge a row whose S is not on HEAD's
+- [x] 1.4 The check after a merge. In `src/mutation-close.ts`, judge a row whose S is not on HEAD's
   first-parent history by R10 (the working tree's differences from S kept to P, the paths that
   differ between the row's start and S, spec.md "Terms"), and report a code diff that cannot be
   computed by R3. `src/size.ts` does not change: nothing here measures a start at the close but R1's

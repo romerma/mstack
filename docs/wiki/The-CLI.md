@@ -946,6 +946,65 @@ agent `git stash` and `git restore`. The tool prints the first two, where they a
    during the run, and paths outside the lock stay. Not `git restore --source=HEAD --worktree`:
    it discards every edit made to those paths during the run.
 
+### After the merge
+
+While `rules.require_mutation_to_close` is on, an item with a base, a size other than `s`, a
+verification and a code diff closes only when the newest row of its verification that holds is
+`mutation-killed` (the `mutation` closing check, [Gates-and-Hooks](Gates-and-Hooks.md)). When a
+row holds has two cases, in the words of the acceptance as the user narrowed it:
+
+- **On the item branch and after a fast-forward**, which is the row's commit on HEAD's
+  first-parent history: a killed receipt is void on any code or test change after the run. Every
+  tracked code and test path is compared with the run's commit, in the working tree and in the
+  index.
+- **After any other merge**: a merge commit, a squash merge, a rebase merge, and the branch once
+  an amend, a rebase or a reset has moved the run's commit off its first-parent history. It holds
+  when every file the run saw still has the content the run saw, and a file added after the run
+  is not looked at. The files the run saw are the code and test paths that differ between the
+  start the row records and the run's commit, and nothing else.
+
+Nothing that moves after the run changes those paths: not the default branch, not the item's
+base, moved by hand or by `state set --base`, and not the item's own commits landing on the
+default branch early. The row's commit and its start must each be a full sha naming a commit
+here, the start in the commit's history; a file flagged `assume-unchanged` or `skip-worktree`
+voids every row; and git failing to answer never reads as "nothing changed".
+
+What that does not look at, after a merge: a test or a file of code the item adds after its run
+at a path the run had not changed, however it got there (on the branch, inside the merge
+commit, on the default branch before the item or after it), even code no run reverted; and other
+work outside those paths that changes whether the tests bite, such as a shared helper or a
+runner setting. And the voids a person would want to hold: other work fast-forwarded onto the
+default branch before the close, or the default branch merged into the branch after the run,
+since on the first-parent history every path is compared; a row written before the `start`
+column, which needs one new run, on the item's branch, or, where the row's commit is no longer
+on HEAD's first-parent history, at that commit: `git switch --detach <its commit>`, the run, then
+`git switch -` back, which works whether the branch still exists or not; a run commit pruned by
+`git gc` after a squash; a flag on a file the run did not see; and a receipt deleted with its
+worktree. Close right after the merge, as `/mstack:ship` does; for the rest, the forced close.
+
+A squash merge closed on the receipt made on the branch, from a throwaway repository (the item's
+base is a commit of the branch, so on `main` its start is lost and no run can be made there; the
+store was committed and the reviewer's row recorded between the run and the merge):
+
+```console
+$ mstack verify --mutation
+mutation: greet (1), start 4ceb8b80 (base), 1 code file(s) to revert
+...
+mutation-killed: `node --test tests/` failed without the change (exit 1; a build failure and an assertion failure look the same here)
+$ git switch -q main
+$ git merge -q --squash feat/greet
+Squash commit -- not updating HEAD
+$ git commit -q -m "feat: greet takes a loud flag (#1)"
+$ mstack gate --full
+...
+PASSED - 0 failures, 1 warning
+$ mstack gate --quiet
+$ mstack state set greet --status done --closed-by "PR #1 merged as 9d30a52"
+1 greet (done)
+  status: "verifying" -> "done"
+  closed_by: (unset) -> "PR #1 merged as 9d30a52"
+```
+
 ## version
 
 ```console

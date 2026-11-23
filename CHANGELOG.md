@@ -13,8 +13,13 @@
   `verifying` and at `state set --status done` until the newest row of its verification that
   holds is `mutation-killed`; on the item's branch a row holds while no tracked code or test path
   differs from the run's commit, in the working tree or the index, it needs a start, and a file
-  flagged `assume-unchanged` or `skip-worktree` voids every row. Every problem names `verify
-  --mutation` and the forced close. **Upgrading:** an item at `verifying` with code turns the
+  flagged `assume-unchanged` or `skip-worktree` voids every row. After a merge commit, a squash
+  merge or a rebase merge, and on a branch rewritten after the run, a row holds while every
+  file its run saw, the code and test paths between the start it records and its commit, still
+  has that content; a file added after the run is not looked at, and nothing that moved after
+  the run (the default branch, the base, the item's commits landing early) changes those paths.
+  A base that is not a commit or a start lost after a squash is said, with the `--base` that
+  fixes it. Every problem names `verify --mutation` and the forced close. **Upgrading:** an item at `verifying` with code turns the
   gate red until a run kills or a forced close records why, and a row written before the
   `start` column needs one new run. Getting-Started's walkthrough now runs `verify --mutation`
   before its close, and the size matrix and the feature and bug-fix playbooks say the close needs

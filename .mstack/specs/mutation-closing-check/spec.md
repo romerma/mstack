@@ -165,7 +165,9 @@ update-index --no-skip-worktree` or `--no-assume-unchanged` command that clears 
 commit cannot be found; that it records no start, that its start cannot be found or is not in its
 commit's history, or that no code or test path differs between its start and its commit, each
 saying that a new `mstack verify --mutation` records the start, and, where S is not on HEAD's
-first-parent history, that the run is made on the item's branch; or that git could not answer);
+first-parent history, that the run is made at its commit (`git switch --detach <S>`, the run,
+then `git switch -` back), which works after every merge shape whether the item's branch still
+exists or not (the round 5 spec review's non-blocking 2); or that git could not answer);
 only blocked rows of the joined command exist; rows exist only for another command (naming the
 newest one's command); no row exists.
 
@@ -239,9 +241,10 @@ the length and the digits before T reaches any other git command.
 - **WHEN** the only killed row has six cells, as item 42's code writes it, and nothing changed
   since the run on `feat/greet`; or the same row after `feat/greet` is squash-merged into `main`
 - **THEN** in both the row does not hold, and the gate's line says it records no start and names
-  `mstack verify --mutation`, after the squash also the item's branch; after a new run on
-  `feat/greet` (and, after the squash, `git switch main`) the gate prints no line containing
-  `mutation`
+  `mstack verify --mutation`, after the squash also `git switch --detach` and the row's commit;
+  after a new run on `feat/greet` (after the squash, with `feat/greet` deleted, at the row's
+  commit: `git switch --detach <S>`, the run, then `git switch main`) the gate prints no line
+  containing `mutation`
 
 #### Scenario: A start the run would not write
 - **WHEN** a killed row's start, in this store or in a linked worktree's, is `HEAD`; or its own
