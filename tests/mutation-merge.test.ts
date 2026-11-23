@@ -77,80 +77,6 @@ const SHAPES: [string, (r: CloseRepo) => void][] = [
   ["a rebase merge", (r) => void rebaseMerge(r)],
 ];
 
-test("R10 a merge commit, a squash merge and a rebase merge keep the receipt, main moved or not, and so do an octopus merge and an item whose file is src/[id].js after main changed src/i.js", SPAWN_TEST, async () => {
-  for (const [what, merge] of SHAPES) {
-    for (const moved of [false, true]) {
-      await withCloseRepo((r) => {
-        shout(r);
-        killedRun(r);
-        storeCommit(r);
-        if (moved) mainMoves(r);
-        merge(r);
-        holds(r, `${what}${moved ? ", main moved" : ""}`);
-      });
-    }
-  }
-  await withCloseRepo((r) => {
-    shout(r);
-    killedRun(r);
-    storeCommit(r);
-    git(r.root, "switch", "-q", "-c", "feat/other", "main");
-    put(r.root, "src/other.js", "other\n");
-    commitAll(r.root, "feat: another item");
-    git(r.root, "switch", "-q", "feat/greet");
-    mergeCommit(r, "feat/greet", "feat/other");
-    assert.equal(git(r.root, "rev-list", "--parents", "-n", "1", "HEAD").split(" ").length, 4, "not an octopus merge");
-    holds(r, "an octopus merge");
-  });
-  await withCloseRepo((r) => {
-    put(r.root, "src/[id].js", "id\n");
-    shout(r);
-    killedRun(r);
-    storeCommit(r);
-    git(r.root, "switch", "-q", "main");
-    put(r.root, "src/i.js", "i\n");
-    commitAll(r.root, "feat: src/i.js on main");
-    mergeCommit(r);
-    holds(r, "src/[id].js after main changed src/i.js");
-  });
-});
-
-test("R10 the same from a base on main, for a branch rebased onto a moved main after the run (as a branch, fast-forwarded, and squash-merged), and for an item whose only change deletes a file main added before it started", SPAWN_TEST, async () => {
-  for (const [what, merge] of SHAPES) {
-    await withCloseRepo((r) => {
-      setItem(r, { base: git(r.root, "rev-parse", "main") });
-      shout(r);
-      killedRun(r);
-      storeCommit(r);
-      mainMoves(r);
-      merge(r);
-      holds(r, `a base on main, ${what}`);
-    });
-  }
-  for (const then of ["as a branch", "fast-forwarded", "squash-merged"]) {
-    await withCloseRepo((r) => {
-      shout(r);
-      killedRun(r);
-      storeCommit(r);
-      mainMoves(r);
-      git(r.root, "rebase", "-q", "main");
-      if (then === "fast-forwarded") fastForward(r);
-      if (then === "squash-merged") squash(r);
-      holds(r, `rebased onto a moved main, ${then}`);
-    });
-  }
-  await withCloseRepo((r) => {
-    refork(r, { "src/legacy.js": "legacy\n" });
-    setItem(r, { verification: "test ! -e src/legacy.js" });
-    rmSync(join(r.root, "src/legacy.js"));
-    commitAll(r.root, "feat: drop legacy");
-    killedRun(r);
-    storeCommit(r);
-    squash(r);
-    holds(r, "an item that only deletes src/legacy.js");
-  });
-});
-
 test("R10 a test or src/extra.js committed after the run is not looked at after a merge commit, a squash or a rebase merge, nor a test added inside the merge commit, nor src/extra.js committed on main after it, nor an amend that adds the test on the branch", SPAWN_TEST, async () => {
   for (const [what, merge] of SHAPES) {
     await withCloseRepo((r) => {
@@ -356,5 +282,121 @@ test("R3 a base that is not a commit names --base, and an item with no code of i
     const based = mstack(r.root, ["state", "set", "greet", "--base", `${q}^`, "--closed-by", `squash-merged as ${q.slice(0, 8)}`]);
     assert.equal(based.code, 0, based.all);
     assert.deepEqual(gate(r).lines, []);
+  });
+});
+
+// Round 1 review of item 100, tests lens, blocking 6: the two R10 tests that built fifteen shapes
+// in one test each (20 s and 17 s unloaded, timed out at 90 s under a load of 30 to 47) are split,
+// one shape per test.
+
+/**
+ * After a killed run on `feat/greet` and the store committed, `land` brings the
+ * branch to `main`; the row holds there. `before` runs first, before the item's code.
+ */
+async function keptAfter(what: string, land: (r: CloseRepo) => void, before?: (r: CloseRepo) => void): Promise<void> {
+  await withCloseRepo((r) => {
+    before?.(r);
+    shout(r);
+    killedRun(r);
+    storeCommit(r);
+    land(r);
+    holds(r, what);
+  });
+}
+const onMain = (r: CloseRepo): void => setItem(r, { base: git(r.root, "rev-parse", "main") });
+/** `main` moves, then the branch is rebased onto it after the run. */
+function rebased(r: CloseRepo): void {
+  mainMoves(r);
+  git(r.root, "rebase", "-q", "main");
+}
+
+test("R10 a merge commit keeps the receipt, main unchanged since the fork", SPAWN_TEST, () => keptAfter("a merge commit", (r) => void mergeCommit(r)));
+
+test("R10 a merge commit keeps the receipt, main holding another item's code and test", SPAWN_TEST, () =>
+  keptAfter("a merge commit, main moved", (r) => {
+    mainMoves(r);
+    mergeCommit(r);
+  }));
+
+test("R10 a squash merge keeps the receipt, main unchanged since the fork", SPAWN_TEST, () => keptAfter("a squash merge", (r) => void squash(r)));
+
+test("R10 a squash merge keeps the receipt, main holding another item's code and test", SPAWN_TEST, () =>
+  keptAfter("a squash merge, main moved", (r) => {
+    mainMoves(r);
+    squash(r);
+  }));
+
+test("R10 a rebase merge keeps the receipt, main unchanged since the fork", SPAWN_TEST, () => keptAfter("a rebase merge", (r) => void rebaseMerge(r)));
+
+test("R10 a rebase merge keeps the receipt, main holding another item's code and test", SPAWN_TEST, () =>
+  keptAfter("a rebase merge, main moved", (r) => {
+    mainMoves(r);
+    rebaseMerge(r);
+  }));
+
+test("R10 an octopus merge with another branch keeps the receipt", SPAWN_TEST, () =>
+  keptAfter("an octopus merge", (r) => {
+    git(r.root, "switch", "-q", "-c", "feat/other", "main");
+    put(r.root, "src/other.js", "other\n");
+    commitAll(r.root, "feat: another item");
+    git(r.root, "switch", "-q", "feat/greet");
+    mergeCommit(r, "feat/greet", "feat/other");
+    assert.equal(git(r.root, "rev-list", "--parents", "-n", "1", "HEAD").split(" ").length, 4, "not an octopus merge");
+  }));
+
+test("R10 an item whose file is src/[id].js keeps the receipt through a merge commit after main changed src/i.js", SPAWN_TEST, () =>
+  keptAfter(
+    "src/[id].js after main changed src/i.js",
+    (r) => {
+      git(r.root, "switch", "-q", "main");
+      put(r.root, "src/i.js", "i\n");
+      commitAll(r.root, "feat: src/i.js on main");
+      mergeCommit(r);
+    },
+    (r) => put(r.root, "src/[id].js", "id\n"),
+  ));
+
+test("R10 a merge commit keeps the receipt of an item whose base is a commit of main, main moved", SPAWN_TEST, () =>
+  keptAfter("a base on main, a merge commit", (r) => {
+    mainMoves(r);
+    mergeCommit(r);
+  }, onMain));
+
+test("R10 a squash merge keeps the receipt of an item whose base is a commit of main, main moved", SPAWN_TEST, () =>
+  keptAfter("a base on main, a squash merge", (r) => {
+    mainMoves(r);
+    squash(r);
+  }, onMain));
+
+test("R10 a rebase merge keeps the receipt of an item whose base is a commit of main, main moved", SPAWN_TEST, () =>
+  keptAfter("a base on main, a rebase merge", (r) => {
+    mainMoves(r);
+    rebaseMerge(r);
+  }, onMain));
+
+test("R10 a branch rebased onto a moved main after the run keeps the receipt as a branch", SPAWN_TEST, () => keptAfter("rebased onto a moved main, as a branch", rebased));
+
+test("R10 a branch rebased onto a moved main after the run keeps the receipt once main is fast-forwarded to it", SPAWN_TEST, () =>
+  keptAfter("rebased onto a moved main, fast-forwarded", (r) => {
+    rebased(r);
+    fastForward(r);
+  }));
+
+test("R10 a branch rebased onto a moved main after the run keeps the receipt once squash-merged", SPAWN_TEST, () =>
+  keptAfter("rebased onto a moved main, squash-merged", (r) => {
+    rebased(r);
+    squash(r);
+  }));
+
+test("R10 an item whose only change deletes src/legacy.js, which main added before it started, keeps the receipt through a squash merge", SPAWN_TEST, async () => {
+  await withCloseRepo((r) => {
+    refork(r, { "src/legacy.js": "legacy\n" });
+    setItem(r, { verification: "test ! -e src/legacy.js" });
+    rmSync(join(r.root, "src/legacy.js"));
+    commitAll(r.root, "feat: drop legacy");
+    killedRun(r);
+    storeCommit(r);
+    squash(r);
+    holds(r, "an item that only deletes src/legacy.js");
   });
 });
