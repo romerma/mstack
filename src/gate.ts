@@ -5,9 +5,7 @@ import { all as decisionsFor } from "./decisions.ts";
 import { FORGED_IMPL_FIX, FORGED_SPEC_FIX, gateProblems, NO_VERDICT_FIX, NO_VERDICT_WORDS, ONLY_FAILED_FIX, ONLY_FAILED_WORDS, SELF_CLOSED_FIX, VERIFICATION_CHECK } from "./closing.ts";
 import { defaultBranch, git, headSha } from "./git.ts";
 import { readGlossary } from "./glossary.ts";
-import {
-  BY_HAND, checkLock, FOR_A_PERSON, fromLockStore, gitDirOf, lockExistsIn, liveness, LOCK_NAME, placeOf, readLock, rescueDirectories, restoreCommand, type Lock, type Place,
-} from "./mutation-lock.ts";
+import { gitDirOf, lockExistsIn, lockProblem, rescueDirectories } from "./mutation-lock.ts";
 import { runCommand } from "./run.ts";
 import { measureDiff, measureStart, resolveCommit, SMALL_MAX_FILES, SMALL_MAX_LINES } from "./size.ts";
 import { describeRow, entries as ledgerEntries, readVerdict } from "./ledger.ts";
@@ -683,38 +681,12 @@ function checkWorkspace(store: Store, report: Report): void {
  * gate is not the one anybody runs in the main checkout.
  */
 function checkMutationLock(store: Store, report: Report): void {
-  const held = readLock(store);
-  if (held !== null) {
-    const { message, fix } = lockProblem(held, join(gitDirOf(store) ?? "", LOCK_NAME), placeOf(store));
-    report.fail(message, fix);
-  }
+  const held = lockProblem(store);
+  if (held !== null) report.fail(held.message, held.fix);
   const common = git(store, ["rev-parse", "--path-format=absolute", "--git-common-dir"]);
   if (common === null || common === "") return;
   for (const { dir, entries } of rescueDirectories(common)) {
     report.warn(`${entries} ${entries === 1 ? "entry" : "entries"} in ${dir}: content a restore moved aside before it wrote HEAD's; compare it with the tree, then delete the directory`);
-  }
-}
-
-function lockProblem(held: NonNullable<ReturnType<typeof readLock>>, file: string, place: Place | null): { message: string; fix: string } {
-  const checked = checkLock(held, file);
-  if ("unreadable" in checked) return checked.unreadable;
-  const lock: Lock = checked.lock;
-  const alive = liveness(lock);
-  const what = `the mutation lock ${file} is held by pid ${lock.pid} on ${lock.host}, started ${lock.startedAt}, ${lock.entries.length} path(s)`;
-  // A lock whose store no restore takes (item 101, A3) gets the by-hand way out instead of a line that loops.
-  const way = fromLockStore(restoreCommand(lock.cli), lock, place);
-  const byHand = "none" in way ? `${way.none}; ${FOR_A_PERSON}: ${BY_HAND}` : "";
-  switch (alive.state) {
-    case "running":
-      return { message: `${what}: the run is running (${alive.reason})`, fix: "wait for it to end; the lock goes when it finishes" };
-    case "not-running":
-      return { message: `${what}: the run is not running (${alive.reason})`, fix: "line" in way ? `${way.lead}run ${way.line}` : byHand };
-    case "unknown":
-      return {
-        message: `${what}: whether the run is running cannot be told (${alive.reason})`,
-        // It may be alive elsewhere: wait first, as R1 says (round 1 review of item 101, non-blocking 5).
-        fix: "line" in way ? `${way.lead}run ${way.line} where the run started (host ${lock.host}); or by hand: ${BY_HAND}` : `wait for it to end; ${byHand}`,
-      };
   }
 }
 

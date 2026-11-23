@@ -8,6 +8,7 @@ import * as fanout from "./fanout.ts";
 import { EXIT, evaluate, fetchPr } from "./mergegate.ts";
 import { closingProblems, R_TO_TEST_CHECK, VERIFICATION_CHECK } from "./closing.ts";
 import { MUTATION_CHECK } from "./mutation-close.ts";
+import { lockProblem } from "./mutation-lock.ts";
 import { itemLabel, runGate } from "./gate.ts";
 import { defaultBranch, headSha } from "./git.ts";
 import * as hooklog from "./hooklog.ts";
@@ -817,6 +818,12 @@ function cmdState(argv: readonly string[]): number {
         // is the requirement-with-an-escape-hatch shape, and it was reproduced
         // before this guard existed.
         if (values.status === "done" && item.status !== "done") {
+          // A mutation run has this checkout's code reverted, or left it so: what
+          // the closing checks would judge is not the item's code, and the
+          // mutation check says nothing while the lock exists. Refused whatever
+          // --force and the rule say, in the gate's own line (item 100, R21).
+          const held = lockProblem(store);
+          if (held !== null) throw new UserError(held.message, held.fix);
           const problems = closingProblems(store, state, item);
           const stuck = problems.find((p) => !p.overridable);
           if (stuck !== undefined) {

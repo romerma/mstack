@@ -851,6 +851,38 @@ export function checkLock(held: NonNullable<LockRead>, file: string): CheckedLoc
   return { lock: held.lock };
 }
 
+/**
+ * The line for this checkout's lock, or null when there is none: what it is,
+ * whether its run is running, and the way out. One function with two callers,
+ * so the two say it in the same bytes: the gate's failure (`checkMutationLock`,
+ * item 42's R27) and the refusal of `state set --status done` (item 100, R21).
+ */
+export function lockProblem(store: Store): { readonly message: string; readonly fix: string } | null {
+  const held = readLock(store);
+  if (held === null) return null;
+  const file = join(gitDirOf(store) ?? "", LOCK_NAME);
+  const checked = checkLock(held, file);
+  if ("unreadable" in checked) return checked.unreadable;
+  const lock: Lock = checked.lock;
+  const alive = liveness(lock);
+  const what = `the mutation lock ${file} is held by pid ${lock.pid} on ${lock.host}, started ${lock.startedAt}, ${lock.entries.length} path(s)`;
+  // A lock whose store no restore takes (item 101, A3) gets the by-hand way out instead of a line that loops.
+  const way = fromLockStore(restoreCommand(lock.cli), lock, placeOf(store));
+  const byHand = "none" in way ? `${way.none}; ${FOR_A_PERSON}: ${BY_HAND}` : "";
+  switch (alive.state) {
+    case "running":
+      return { message: `${what}: the run is running (${alive.reason})`, fix: "wait for it to end; the lock goes when it finishes" };
+    case "not-running":
+      return { message: `${what}: the run is not running (${alive.reason})`, fix: "line" in way ? `${way.lead}run ${way.line}` : byHand };
+    case "unknown":
+      return {
+        message: `${what}: whether the run is running cannot be told (${alive.reason})`,
+        // It may be alive elsewhere: wait first, as R1 says (round 1 review of item 101, non-blocking 5).
+        fix: "line" in way ? `${way.lead}run ${way.line} where the run started (host ${lock.host}); or by hand: ${BY_HAND}` : `wait for it to end; ${byHand}`,
+      };
+  }
+}
+
 /** Is there anything at the lock's name in this git directory? Only the name counts, not what it holds. */
 export function lockExistsIn(gitDir: string): boolean {
   try {
