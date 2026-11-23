@@ -110,13 +110,15 @@ test("R2 the tree moved during the baseline", SPAWN_TEST, async () => {
   });
 });
 
-test("R2 an untracked test file edited during the baseline", SPAWN_TEST, async () => {
-  const script = 'echo run >> "$1"\nif [ ! -e "$1.edited" ]; then : > "$1.edited"; echo more >> tests/new.test.ts; fi\ngrep -q new src/a.ts\n';
+// Item 100: an untracked test file now refuses the run before the baseline (its R13), so the key's untracked half is reached by code.
+test("R2 an untracked code file edited during the baseline", SPAWN_TEST, async () => {
+  const script = 'echo run >> "$1"\nif [ ! -e "$1.edited" ]; then : > "$1.edited"; echo more >> src/scratch.ts; fi\ngrep -q new src/a.ts\n';
   await withRunRepo(script, startA, editA, async (r) => {
-    put(r.root, "tests/new.test.ts", "t\n");
+    put(r.root, "src/scratch.ts", "t\n");
     const { code, text } = await go(r);
     assert.equal(code, 2, text);
-    assert.match(text, /tests\/new\.test\.ts/);
+    assert.match(text, /src\/scratch\.ts/);
+    assert.match(text, /changed during the baseline/);
     assert.deepEqual(outcomes(r), [], "a receipt or a row was written");
     nothingLeft(r);
   });

@@ -297,6 +297,16 @@ export function refusals(store: Store, state: State, item: Item | undefined, run
     };
   }
 
+  // Item 100, R13: an ignored file is left alone, so a log or a build output under an ignored path does not stop every run.
+  const loose = untrackedTests(store);
+  if (loose === null) return { message: "git could not list the untracked files", fix: "run it again; if it persists, check 'git status'" };
+  if (loose.length > 0) {
+    return {
+      message: `untracked test files in the store's root: ${some(loose)}; a kill earned by a test that is not committed would answer the closing check without that test`,
+      fix: "commit each one, or move it out of the store's root, and run it again; nothing was changed",
+    };
+  }
+
   const way = inTheWay(store.root, set.entries);
   if (way.length > 0) {
     return {
@@ -323,6 +333,14 @@ const COPY = '"${TMPDIR:-/tmp}/mstack-cli"';
  * in an mstack checkout.
  */
 export const RUN_FROM_A_COPY = `run it from a copy of the CLI outside the tree: git worktree add --detach ${COPY} HEAD, then ${COPY.slice(0, -1)}/bin/mstack" verify --mutation, then git worktree remove ${COPY}`;
+
+/** Untracked, not ignored files under the store's root that the classifier calls tests (item 100, R13); null when git cannot answer. */
+function untrackedTests(store: Store): string[] | null {
+  const others = nameList(store, ["ls-files", "--others", "--exclude-standard", "-z"]);
+  if (others === null) return null;
+  const scope = scopeClass(store);
+  return others.filter((p) => scope(p) === "test");
+}
 
 /** `git --literal-pathspecs <args>` whose output is names each ended by a NUL; null when git cannot answer. */
 export function nameList(store: Store, args: readonly string[]): string[] | null {

@@ -398,3 +398,43 @@ test("R1 an operation in progress in a linked worktree refuses there and not in 
     }
   });
 });
+
+// Item 100, R13 of .mstack/specs/mutation-closing-check/spec.md.
+test("R13 an untracked test file refuses the run, naming it and saying to move it out of the store's root, never .gitignore, and writes nothing", SPAWN_TEST, () => {
+  withBox((box) => {
+    const root = box.store.root;
+    const start = started(box);
+    put(root, "src/a.ts", "a2\n");
+    commitAll(root, "the item");
+    put(root, "tests/new.test.mjs", "t\n");
+    const { st, it } = active(start);
+    const r = refused(refuse(box, st, it), /tests\/new\.test\.mjs/);
+    assert.match(r.message, /untracked test file/);
+    assert.match(r.message, /a kill earned by a test that is not committed would answer the closing check without that test/);
+    assert.match(r.fix, /commit each one, or move it out of the store's root/);
+    assert.doesNotMatch(`${r.message} ${r.fix}`, /\.gitignore/);
+    for (let i = 0; i < 11; i++) put(root, `tests/more${String(i).padStart(2, "0")}.test.mjs`, "t\n");
+    const many = refused(refuse(box, st, it), /untracked test file/);
+    assert.match(many.message, / and 2 more/);
+  });
+});
+
+test("R13 an ignored test file, an ignored dist/greet.test.js and an untracked code file do not refuse the run", SPAWN_TEST, () => {
+  withBox((box) => {
+    const root = box.store.root;
+    put(root, ".gitignore", "tests/out.log\ndist/\n");
+    const start = started(box);
+    put(root, "src/a.ts", "a2\n");
+    commitAll(root, "the item");
+    put(root, "tests/out.log", "log\n");
+    put(root, "notes.txt", "notes\n");
+    const { st, it } = active(start);
+    assert.equal(refuse(box, st, it), null, "an ignored test log or an untracked notes.txt refused the run");
+    rmSync(join(root, "tests/out.log"));
+    rmSync(join(root, "notes.txt"));
+    put(root, "dist/greet.test.js", "built\n");
+    assert.equal(refuse(box, st, it), null, "an ignored build output refused the run");
+    put(root, "src/scratch.ts", "scratch\n");
+    assert.equal(refuse(box, st, it), null, "an untracked code file refused the run");
+  });
+});

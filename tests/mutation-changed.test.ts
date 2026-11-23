@@ -87,13 +87,14 @@ test("R18 a tracked test file rewritten during the run", SPAWN_TEST, async () =>
   });
 });
 
-test("R18 an untracked test file edited during the run", SPAWN_TEST, async () => {
+// Item 100: an untracked test file now refuses the run before the baseline (its R13), so (e) is reached by untracked code.
+test("R18 an untracked code file edited during the run", SPAWN_TEST, async () => {
   await withRunRepo(CHECK, startA, editA, async (r) => {
-    put(r.root, "tests/new.test.ts", "t\n");
-    const m = await mutate(r, during(() => writeFileSync(join(r.root, "tests/new.test.ts"), "t2\n")));
+    put(r.root, "src/scratch.ts", "t\n");
+    const m = await mutate(r, during(() => writeFileSync(join(r.root, "src/scratch.ts"), "t2\n")));
     assert.equal(m.code, 2, m.text);
     assert.match(m.last, CHANGED);
-    assert.match(m.last, /\(e\)[^;]*tests\/new\.test\.ts/);
+    assert.match(m.last, /\(e\)[^;]*src\/scratch\.ts/);
     assert.doesNotMatch(m.last, /\((a|b|c|d)\)/);
     assert.deepEqual(mutationRows(r), []);
   });
