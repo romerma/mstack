@@ -290,7 +290,11 @@ dropped the answer — the line that exists to make a write visible, showing no 
 field where this command silently un-answers a fork.
 
 `--clear` takes `description`, `source`, `verification`, `decision-required`, `sdd`, `size`,
-`closed-by` and `seams`; `base` is refused, for the reason under "Size and base" below. `acceptance` is not among them (the gate fails an item with no criteria, so
+`closed-by` and `seams`; `base` is refused, for the reason under "Size and base" below, and so
+is `closed-by` while the note starts with the marker a forced close leaves (`closed ...
+(forced): `, under the requirement-to-test table in [Gates and hooks](Gates-and-Hooks.md#what-mstack-gate-checks)), the one record
+that the close was forced; a later `--closed-by` replaces the words after the marker and keeps
+it. `acceptance` is not among them (the gate fails an item with no criteria, so
 replace them instead), and `--slug` is refused outright, because it names the branch, the spec
 directory, the progress files and every ledger and decision row already written for the item,
 and none of those move with it. Two instructions for one field in one command (`--description

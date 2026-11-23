@@ -22,7 +22,12 @@
   fixes it. Rows are read from the store of every worktree of the repository, a prunable record
   left out, and judged against the checkout that closes; `/mstack:ship` closes an item before
   its worktree is removed, since the remove deletes the receipt. Every problem names `verify
-  --mutation` and the forced close. `verify --mutation` now refuses while an untracked, not
+  --mutation` and the forced close. A close forced past it stores `closed without a killed
+  mutation receipt (forced): ` in `closed_by` and prints `forced: closed without a killed
+  mutation receipt - ` with the check's messages; a close forced past more than one check names
+  each, in its marker and on a line of its own (`closed unverified and without a killed mutation
+  receipt (forced): `), the three markers of before are unchanged, and `--clear closed-by` on a
+  note that starts with a marker exits 2. `verify --mutation` now refuses while an untracked, not
   ignored test file is in the store's root, since a kill it earned would answer the close
   without that test: commit it or move it out of the store's root. **Upgrading:** an item at
   `verifying` with code turns the gate red until a run kills or a forced close records why, and

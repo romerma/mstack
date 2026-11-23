@@ -456,7 +456,13 @@ Walking the lines that carry the weight:
   `state.json` stores `closed without a good requirement-to-test table (forced): bye is checked
   by hand in the demo`. A verification that did not run keeps its own words,
   `closed unverified (forced):`, and a close past both says `closed unverified and without a
-  good requirement-to-test table (forced):`.
+  good requirement-to-test table (forced):`. A close past the mutation receipt (below) says
+  `closed without a killed mutation receipt (forced):`, and a close past more than one check names
+  each, in that order, as `a and b` or `a, b and c`: past the verification and the mutation
+  receipt, `closed unverified and without a killed mutation receipt (forced):`. Each check
+  overridden prints its own `forced:` line with its own messages. A later `--closed-by` replaces
+  the words after the marker and keeps it, and `--clear closed-by` on a note that starts with
+  one exits 2 and writes nothing.
 
 - **The review budget** is a closing check too (`review-budget`, `src/budget.ts`), held at every
   active status and again at `state set --status done`, for an item with a `base` only (an item
@@ -551,7 +557,9 @@ Walking the lines that carry the weight:
   a run of another command and no run are each said in their own words. The gate says nothing
   of it while this checkout's mutation lock exists, since the lock's line is then the failure
   that matters. Every problem is overridable: the way out is the run, or `--force --closed-by`,
-  which keeps the reason in `closed_by`. When a row holds is in [The-CLI](The-CLI.md#verify).
+  which keeps the reason in `closed_by` behind `closed without a killed mutation receipt
+  (forced): ` and prints `forced: closed without a killed mutation receipt - ` with the check's
+  messages. When a row holds is in [The-CLI](The-CLI.md#verify).
   From a throwaway repository, an item at `verifying` with code and no run (of the gate's output,
   only the failure is shown):
 
@@ -766,7 +774,7 @@ the whole design. The eleven rules that make it hold:
 | The fingerprint is computed once per gate, not twice | It was computed once for the `unknown` warning and again inside the check, doubling the content hashing on the path that runs at the end of every turn. It is also why the `/dev/zero` link cost ten seconds rather than five: two timeouts, not one |
 | The **last** run at a commit wins, not the best | A suite that passed and was then re-run red is red. "Best" is how a stale pass survives a broken build |
 | It is demanded from `verifying`, and nowhere earlier | This rides the `Stop` hook, which fires at the end of every turn. Held from `in_progress` it would go red after every commit for the whole phase where most commits happen, and a gate that is red for a normal mid-session state is a gate someone switches off. `verifying -> done` is the only legal transition into `done`, so `verifying` is the earliest status that is also sufficient (`src/lifecycle.ts`) |
-| `state set --status done` re-checks at the transition | Without it the requirement has a one-command way around it: `done` is not an active status, so relabelling the item makes the gate stop looking and a store that was red a second ago goes green. `--force` still closes it — and now only with `--closed-by`, whose reason is stored in `state.json` prefixed `closed unverified (forced):` (or `closed without a good requirement-to-test table (forced):` when the table was the check overridden), because an override that leaves nothing behind is the `closed_by` shape this plugin already had to fix once |
+| `state set --status done` re-checks at the transition | Without it the requirement has a one-command way around it: `done` is not an active status, so relabelling the item makes the gate stop looking and a store that was red a second ago goes green. `--force` still closes it — and now only with `--closed-by`, whose reason is stored in `state.json` prefixed `closed unverified (forced):` (or `closed without a good requirement-to-test table (forced):` when the table was the check overridden, `closed without a killed mutation receipt (forced):` for the mutation receipt, and each check named when there were more), because an override that leaves nothing behind is the `closed_by` shape this plugin already had to fix once |
 | An unreadable receipt file is a failure, never a pass | `receipts` reads a file, a read throws, and the hook wrapper catches every throw and exits 0 by design — so an unreadable `verification.tsv` produced zero bytes and exit 0 from `mstack hook stop`, byte-identical to a green gate, and threw `mstack gate` out mid-run so the workspace section and the summary never happened. The trigger is not exotic: this is the one store file a clone never recreates and whose ownership is purely local |
 
 Seven of those eleven came from review, over three rounds. The first version shipped its own

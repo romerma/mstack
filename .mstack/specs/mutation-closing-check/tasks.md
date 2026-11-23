@@ -259,7 +259,7 @@ unreachable.
 
 ## 2. The done transition
 
-- [ ] 2.1 The forced close. In `src/cli.ts`, replace the choice of marker (`:774-775`) with
+- [x] 2.1 The forced close. In `src/cli.ts`, replace the choice of marker (`:774-775`) with
   `forcedMarker(checks)` over the overridden checks, list the seven markers in `FORCED_MARKERS`
   (`:299`), print one forced line per overridden check (`:808-818`), the mutation one `  forced:
   closed without a killed mutation receipt - <messages>`, make the hint without `--closed-by`
