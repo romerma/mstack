@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
+import { randomUUID } from "node:crypto";
 import { lstatSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -12,6 +13,7 @@ import {
   PROJECT_TARGET,
   receipts,
   record,
+  recordMutation,
   status,
   treeId,
   UNKNOWN_TREE,
@@ -582,6 +584,25 @@ test("setup writes a store .gitignore, because a committed receipt voids itself"
       body.split("\n").filter((line) => line !== "" && !line.startsWith("#")),
       ["verification.tsv", "hook-errors.log"],
     );
+  } finally {
+    sb.dispose();
+  }
+});
+
+// Item 100, R26 and the round 5 spec review's non-blocking 1: the first write by this code widens
+// the header in place, so every append goes through the store's lock.
+test("R26 a receipt and a mutation row are appended under the store's lock: while a live process holds it, each waits, is refused, and the file is unchanged", { timeout: 90_000 }, () => {
+  const sb = sandbox();
+  try {
+    record(sb.store, { target: PROJECT_TARGET, sha: sb.sha, command: "true", outcome: "passed", tree: CLEAN_TREE });
+    const before = readFileSync(sb.store.verification, "utf8");
+    writeFileSync(`${sb.store.verification}.lock`, `${process.pid} ${randomUUID()}\n`);
+    assert.throws(() => record(sb.store, { target: PROJECT_TARGET, sha: sb.sha, command: "true", outcome: "passed", tree: CLEAN_TREE }), /verification\.tsv\.lock is held by pid/);
+    assert.throws(
+      () => recordMutation(sb.store, { target: "storage-layer", sha: sb.sha, command: "true", outcome: "mutation-killed", tree: "mutation:0", start: sb.sha }),
+      /verification\.tsv\.lock is held by pid/,
+    );
+    assert.equal(readFileSync(sb.store.verification, "utf8"), before);
   } finally {
     sb.dispose();
   }

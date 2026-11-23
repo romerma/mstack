@@ -4,7 +4,7 @@ import { join } from "node:path";
 
 import { git } from "./git.ts";
 import type { Store } from "./paths.ts";
-import { append, cell, readRecords } from "./tsv.ts";
+import { append, cell, readRecords, withLock } from "./tsv.ts";
 import type { Item, State } from "./state.ts";
 
 /**
@@ -33,16 +33,21 @@ import type { Item, State } from "./state.ts";
  *
  * ## Concurrency, stated rather than implied away
  *
- * `record` appends without `withLock`, unlike `decisions.add`, so it shares
- * `ensureHeader`'s check-then-write window with `ledger.record`, which calls the
- * same helper the same way. Locking one of the two would leave the codebase
- * inconsistent about a race present in both. Review probed it with eight
- * concurrent `gate --full` runs against a store with no receipt file and lost
- * nothing, 8 rows of 8, so this stops at rung 3: a walked window, not an
- * observed loss. Losing a row is fail-closed — the gate then demands a re-run.
+ * `record` and `recordMutation` append under `withLock`, as `decisions.add`
+ * does. `ensureHeader` widens an existing header by reading the file and writing
+ * it back, so a row another process appends in between is lost. That window was
+ * dormant while the header stayed the same length; item 100 adds `start`, so
+ * every store opens it once, at the first write by a CLI that knows the column.
+ * The round 5 spec review of item 100 lost a row there in 3 of 40 trials with two
+ * such writers on a 20000-row file. Under the lock two writers of this code are
+ * serialised; a CLI from before the column takes no lock, so a row it appends at
+ * that one moment can still be lost (19 of 40 in the same trials). Losing a row is
+ * fail-closed: a lost `passed` row makes the gate ask for a re-run, and at that
+ * moment no mutation row in the file records a start, so none can hold. The
+ * ledger's header is not widened here, so `ledger.record` keeps its unlocked append.
  */
 
-export const HEADER = ["target", "sha", "command", "outcome", "ts", "tree"] as const;
+export const HEADER = ["target", "sha", "command", "outcome", "ts", "tree", "start"] as const;
 
 export type Outcome = "passed" | "failed";
 
@@ -311,14 +316,8 @@ function classify(absolute: string): string | null {
  */
 export function record(store: Store, receipt: Omit<Receipt, "ts"> & { ts?: string }): Receipt {
   const full: Receipt = { ...receipt, ts: receipt.ts ?? new Date().toISOString() };
-  append(store.verification, HEADER, [
-    full.target,
-    full.sha,
-    full.command,
-    full.outcome,
-    full.ts,
-    full.tree,
-  ]);
+  // `start` is a mutation row's (item 100, R26); a receipt leaves it empty.
+  withLock(store.verification, () => append(store.verification, HEADER, [full.target, full.sha, full.command, full.outcome, full.ts, full.tree, ""]));
   return full;
 }
 
@@ -330,12 +329,27 @@ export function record(store: Store, receipt: Omit<Receipt, "ts"> & { ts?: strin
 export const MUTATION_OUTCOMES = ["mutation-killed", "mutation-survived", "mutation-blocked"] as const;
 export type MutationOutcome = (typeof MUTATION_OUTCOMES)[number];
 
-/** One mutation row in the six columns every receipt has; `tree` is `mutation:` and the key. */
+/**
+ * One mutation row: the six columns every receipt has, `tree` being `mutation:`
+ * and the key, and a seventh, `start`, the full sha of the commit the run
+ * measured the item's diff from (item 100, R26), which the closing check reads
+ * to know which files the run saw (`src/mutation-close.ts`).
+ */
 export function recordMutation(
   store: Store,
-  row: { readonly target: string; readonly sha: string; readonly command: string; readonly outcome: MutationOutcome; readonly tree: string; readonly ts?: string },
+  row: {
+    readonly target: string;
+    readonly sha: string;
+    readonly command: string;
+    readonly outcome: MutationOutcome;
+    readonly tree: string;
+    readonly start: string;
+    readonly ts?: string;
+  },
 ): void {
-  append(store.verification, HEADER, [row.target, row.sha, row.command, row.outcome, row.ts ?? new Date().toISOString(), row.tree]);
+  withLock(store.verification, () =>
+    append(store.verification, HEADER, [row.target, row.sha, row.command, row.outcome, row.ts ?? new Date().toISOString(), row.tree, row.start]),
+  );
 }
 
 export function receipts(store: Store): Receipt[] {

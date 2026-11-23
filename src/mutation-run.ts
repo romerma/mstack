@@ -315,7 +315,7 @@ async function run(store: Store, options: MutationOptions, ctl: Control): Promis
     if (ctl.caught !== null) return stopped();
     for (const { command, outcome } of ran) record(store, { target: command.target, sha: head0, command: command.command, outcome, tree });
     if (red !== null) {
-      recordMutation(store, { target: item.slug, sha: head0, command: joined, outcome: "mutation-blocked", tree: `mutation:${k0.key}` });
+      recordMutation(store, { target: item.slug, sha: head0, command: joined, outcome: "mutation-blocked", tree: `mutation:${k0.key}`, start: from });
       if (red.result.timedOut) {
         out(`mutation-blocked: the baseline timed out after ${bound(timeoutMs)}: \`${red.command}\`; nothing was reverted`);
         return 2;
@@ -461,7 +461,7 @@ async function run(store: Store, options: MutationOptions, ctl: Control): Promis
   }
 
   const outcome: MutationOutcome = ending.kind === "killed" ? "mutation-killed" : ending.kind === "survived" ? "mutation-survived" : "mutation-blocked";
-  recordMutation(store, { target: item.slug, sha: lock.head, command: joined, outcome, tree: `mutation:${k1.key as string}` });
+  recordMutation(store, { target: item.slug, sha: lock.head, command: joined, outcome, tree: `mutation:${k1.key as string}`, start: from });
   switch (ending.kind) {
     case "killed":
       printTail(out, ending.command, ending.result.tail);

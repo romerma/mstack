@@ -285,16 +285,19 @@ test("R11 the run's restore after a stopped revert leaves the change that stoppe
   });
 });
 
-test("R20 a mutation row has six cells and a mutation: tree", SPAWN_TEST, async () => {
+test("R20 R26 a mutation row has seven cells, a mutation: tree and the run's start", SPAWN_TEST, async () => {
   await withRunRepo(CHECK, startA, editA, async (r) => {
     const sha = head(r);
     const { code, text } = await go(r);
     assert.equal(code, 0, text);
     const last = readFileSync(r.store.verification, "utf8").trimEnd().split("\n").pop() ?? "";
     const cells = last.split("\t");
-    assert.equal(cells.length, 6, last);
+    assert.equal(cells.length, 7, last);
     assert.deepEqual(cells.slice(0, 4), ["storage-layer", sha, r.command, "mutation-killed"]);
     assert.match(cells[5] ?? "", /^mutation:[0-9a-f]{16}$/);
+    assert.match(cells[6] ?? "", /^[0-9a-f]{40}$/, last);
+    assert.equal(cells[6], r.start, "the start is not the one the run measured from");
+    assert.ok(text.includes(`, start ${(cells[6] ?? "").slice(0, 8)} (`), text);
   });
 });
 
@@ -463,5 +466,48 @@ test("R12 a kill prints the last 20 lines of what the command printed, and only 
     assert.ok(at >= 0, `no tail before the kill:\n${text}`);
     assert.deepEqual(lines.slice(at + 1, at + 21), printed.slice(5).map((l) => `  | ${l}`), text);
     assert.match(lines[at + 21] ?? "", /^mutation-killed: /, text);
+  });
+});
+
+/** Item 100, R26: the file a killed run leaves, cut back to the six columns item 42's code wrote, header and rows. */
+function cutToSix(r: RunRepo): string[] {
+  const lines = readFileSync(r.store.verification, "utf8").trimEnd().split("\n").map((l) => l.split("\t").slice(0, 6).join("\t"));
+  writeFileSync(r.store.verification, `${lines.join("\n")}\n`);
+  return lines;
+}
+
+test("R26 a file with the six-column header and a killed row of item 42's code gets start in its header on the next run, its old rows byte-for-byte unchanged, the old row and the baseline's passed receipt with an empty start, and receipts() and status() give the same answer with or without the new row", SPAWN_TEST, async () => {
+  await withRunRepo(CHECK, startA, editA, async (r) => {
+    const first = await go(r);
+    assert.equal(first.code, 0, first.text);
+    const old = cutToSix(r);
+    assert.equal(old[0], "target\tsha\tcommand\toutcome\tts\ttree");
+    assert.deepEqual(old.slice(1).map((l) => l.split("\t")[3]), ["passed", "mutation-killed"]);
+    const again = await go(r);
+    assert.equal(again.code, 0, again.text);
+    const now = readFileSync(r.store.verification, "utf8").trimEnd().split("\n");
+    assert.equal(now[0], "target\tsha\tcommand\toutcome\tts\ttree\tstart");
+    assert.deepEqual(now.slice(1, old.length), old.slice(1), "a row from before the column changed");
+    const records = rows(r);
+    assert.deepEqual(records.map((x) => [x["outcome"], x["start"]]), [["passed", ""], ["mutation-killed", ""], ["mutation-killed", r.start]]);
+    const state = parseState(r.store.state);
+    const answer = (): unknown => ({ receipts: receipts(r.store), status: runStatus(r.store, state, state.items[0], head(r), treeId(r.store)) });
+    const withRow = answer();
+    writeFileSync(r.store.verification, `${now.slice(0, -1).join("\n")}\n`);
+    assert.deepEqual(withRow, answer());
+  });
+});
+
+test("R26 a run whose baseline is red ends mutation-blocked with its start in the seventh cell", SPAWN_TEST, async () => {
+  await withRunRepo('echo run >> "$1"\nexit 1\n', startA, editA, async (r) => {
+    const { code, text } = await go(r);
+    assert.equal(code, 2, text);
+    assert.match(text, /baseline is red/);
+    const cells = (readFileSync(r.store.verification, "utf8").trimEnd().split("\n").pop() ?? "").split("\t");
+    assert.equal(cells.length, 7, cells.join("|"));
+    assert.equal(cells[3], "mutation-blocked");
+    assert.match(cells[5] ?? "", /^mutation:/);
+    assert.equal(cells[6], r.start);
+    assert.ok(text.includes(`, start ${r.start.slice(0, 8)} (`), text);
   });
 });
