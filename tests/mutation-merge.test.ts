@@ -400,3 +400,18 @@ test("R10 an item whose only change deletes src/legacy.js, which main added befo
     holds(r, "an item that only deletes src/legacy.js");
   });
 });
+
+// Round 1 review of item 100, tests lens, non-blocking 6 and 9.
+
+test("R10 a code file the item never touched, edited on main after a squash merge, leaves the row holding", SPAWN_TEST, async () => {
+  await withCloseRepo((r) => {
+    refork(r, { "src/util.js": "util\n" });
+    shout(r);
+    killedRun(r);
+    storeCommit(r);
+    squash(r);
+    put(r.root, "src/util.js", "util, edited by another item\n");
+    commitAll(r.root, "feat: another item edits src/util.js");
+    holds(r, "src/util.js edited on main after the squash");
+  });
+});
