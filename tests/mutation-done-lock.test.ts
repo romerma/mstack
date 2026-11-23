@@ -116,9 +116,12 @@ test("R21 done under a lock that cannot be read names git stash push --include-u
 test("R21 with the rule off done is still refused under a lock, and a move to in_progress is not", SPAWN_TEST, async () => {
   await withCloseRepo(
     (r) => {
-      closable(r);
+      // No gate --full: the verification check fails too, and the lock's line comes first, with --force or without.
+      shout(r);
+      setItem(r, { status: "verifying" });
       locked(asRepo(r));
       editLock(asRepo(r), { pid: deadPid() });
+      refusedWithTheGatesLine(r, []);
       refusedWithTheGatesLine(r, ["--force", "--closed-by", "x"]);
       const back = mstack(r.root, ["state", "set", "greet", "--status", "in_progress"]);
       assert.equal(back.code, 0, back.all);
