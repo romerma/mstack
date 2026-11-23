@@ -412,3 +412,25 @@ test("R5 of two void rows the newer is named, with no more than ten of the paths
     assert.ok(checkLine(r).includes("ran `sh tests/check.sh && echo again`,"), checkLine(r));
   });
 });
+
+test("R11 a skip-worktree code file and an assume-unchanged test file each void the row, naming the file, the flag and the command that clears it, and a flagged docs file does not", SPAWN_TEST, async () => {
+  await withCloseRepo((r) => {
+    put(r.root, "docs/notes.md", "notes\n");
+    shout(r);
+    killedRun(r);
+    setItem(r, { status: "verifying" });
+    const cases: [string, string][] = [["src/greet.js", "skip-worktree"], ["tests/check.sh", "assume-unchanged"]];
+    for (const [path, flag] of cases) {
+      git(r.root, "update-index", `--${flag}`, path);
+      put(r.root, path, "hidden\n");
+      assert.equal(git(r.root, "status", "--porcelain", "--", path), "", `git shows the edit to ${path}`);
+      const line = checkLine(r);
+      assert.ok(line.includes(path) && line.includes(flag) && line.includes(`git update-index --no-${flag}`), line);
+      git(r.root, "update-index", `--no-${flag}`, path);
+      git(r.root, "checkout", "--", path);
+    }
+    answered(r, "every flag cleared");
+    git(r.root, "update-index", "--assume-unchanged", "docs/notes.md");
+    answered(r, "a flagged docs file");
+  });
+});
