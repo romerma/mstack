@@ -178,3 +178,15 @@ test("R2 after a forced close the gate prints no line about the closed item's mu
     assert.ok(shown.out.split("\n").includes(`closed_by: ${MUTATION}no run, checked by hand`), shown.out);
   });
 });
+
+// Round 1 review of item 100, tests lens, non-blocking 10.
+
+test("R16 at verifying, a --closed-by given with a --size that changes nothing the check reads keeps the marker of a forced close", SPAWN_TEST, async () => {
+  await withCloseRepo((r) => {
+    shout(r);
+    setItem(r, { status: "verifying", closed_by: `${MUTATION}pure refactor` });
+    const noted = mstack(r.root, ["state", "set", "greet", "--size", "m", "--closed-by", "merged in #12"]);
+    assert.equal(noted.code, 0, noted.all);
+    assert.equal(closedBy(r), `${MUTATION}merged in #12`);
+  });
+});
