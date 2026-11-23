@@ -2,6 +2,7 @@ import { budgetProblems } from "./budget.ts";
 import { headSha } from "./git.ts";
 import { describeRow, entries as ledgerEntries, readVerdict, sameCommit } from "./ledger.ts";
 import { requiresVerification, VERIFICATION_REQUIRED_FROM, type Status } from "./lifecycle.ts";
+import { mutationCheck } from "./mutation-close.ts";
 import { panelProblems } from "./panel.ts";
 import type { Store } from "./paths.ts";
 import { R_HINT, rTableProblems } from "./rcheck.ts";
@@ -288,8 +289,8 @@ const lensPanel: ClosingCheck = {
     panelProblems(store, item).map((p) => ({ check: LENS_PANEL_CHECK, message: p.message, hint: p.hint, overridable: false })),
 };
 
-/** Exported mutable so a test can register a second check; production code never does. */
-export const CLOSING_CHECKS: ClosingCheck[] = [verificationReceipts, standingRejection, independentVerdict, requirementTable, reviewBudget, lensPanel];
+/** Exported mutable so a test can register a second check; production code never does. The mutation check is item 100's (`src/mutation-close.ts`). */
+export const CLOSING_CHECKS: ClosingCheck[] = [verificationReceipts, standingRejection, independentVerdict, requirementTable, reviewBudget, lensPanel, mutationCheck];
 
 /**
  * Every problem that stops this item closing.

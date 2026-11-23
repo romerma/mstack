@@ -50,11 +50,18 @@ export interface CloseRepo {
  * item's base. `state.json` holds item 1 `greet` in progress from that base, whose
  * verification is `sh tests/check.sh`, and the project has no `verify`.
  */
-export function closeRepo(options: { rules?: Record<string, unknown> } = {}): CloseRepo {
+export function closeRepo(options: CloseOptions = {}): CloseRepo {
   const box = sandbox();
   const root = box.store.root;
   const scratch = mkdtempSync(join(tmpdir(), "mstack-close-scratch-"));
   try {
+    if (options.objectFormat === "sha256") {
+      rmSync(join(root, ".git"), { recursive: true, force: true });
+      git(root, "init", "-q", "--object-format=sha256");
+      git(root, "config", "user.email", "test@example.com");
+      git(root, "config", "user.name", "test");
+      git(root, "commit", "-q", "--allow-empty", "-m", "init");
+    }
     git(root, "branch", "-M", "main");
     put(root, "src/greet.js", "hello\n");
     put(root, "tests/check.sh", "grep -q HELLO src/greet.js\n");
@@ -78,7 +85,13 @@ export function closeRepo(options: { rules?: Record<string, unknown> } = {}): Cl
   }
 }
 
-export async function withCloseRepo(body: (r: CloseRepo) => void | Promise<void>, options: { rules?: Record<string, unknown> } = {}): Promise<void> {
+export interface CloseOptions {
+  readonly rules?: Record<string, unknown>;
+  /** A repository made with `git init --object-format=sha256`. */
+  readonly objectFormat?: "sha256";
+}
+
+export async function withCloseRepo(body: (r: CloseRepo) => void | Promise<void>, options: CloseOptions = {}): Promise<void> {
   const r = closeRepo(options);
   try {
     await body(r);
@@ -126,6 +139,34 @@ export function readyToClose(r: CloseRepo): Ran {
   writeFileSync(join(r.store.progress, "impl_greet.md"), "# greet\n\n| R | Test | Where |\n|---|---|---|\n| A1 | check | tests/check.sh:1 |\n");
   trackCurrent(r.box, "greet");
   return mstack(r.root, ["gate", "--full"]);
+}
+
+/** The lines of `verification.tsv`, the header first. */
+export const tsvLines = (r: CloseRepo): string[] => readFileSync(r.store.verification, "utf8").trimEnd().split("\n");
+
+/** The index of the last mutation row in `tsvLines`. */
+function lastMutation(lines: readonly string[]): number {
+  for (let i = lines.length - 1; i > 0; i--) if ((lines[i]?.split("\t")[3] ?? "").startsWith("mutation-")) return i;
+  throw new Error("no mutation row in verification.tsv");
+}
+
+/** The cells of the last mutation row: `target sha command outcome ts tree start`. */
+export const lastRow = (r: CloseRepo): string[] => {
+  const lines = tsvLines(r);
+  return (lines[lastMutation(lines)] as string).split("\t");
+};
+
+/** The last mutation row replaced by `edit` of its cells: a row R26 would not write, made from the real one. */
+export function editLastRow(r: CloseRepo, edit: (cells: string[]) => string[]): void {
+  const lines = tsvLines(r);
+  const at = lastMutation(lines);
+  lines[at] = edit((lines[at] as string).split("\t")).join("\t");
+  writeFileSync(r.store.verification, `${lines.join("\n")}\n`);
+}
+
+/** A copy of the last mutation row with `edit` applied, appended: a later run at the same commit. */
+export function appendRowLike(r: CloseRepo, edit: (cells: string[]) => string[]): void {
+  writeFileSync(r.store.verification, `${[...tsvLines(r), edit(lastRow(r)).join("\t")].join("\n")}\n`);
 }
 
 /** `state set greet --status done` with `extra`, and the item's status after it. */

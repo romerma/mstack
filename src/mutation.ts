@@ -307,13 +307,79 @@ export function refusals(store: Store, state: State, item: Item | undefined, run
 
   const own = insideRunning(store.root, set.entries, running);
   if (own.length > 0) {
-    const copy = '"${TMPDIR:-/tmp}/mstack-cli"';
     return {
       message: `the revert would change the source of the mstack that is running, ${running}: ${some(own)}`,
-      fix: `run it from a copy of the CLI outside the tree: git worktree add --detach ${copy} HEAD, then ${copy.slice(0, -1)}/bin/mstack" verify --mutation, then git worktree remove ${copy}`,
+      fix: RUN_FROM_A_COPY,
     };
   }
   return null;
+}
+
+const COPY = '"${TMPDIR:-/tmp}/mstack-cli"';
+
+/**
+ * Item 42's R5 way out, in one place: the run is refused where it would revert
+ * the CLI that is running, and item 100's closing check names the same commands
+ * in an mstack checkout.
+ */
+export const RUN_FROM_A_COPY = `run it from a copy of the CLI outside the tree: git worktree add --detach ${COPY} HEAD, then ${COPY.slice(0, -1)}/bin/mstack" verify --mutation, then git worktree remove ${COPY}`;
+
+/** `git --literal-pathspecs <args>` whose output is names each ended by a NUL; null when git cannot answer. */
+export function nameList(store: Store, args: readonly string[]): string[] | null {
+  const out = git(store, ["--literal-pathspecs", ...args], { raw: true });
+  return out === null ? null : out.split("\0").filter((p) => p !== "");
+}
+
+/**
+ * Item 100, Terms: the tracked paths under the store's root whose content in the
+ * working tree or in the index is not `commit`'s, relative to that root. An
+ * untracked file never differs. Null when git cannot answer.
+ */
+export function differsFromWorkingTree(store: Store, commit: string): string[] | null {
+  const work = nameList(store, ["diff", "--name-only", "--no-renames", "--relative", "-z", commit, "--"]);
+  const index = nameList(store, ["diff", "--cached", "--name-only", "--no-renames", "--relative", "-z", commit, "--"]);
+  if (work === null || index === null) return null;
+  return [...new Set([...work, ...index])].sort();
+}
+
+/** The code diff of item 100's R1: its `code` paths, or why it cannot be computed (R3). */
+export type CodeDiff = { readonly paths: readonly string[] } | { readonly lost: string };
+
+/**
+ * Item 100, R1 and R3: the in-scope `code` paths that differ between the start
+ * at HEAD (`measureStart`, as `refusals` reads it) and the working tree, or why
+ * that cannot be computed: a base that is not a commit, a start that is lost, or
+ * git that cannot list it.
+ */
+export function codeDiffAtHead(store: Store, item: Item): CodeDiff {
+  const base = resolveCommit(store, item.base ?? "");
+  if (base === null) return { lost: `its base ${item.base ?? ""} is not a commit in this repository` };
+  const start = measureStart(store, base);
+  if (start.from === null) {
+    return { lost: `the start of ${item.slug} is lost: its base ${short(base)} is not in HEAD's history, and HEAD has no fork point from ${start.branch}` };
+  }
+  const paths = differsFromWorkingTree(store, start.from);
+  if (paths === null) return { lost: `git could not list its code diff since ${short(start.from)}` };
+  const scope = scopeClass(store);
+  return { paths: paths.filter((p) => scope(p) === "code") };
+}
+
+/**
+ * Item 100, R1: the code diff of an item the closing check holds, or null for
+ * one it does not. Held: the rule on, a base, a size other than `s` (no size
+ * included), at least one obligation, and a code diff that is not empty or
+ * cannot be computed.
+ */
+export function heldCodeDiff(store: Store, state: State, item: Item): CodeDiff | null {
+  if (!state.rules.require_mutation_to_close || item.base === undefined || item.size === "s") return null;
+  if (obligations(state, item).length === 0) return null;
+  const diff = codeDiffAtHead(store, item);
+  return "paths" in diff && diff.paths.length === 0 ? null : diff;
+}
+
+/** Item 100, R1: does the closing check hold this item? Its `refusals` and `state set` read it too (R22, R25). */
+export function heldByR1(store: Store, state: State, item: Item): boolean {
+  return heldCodeDiff(store, state, item) !== null;
 }
 
 const REGULAR = new Set(["000000", "100644", "100755"]);

@@ -121,6 +121,16 @@ export function gitToFile(store: Store, args: readonly string[], fd: number, tim
   return r.error === undefined && r.status === 0;
 }
 
+/**
+ * git's exit code, for a command whose answer is its exit (`merge-base
+ * --is-ancestor`: 0 yes, 1 no, anything else an error); null when git could not
+ * be run or did not end within the timeout.
+ */
+export function gitExit(store: Store, args: readonly string[]): number | null {
+  const r = spawnSync("git", args, { cwd: store.root, stdio: "ignore", timeout: GIT_TIMEOUT_MS, env: gitEnv() });
+  return r.error !== undefined || r.status === null ? null : r.status;
+}
+
 export function headSha(store: Store): string | null {
   return git(store, ["rev-parse", "HEAD"]);
 }

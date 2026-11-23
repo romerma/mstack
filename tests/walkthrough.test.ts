@@ -6,6 +6,8 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { SPAWN_TEST } from "./mutation-fixture.ts";
+
 /**
  * Item 96: the docs/wiki/Getting-Started.md walkthrough, command by command, through the real CLI.
  *
@@ -83,8 +85,8 @@ const REPORT = `# greet-flag: implementation report
 | A2 | test_default, test_shout | test_greet.py:6, test_greet.py:9 |
 `;
 
-/** The page's sequence. A mutant leaves out the report, the verification run or the reviewer's row to see the close refuse. */
-function walkthrough(root: string, leaveOut: { report?: boolean; gateFull?: boolean; reviewerRow?: boolean } = {}): { closeOut: string; closeCode: number } {
+/** The page's sequence. A mutant leaves out the report, the verification run, the mutation run or the reviewer's row to see the close refuse. */
+function walkthrough(root: string, leaveOut: { report?: boolean; gateFull?: boolean; mutation?: boolean; reviewerRow?: boolean } = {}): { closeOut: string; closeCode: number } {
   const mstack = (...args: string[]): Result => run(root, process.execPath, [...FLAGS, CLI, ...args]);
   const git = (...args: string[]): Result => run(root, "git", args);
   const step = (what: string, r: Result, code: number): Result => {
@@ -168,10 +170,16 @@ function walkthrough(root: string, leaveOut: { report?: boolean; gateFull?: bool
       assert.match(full.out, /PASSED - 0 failures, 1 warning/);
     }
   }
+  // then the mutation run (item 100), at reviewing; the gateFull mutant leaves it out too, since
+  // its baseline would record the very receipt that mutant is about
+  if (leaveOut.mutation !== true && leaveOut.gateFull !== true) {
+    const mutation = step("verify --mutation", mstack("verify", "--mutation"), 0);
+    assert.match(mutation.out.trimEnd().split("\n").pop() ?? "", /^mutation-killed: `python3 -m unittest test_greet -v` failed without the change/, mutation.out);
+  }
   if (leaveOut.reviewerRow !== true) {
     step(
       "ledger record reviewer",
-      mstack("ledger", "record", "greet-flag", head, "test-verified", "--evidence", "reviewer ran mstack gate --full: python3 -m unittest test_greet -v, 2 tests, OK; diff read against both acceptance bullets", "--verifier", "reviewer"),
+      mstack("ledger", "record", "greet-flag", head, "test-verified", "--evidence", "reviewer ran mstack gate --full: python3 -m unittest test_greet -v, 2 tests, OK; diff read against both acceptance bullets; mstack verify --mutation: mutation-killed", "--verifier", "reviewer"),
       0,
     );
   }
@@ -232,4 +240,11 @@ walk(`Getting-Started without the reviewer's row is refused at the close${SKIPPE
   const r = inThrowawayRepo((root) => walkthrough(root, { reviewerRow: true }));
   assert.equal(r.closeCode, 2);
   assert.match(r.closeOut, /its only verdicts are from the pass that wrote the code \(only implementer\)/);
+});
+
+// Item 100: the close needs a killed mutation receipt.
+walk(`Getting-Started without verify --mutation is refused at the close${SKIPPED}`, { ...SPAWN_TEST, timeout: 180_000 }, () => {
+  const r = inThrowawayRepo((root) => walkthrough(root, { mutation: true }));
+  assert.equal(r.closeCode, 2, r.closeOut);
+  assert.match(r.closeOut, /has no mutation run/);
 });
