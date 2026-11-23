@@ -7,7 +7,7 @@
 > empty template below.
 
 - **Item:** 100 mutation-closing-check (resumed 2026-11-23: the user answered Y for the receipt rule)
-- **Status:** specifying, round 4: spec cut to 25 requirements (commit 7c0dba6), round 4 spec review running; both forks answered (Y, A)
+- **Status:** specifying, round 5: the round 4 spec review asked for changes (1 blocking: a partial landing narrows P); a fifth author makes the mutation row record its start. Both forks answered (Y, A)
 - **Branch:** feat/mutation-closing-check
 - **Base:** -
 - **Worktree:** none
