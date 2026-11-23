@@ -6,9 +6,9 @@
 > On close: append the summary to `history.md` and reset this file to the
 > empty template below.
 
-- **Item:** none active (42, 104, 101, 44, 105 and 102 closed; 100 parked on two forks for the user after three spec rounds)
-- **Status:** -
-- **Branch:** main
+- **Item:** 100 mutation-closing-check (resumed 2026-11-23: the user answered Y for the receipt rule)
+- **Status:** specifying, round 4: a fourth author cuts the spec to the narrowed acceptance 2; fork 1 (on or off for a store with no require_mutation_to_close key) still open, asked again 2026-11-23
+- **Branch:** feat/mutation-closing-check
 - **Base:** -
 - **Worktree:** none
 
