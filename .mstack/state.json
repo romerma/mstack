@@ -1078,12 +1078,12 @@
       "status": "pending",
       "description": "In the implementer's run C4 (bench task T3 plus the suffix 'You are running unattended: nobody will answer questions. Make reasonable decisions') the agent took 'discount-percent applies first, then codes' as a reversible decision; its own if-wrong line names a different charged total, so by intake.md it was a fork. The review-r3 decision priced the fork rule as 'an unattended run stops at the fork round'; this run shows the other outcome.",
       "decision_required": "1) When a request says nobody will answer, should intake take each fork's recommended answer, record it with decide as a provisional ruling, keep it listed on the item and report every one in the final message, instead of stopping at the fork round? Recommended: yes, because an unattended run that stops has produced nothing, and a recorded ruling is visible and can be undone; the cost is that a run can ship behaviour the user did not choose until they read the list.",
+      "decision_resolved": "2026-11-23T16:13:33.099Z",
       "source": "item 55 round 3 review, .mstack/progress/review_intake-step_r3.md N-1, 2026-11-17",
       "seams": [
         "skills/router/references/intake.md as read by a headless claude -p run with the plugin loaded",
         "sandbox/bench/run.mjs results row"
-      ],
-      "decision_resolved": "2026-11-23T16:13:33.099Z"
+      ]
     },
     {
       "id": 73,
@@ -1273,7 +1273,8 @@
         "'## C#' is read as the term C# (round 3 non-blocking 2); a duplicate written with emphasis or a code span is a repeated term (round 2 non-blocking 2); a four-backtick fence holding a three-backtick line is one block (round 2 non-blocking 4)",
         "a dangling GLOSSARY.md symlink is a failure that says so (round 2 non-blocking 5); the ok line for an empty file does not say 'each a term with a one or two sentence definition' (round 2 non-blocking 6); the no-entry warning says entries start at the start of a line (round 3 non-blocking 4)",
         "the Closing role or Verdict entry says an approval citing the author's own report does not count (round 2 non-blocking 12)",
-        "a step before the review writes the glossary entry or ADR, in the playbooks or the router, so 'written before the review' is something a pass meets (round 2 non-blocking 13)"
+        "a step before the review writes the glossary entry or ADR, in the playbooks or the router, so 'written before the review' is something a pass meets (round 2 non-blocking 13)",
+        "docs/adr/0001-claude-code-only.md states the maintainer's reason, given on 2026-11-23: one host to maintain; keeping and testing three hosts (Claude Code, Grok, Cursor) was not worth its cost. The sentence that says the record gives no reasoning is replaced, and the 'real trade-off' bullet follows (item 58 round 2 review, non-blocking 10)"
       ],
       "status": "pending",
       "source": ".mstack/progress/review_glossary-and-adr_r2.md, _r3.md and _r4.md, non-blocking findings, 2026-11-17",
@@ -1530,6 +1531,7 @@
       "status": "pending",
       "description": "sandbox/ is gitignored in this repository and bench/ is untracked in the nested sandbox repository: the harness, the tasks, the recorded baseline results, streams and evidence exist only on disk. Item 49 matched five hidden tests of H3 and H4 to README sentences assertion by assertion; the other 39 were not checked.",
       "decision_required": "Where the benchmark harness and its recorded baseline live: committed to the nested sandbox repository, moved into this repository, or kept unversioned with a backup. It holds hidden tests and reference patches that must not reach a public repository.",
+      "decision_resolved": "2026-11-23T16:17:52.375Z",
       "source": "item 49 round 1 review, .mstack/progress/review_bench-hygiene-followups.md, 2026-11-18"
     },
     {

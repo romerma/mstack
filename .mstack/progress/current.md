@@ -7,7 +7,7 @@
 > empty template below.
 
 - **Item:** 100 mutation-closing-check (resumed 2026-11-23: the user answered Y for the receipt rule)
-- **Status:** specifying, round 4: spec cut to 25 requirements (commit 7c0dba6); next is the round 4 spec review (not yet launched: the user was restarting the CLI), then fork 1 (on or off for a store with no require_mutation_to_close key), asked again 2026-11-23
+- **Status:** specifying, round 4: spec cut to 25 requirements (commit 7c0dba6), round 4 spec review running; both forks answered (Y, A)
 - **Branch:** feat/mutation-closing-check
 - **Base:** -
 - **Worktree:** none
@@ -91,28 +91,19 @@ passes bypassPermissions. Do not run `check.mjs` or `verify.mjs` while a batch i
 
 Phases 0 and 1 are closed, except item 50 (waits for the user). Phase 2 has 57 and 58 closed.
 
-Waiting on the user, each asked on 2026-11-17 with a recommendation of yes:
-- Item 72 `unattended-run-forks`: does an unattended run take a fork's recommended answer as a
-  provisional ruling and list them at the end, instead of stopping at the fork round?
-- Item 75 `spec-path-for-answered-forks`: does an item whose forks are all answered take the
-  direct path, unless it is sdd, crosses several subsystems, or the user steps away?
-- Item 50 (`plugin validate --strict`): the icon is the user's call per its own acceptance.
-- Item 60 `ship-pr-body`: may a real PR be opened on GitHub for its third criterion?
-- Item 99 `bench-trace-and-durability`: where the benchmark harness and its baseline live; today
-  `sandbox/bench/` is under no version control.
-- Item 100 `mutation-closing-check` (asked 2026-11-19; spec at round 3, 28 requirements, in
-  `.mstack/specs/mutation-closing-check/`; three spec reviews, the last with one blocking finding
-  and a measured fix): (1) is the check on (A) or off (B) for a store with no
-  `require_mutation_to_close` key; (2) keep the full receipt rule with a named class of gaps and a
-  fourth review (X), or narrow acceptance 2 (Y). Both are worded on the item's `decision_required`.
-  When answered: `state set 100 --status specifying`, then a fourth author from
-  `spec_review_mutation-closing-check_r3.md`.
-Record each answer with `mstack decide --resolves <slug>`.
+Answered by the user on 2026-11-23 (rows in `decisions.tsv`, phase product):
+- Item 100: Y for the receipt rule, and A (an absent `require_mutation_to_close` reads as on).
+- Item 72: an unattended run takes each fork's recommended answer as a provisional ruling.
+- Item 75: no; an item with answered forks keeps the spec path.
+- Item 60: one real PR may be opened for its third criterion (not merged by the session).
+- Item 99: the harness stays unversioned, with a tarball backup in a folder the user still has to
+  name (asked 2026-11-23).
+- Item 50: ship without an icon for now.
+- Paid headless runs: authorised for the probe of item 63, the runs of item 72 and the benchmark
+  rerun of item 45 (about 26 USD by the baseline). The release 0.3.0 is asked separately.
+- ADR 0001's reason: one host to maintain (goes in through item 83).
 
 Standing: push `main` after closing work and check CI (user, 2026-11-17).
-
-Also for the user: ADR 0001 states their decision of 2026-10-31 and gives no reason, because the
-record has none; the reason is theirs to add (item 58, round 2 review, non-blocking 10).
 
 Next, not blocked:
 0. Phase 3: 63 (its first criterion needs a live claude session, a paid run the user has not
