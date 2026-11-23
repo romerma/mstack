@@ -8,7 +8,17 @@
   was read as. `verify --mutation` writes the start it measured the item's diff from into a
   seventh column of `verification.tsv`, `start`; an existing file's header is widened in place
   by the first row written, its rows untouched, and every receipt is now appended under the
-  store's lock, as decisions are.
+  store's lock, as decisions are. A new closing check, `mutation` (`src/mutation-close.ts`),
+  holds an item with a base, a size other than `s`, a verification and a code diff at
+  `verifying` and at `state set --status done` until the newest row of its verification that
+  holds is `mutation-killed`; on the item's branch a row holds while no tracked code or test path
+  differs from the run's commit, in the working tree or the index, it needs a start, and a file
+  flagged `assume-unchanged` or `skip-worktree` voids every row. Every problem names `verify
+  --mutation` and the forced close. **Upgrading:** an item at `verifying` with code turns the
+  gate red until a run kills or a forced close records why, and a row written before the
+  `start` column needs one new run. Getting-Started's walkthrough now runs `verify --mutation`
+  before its close, and the size matrix and the feature and bug-fix playbooks say the close needs
+  it killed.
 
 - **A dead mutation run's way out holds in three more cases, and the hook matches `rm` and `gh`
   in any case.** When the path of the CLI that wrote the lock holds a directory, a file without

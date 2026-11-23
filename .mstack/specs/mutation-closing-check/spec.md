@@ -223,6 +223,12 @@ the system MUST NOT count the row as holding.
 - **THEN** the row does not hold, and the gate's line names `tests/helpers.test.mjs`,
   `src/greet.js`, `src/greet.js` or `src/other.js`
 
+#### Scenario: Git could not answer
+- **WHEN** after the killed run, with nothing changed, the `git` the gate runs exits 128 for
+  `git diff --cached`
+- **THEN** the row does not hold, and the gate's line says git could not answer (the round 5 spec
+  review's non-blocking 3)
+
 ### Requirement: R9 A row's start
 IF a row's start is empty, or is not lowercase hexadecimal of the length R7 gives, or names no
 commit (`git cat-file -e <T>^{commit}`), or is neither S nor in S's history (`git merge-base

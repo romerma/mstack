@@ -96,7 +96,7 @@ unreachable.
   `tests/mutation-run.test.ts` prints `# fail 0`, and `rg -n 'existing six columns'
   .mstack/specs/mutation-check/spec.md` prints nothing. (covers R26)
 
-- [ ] 1.3 The check on the branch. Export `heldByR1(store, state, item)` from `src/mutation.ts`: R1's
+- [x] 1.3 The check on the branch. Export `heldByR1(store, state, item)` from `src/mutation.ts`: R1's
   test (the rule on, a base, a size other than `s`, an obligation, a code diff not empty or not
   computable), built from the `measureStart`, `resolveCommit`, `scopeClass` and `obligations` that
   file already imports, so that `src/mutation-close.ts` imports it and `src/mutation.ts` imports
@@ -152,8 +152,9 @@ unreachable.
   and a new run makes the gate print no mutation line`, `R9 a start that is HEAD, its own first
   eight digits, the sha of a commit of another repository (a second git init in the test's
   scratch directory), a commit main made after the run, or S itself does not hold, each line
-  saying why`, `R9 a git that fails on diff --cached leaves the row not holding, and the line says
-  git could not answer` (a `git` on `PATH` that exits 128 when its arguments hold `diff --cached`
+  saying why`, `R8 R5 a git that fails on diff --cached leaves the row not holding, and the line
+  says git could not answer` (labelled for R8, whose comparison `diff --cached` is, by the round 5
+  spec review's non-blocking 3; a `git` on `PATH` that exits 128 when its arguments hold `diff --cached`
   and runs the real git otherwise, as `tests/mutation-run.test.ts:349-375` builds one, passed to
   the gate's child process through its `env`), `R11 an assume-unchanged edit after the run voids
   the row, naming the file, the flag and the command`, and `R18 a store whose rules lack the key:

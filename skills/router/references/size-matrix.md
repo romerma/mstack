@@ -13,7 +13,7 @@ change with the size link this file and say only their own step; this is the one
 | Spec path | never: `sdd` and `s` are refused together | when a trigger fires; at most 12 requirements | when a trigger fires; at most 30 requirements |
 | Test first, delegated to `mstack:implementer` | yes | yes | yes |
 | Code diff | at most 60 changed lines in 3 code files | no limit | no limit |
-| `mstack verify --mutation` | skip | after the last commit | after the last commit |
+| `mstack verify --mutation` | skip | after the last commit; with a base and a code diff, the close needs it killed | after the last commit; with a base and a code diff, the close needs it killed |
 | `/mstack:verify` | yes | yes | yes |
 | Review by a pass that did not write it | one lone reviewer | a lone reviewer, or a panel | a panel: two or more lens reports in one round |
 
@@ -28,8 +28,10 @@ judges the diff.
 writes the design itself: the criteria first, then the shape it picked and at least one alternative
 it rejected, in a decision row or the spec's `design.md`. It adds `mstack verify --mutation` once
 the implementer's last commit is in: the command reverts the item's code in the working tree and
-runs the verification on it, and a `mutation-survived` or `mutation-blocked` result is a finding
-the review answers.
+runs the verification on it. A `mutation-survived` or `mutation-blocked` result is a finding the
+review answers, and while `require_mutation_to_close` is on, an item with a base, a size other
+than `s` and a code diff closes only on a `mutation-killed` run or a forced close that records
+why.
 
 **l** is a change that crosses several subsystems, or whose acceptance or spec would carry more than
 the 12 requirements a size `m` spec may declare. It adds `/mstack:understand` over the subsystems it

@@ -148,8 +148,8 @@ Commit the store; it is durable state and belongs in version control:
 ```console
 $ git add -A
 $ git commit -m "chore: add the mstack store"
-[main 160a631] chore: add the mstack store
- 8 files changed, 64 insertions(+)
+[main b845496] chore: add the mstack store
+ 8 files changed, 65 insertions(+)
  create mode 100644 .mstack/.gitattributes
  create mode 100644 .mstack/.gitignore
  create mode 100644 .mstack/costs.tsv
@@ -199,7 +199,7 @@ Switched to a new branch 'feat/greet-flag'
 $ mstack state set greet-flag --status in_progress
 1 greet-flag (in_progress)
   status: "pending" -> "in_progress"
-  base: (unset) -> "160a631e8e6efeff93aa064857b790005569f186"
+  base: (unset) -> "b845496835e29a89c4c4cd15fe387b41f41d6285"
 ```
 
 ### The gate holds you to the checkpoint discipline
@@ -297,14 +297,14 @@ Commit the work and the report, then record the verdict against the head SHA:
 ```console
 $ git add -A
 $ git commit -m "feat: greet --shout uppercases the greeting"
-[feat/greet-flag 2c3d65c] feat: greet --shout uppercases the greeting
+[feat/greet-flag 2eb1be3] feat: greet --shout uppercases the greeting
  5 files changed, 37 insertions(+), 6 deletions(-)
  create mode 100644 .mstack/progress/impl_greet-flag.md
 
 $ mstack ledger record greet-flag "$(git rev-parse HEAD)" test-verified \
     --evidence ".mstack/progress/impl_greet-flag.md: python3 -m unittest test_greet -v, 2 tests, OK" \
     --verifier implementer
-recorded test-verified for greet-flag at 2c3d65c0
+recorded test-verified for greet-flag at 2eb1be3f
 ```
 
 `test-verified` is rung 4 on the evidence ladder: a test that calls the real code and fails
@@ -346,8 +346,13 @@ mstack: greet-flag cannot close: its only verdicts are from the pass that wrote 
 
 The item is at `reviewing`, which is where the reviewer runs. It runs the verification itself:
 `gate --full` executes it and keeps the receipt the close reads. The gate is green; its one
-warning is the uncommitted `.mstack/` edits, expected mid-session. Then the reviewer records its
-own row at the same SHA, and the item moves to `verifying` and closes:
+warning is the uncommitted `.mstack/` edits, expected mid-session. Then it runs `mstack verify
+--mutation`, whose killed receipt the close also reads for an item with code: the run put
+`greet.py` back as it was at the item's start, ran the verification, saw `test_shout` error and
+put `greet.py` back again. A kill says the tests reach the code (here a `TypeError`), not that
+they check it. The reviewer records its own row at the same SHA, and the item moves to
+`verifying` and closes (in the mutation run, the repository's path is shortened to `/repo` and
+the CLI's to `/.../mstack/bin/mstack`):
 
 ```console
 $ mstack gate --full
@@ -356,10 +361,38 @@ $ mstack gate --full
 
 PASSED - 0 failures, 1 warning
 
+$ mstack verify --mutation
+mutation: greet-flag (1), start b8454968 (base), 1 code file(s) to revert
+mutation: baseline: `python3 -m unittest test_greet -v` recorded green at this tree, not re-run
+mutation: lock /repo/.git/mstack-mutation.lock, run 20261123T181130Z-98890-6c7d
+mutation: if this process dies: /.../mstack/bin/mstack verify --restore
+mutation: until the run ends, save nothing to the files it reverts: a save in the moment one is put back is lost
+mutation: reverting 1 file(s)
+mutation: running `python3 -m unittest test_greet -v` on the reverted tree
+mutation: `python3 -m unittest test_greet -v` exit 1 after 0.1s
+mutation: restored 1, tree verified, lock removed
+mutation: the last 20 lines of `python3 -m unittest test_greet -v`:
+  | test_default (test_greet.TestGreet) ... ok
+  | test_shout (test_greet.TestGreet) ... ERROR
+  | 
+  | ======================================================================
+  | ERROR: test_shout (test_greet.TestGreet)
+  | ----------------------------------------------------------------------
+  | Traceback (most recent call last):
+  |   File "/repo/test_greet.py", line 10, in test_shout
+  |     self.assertEqual(greet("world", shout=True), "HELLO, WORLD")
+  | TypeError: greet() got an unexpected keyword argument 'shout'
+  | 
+  | ----------------------------------------------------------------------
+  | Ran 2 tests in 0.000s
+  | 
+  | FAILED (errors=1)
+mutation-killed: `python3 -m unittest test_greet -v` failed without the change (exit 1; a build failure and an assertion failure look the same here)
+
 $ mstack ledger record greet-flag "$(git rev-parse HEAD)" test-verified \
-    --evidence "reviewer ran mstack gate --full: python3 -m unittest test_greet -v, 2 tests, OK; diff read against both acceptance bullets" \
+    --evidence "reviewer ran mstack gate --full: python3 -m unittest test_greet -v, 2 tests, OK; diff read against both acceptance bullets; mstack verify --mutation: mutation-killed" \
     --verifier reviewer
-recorded test-verified for greet-flag at 2c3d65c0
+recorded test-verified for greet-flag at 2eb1be3f
 
 $ mstack state set greet-flag --status verifying
 1 greet-flag (verifying)
@@ -390,18 +423,18 @@ the ledger again:
 ```console
 $ git add -A
 $ git commit -m "chore: close greet-flag"
-[feat/greet-flag 41c8555] chore: close greet-flag
+[feat/greet-flag f43e596] chore: close greet-flag
  2 files changed, 5 insertions(+), 2 deletions(-)
 
 $ printf '# demo\n' > README.md
 $ git add -A
 $ git commit -m "docs: add a readme"
-[feat/greet-flag 1bd370d] docs: add a readme
+[feat/greet-flag 4879e39] docs: add a readme
  1 file changed, 1 insertion(+)
  create mode 100644 README.md
 
 $ mstack ledger check greet-flag
-FAIL no verdict at 1bd370dc; 2 row(s) exist at other SHAs and a new head SHA voids them
+FAIL no verdict at 4879e39e; 2 row(s) exist at other SHAs and a new head SHA voids them
 ```
 
 A verdict is keyed by `(target, sha)`. This staleness is the one signal the status line exists

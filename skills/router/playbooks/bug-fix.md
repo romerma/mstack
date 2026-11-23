@@ -33,7 +33,7 @@ Steps 2, 4, 6 and 8 change with the item's size, as the
 5. Delegate the fix to `mstack:implementer` so a different pass reviews the diff.
 6. Verify on the same surface as step 1. Unit tests show a branch behaves a certain way; they
    do not prove the bug is gone. At `m` and `l`, also `mstack verify --mutation` once the fix
-   is committed.
+   is committed; with a base and a code diff, the close needs it killed.
 7. Stage the commits so the failing repro lands **before** the fix in history. Someone will
    want to check out the broken state.
 8. `/mstack:review`, then `/mstack:ship`. At `s` one lone reviewer; at `l` a panel with two or

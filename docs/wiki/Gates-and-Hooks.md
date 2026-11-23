@@ -540,6 +540,35 @@ Walking the lines that carry the weight:
     status: "verifying" -> "done"
   ```
 
+- **The mutation receipt** is a closing check (`mutation`, `src/mutation-close.ts`, item 100),
+  reported at `verifying` and run again at `state set --status done`, while
+  `rules.require_mutation_to_close` is on (`setup` writes it `true`, and a `state.json` without it
+  reads it `true`). It holds an item with a `base`, a size other than `s`, a verification to run
+  and code of its own: an in-scope code path that differs, in the working tree or the index,
+  between the item's start and the working tree. Such an item closes only on a
+  `mutation-killed` row of `mstack verify --mutation` that still holds, the newest row of its
+  verification that holds deciding; a survived run, rows that do not hold, blocked runs only,
+  a run of another command and no run are each said in their own words. The gate says nothing
+  of it while this checkout's mutation lock exists, since the lock's line is then the failure
+  that matters. Every problem is overridable: the way out is the run, or `--force --closed-by`,
+  which keeps the reason in `closed_by`. When a row holds is in [The-CLI](The-CLI.md#verify).
+  From a throwaway repository, an item at `verifying` with code and no run (of the gate's output,
+  only the failure is shown):
+
+  ```console
+  $ mstack gate
+  ...
+  [fail]  1 greet (verifying) is one step from done, and it has no mutation run, so nothing has shown that its tests fail without its code
+          fix: run 'mstack verify --mutation' alone and last (it runs the verification twice); where it is refused, or the tests cannot notice the code (a refactor), 'mstack state set greet --status done --force --closed-by "<why>"' closes it on the record
+  ...
+  $ mstack state set greet --status done
+  mstack: greet cannot close: it has no mutation run, so nothing has shown that its tests fail without its code
+          run 'mstack verify --mutation' alone and last (it runs the verification twice); where it is refused, or the tests cannot notice the code (a refactor), 'mstack state set greet --status done --force --closed-by "<why>"' closes it on the record; --force closes it anyway
+  ```
+
+  In an mstack checkout the fix also names the copy of the CLI outside the tree that `verify
+  --mutation` needs there.
+
 - **"store root is an mstack checkout"** does not appear in the transcript above, and in your
   repository it never will: it speaks only where the store's root is a checkout of this
   plugin itself, identified by `.claude-plugin/plugin.json` naming `mstack` (plus
