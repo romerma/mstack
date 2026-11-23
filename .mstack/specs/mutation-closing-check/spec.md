@@ -1,16 +1,19 @@
 > Source: item 100 (`./bin/mstack state show 100`), split from item 42 by the user's decision of
 > 2026-11-19 (decisions.tsv 08:27:17Z), and `.mstack/progress/spec_review_mutation-check_r2.md`
 > finding B3. Acceptance 2 was narrowed by the user on 2026-11-23 (answer Y, the `product` row of
-> 2026-11-23T15:08:50Z); round 4 cuts the round 3 spec (`d9f6342`, 28 requirements) to it and
-> answers what of `.mstack/progress/spec_review_mutation-closing-check_r3.md` survives the cut.
-> This spec is authoritative for implementation; the item remains the discussion venue. The
-> mechanism it reads is item 42's, `.mstack/specs/mutation-check/spec.md`, and nothing here
-> restates it.
+> 2026-11-23T15:08:50Z), and fork 1 was answered A the same day (the `product` row of
+> 2026-11-23T16:13:27.845Z). Round 4 cut the round 3 spec to Y; round 5 takes the blocking
+> finding of `.mstack/progress/spec_review_mutation-closing-check_r4.md` by its exact fix, the
+> coordinator's response (the `spec` row of 2026-11-23T16:42:15.377Z): the run writes into its row
+> the start it measured from (R26), and the files the run saw are computed from that start, never
+> reconstructed at the close. This spec is authoritative for implementation; the item remains the
+> discussion venue. The mechanism it reads is item 42's, `.mstack/specs/mutation-check/spec.md`,
+> and nothing here restates it except the one row column R26 adds.
 
 | Acceptance bullet of item 100 | Covered by |
 |---|---|
-| A1: From verifying, an item with base, size other than s and a code diff needs a killed receipt at the current code and test tree, enforced in the gate and at the done transition | R1, R2, R3, R4, R5, R7, R8, R11, R24 |
-| A2: A killed receipt proven on the item branch still holds on the default branch after a merge commit, a squash merge and a rebase merge when every file the run saw still has the content the run saw; a file added after the run is not looked at there. On the item branch and after a fast-forward it is void when any code or test path changed after the run (narrowed by the user on 2026-11-23, answer Y) | R7, R8, R9, R10, R11, R12, R13 |
+| A1: From verifying, an item with base, size other than s and a code diff needs a killed receipt at the current code and test tree, enforced in the gate and at the done transition | R1, R2, R3, R4, R5, R7, R8, R9, R11, R24 |
+| A2: A killed receipt proven on the item branch still holds on the default branch after a merge commit, a squash merge and a rebase merge when every file the run saw still has the content the run saw; a file added after the run is not looked at there. On the item branch and after a fast-forward it is void when any code or test path changed after the run (narrowed by the user on 2026-11-23, answer Y) | R7, R8, R9, R10, R11, R12, R13, R26 |
 | A3: An item already in flight when the check lands has a stated way to close, and a forced close past the check is on the record | R6, R14, R15, R16, R17, R18, R19, R20, R22, R23, R25 |
 | A4: state set --status done is refused while a mutation lock exists | R21 |
 
@@ -22,23 +25,30 @@ untracked file never voids a receipt and R13 keeps one from earning it, except a
 (design.md, "Trade-offs accepted"). A2 has two cases. "On the item branch and after a
 fast-forward" is read as: the run's commit is on HEAD's first-parent history (R8), which is the
 branch as the run left it with commits added on top, and the default branch fast-forwarded to it.
-Every other place is read under A2's first sentence (R9, R10): after a merge commit, a squash
-merge or a rebase merge, and also on the item branch once an amend, a rebase or a reset has moved
-the run's commit off its first-parent history (the round 4 brief's reading, for the coordinator to
-confirm; design.md Fact 4 measures the literal one). "Every file the run saw" is P (Terms): the
-code and test paths the item had changed between its start and the run's commit, which are the
-tracked paths of item 42's key. Off HEAD's first-parent history, A1's "at the current code and
-test tree" is read with A2's first sentence: only the paths of P are compared, so a file the item
-adds after the run is not looked at there, even code in its code diff that no run reverted
-(design.md, "What the rule does not look at"). "A mutation lock" is this checkout's (R21). A3's
-"on the record" also covers an edit at `verifying` that could take the item out of the check
-(R22, R23) and a close in the same command as a `--clear` (R24). R18 is the one requirement that
-depends on fork 1 (how an absent rule reads).
+Every other place is read under A2's first sentence (R10): after a merge commit, a squash merge or
+a rebase merge, and also on the item branch once an amend, a rebase or a reset has moved the run's
+commit off its first-parent history (the `spec` row of 2026-11-23T15:41:30.574Z settles this).
+"Every file the run saw" is P (Terms): the tracked code and test paths that differ between the
+start the run recorded in its row (R26) and the run's commit. Those are the tracked paths of item
+42's key at the run, since a run refuses uncommitted changes to tracked files
+(`src/mutation.ts:291-298`), so S's tracked files are what it saw; an untracked code file the key
+also covers is not a path of P, as an untracked file never differs. Nothing about P is read from
+the default branch, a merge or the item's base as they are at the close, so a branch that moved,
+a base moved by hand or the item's own commits landing early cannot narrow it (R9, R10). R1's
+code diff is measured from the start at HEAD and P from the start in the row, because they answer
+different questions: R1 asks whether the item as it stands now has code to be held for, which
+holds an item that has no row at all; P asks what one run saw, which only that run knew. Off
+HEAD's first-parent history, A1's "at the current code and test tree" is read with A2's first
+sentence: only the paths of P are compared, so a file the item adds after the run is not looked
+at there, even code in its code diff that no run reverted (design.md, "What the rule does not look
+at"). "A mutation lock" is this checkout's (R21). A3's "on the record" also covers an edit at
+`verifying` that could take the item out of the check (R22, R23) and a close in the same command as
+a `--clear` (R24). Fork 1 is answered A: an absent rule reads on (R18).
 
 ## Terms
 
 - *The rule* is `rules.require_mutation_to_close` in `.mstack/state.json`. It is *on* when it
-  reads `true` (R18 says how an absent key reads).
+  reads `true`, and an absent key reads `true` (R18).
 - *In scope*, *class*, *the lock*, *the CLI that wrote the lock* are as in item 42's Terms. The
   lock is this checkout's: `mstack-mutation.lock` in the git directory `git rev-parse
   --absolute-git-dir` prints at the store's root.
@@ -50,27 +60,24 @@ depends on fork 1 (how an absent rule reads).
   D* when `git diff --name-only --no-renames --relative C D --` lists it. Only in-scope `code` and
   `test` paths count, unless a requirement says `code`. A path is a name, never a pattern: every
   git command given one runs as `git --literal-pathspecs`.
+- *Git could not answer* when a git command these Terms or a requirement name exits with an error
+  or prints what cannot be read. Its silence is never "nothing differs", "not on the history" or
+  "no flagged file": a row judged with such an answer does not hold, and R5 says git could not
+  answer; for the code diff, R3 applies.
 - *The code diff* is the in-scope `code` paths that differ between the start at HEAD and the
   working tree.
 - *The joined command* is the item's obligations (`obligations`, `src/verification.ts:106`) joined
   with ` && `, as item 42's R20 writes `command`.
 - *A row* is a line of a `verification.tsv` whose `target` is the item's slug and whose `outcome`
   is `mutation-killed`, `mutation-survived` or `mutation-blocked`; it is *decisive* when killed or
-  survived. *S* is its `sha`.
+  survived. *S* is its `sha`. *T*, its *start*, is its `start` cell (R26), read by the file's
+  header; a row with no such cell, as item 42's code writes it, has an empty start.
 - *The stores read* are this store and, for every record of `git worktree list --porcelain -z`
   that is not this worktree's and has no `prunable` line, the store at the same path below that
   worktree's top as this store is below this worktree's top (`git rev-parse --show-prefix`).
 - *HEAD's first-parent history* is what `git rev-list --first-parent HEAD` lists.
-- *The merge that brought S in*, M, is the commit on HEAD's first-parent history whose first
-  parent does not have S in its history and one of whose other parents does. It exists exactly
-  when S is in HEAD's history and not on its first-parent history.
-- *The start at S* is what `measureStart` answers with S in HEAD's place and, as the default
-  branch, M's first parent when a merge brought S in, else `refs/heads/<default>` and
-  `refs/remotes/origin/<default>` as they are now. It is *lost* when the item's base is not a
-  commit, or when that answer is `lost` (the base is not in S's history and S has no fork point
-  from those commits).
-- *The item's paths of a row*, P, are the paths that differ between the start at S and S. Where the
-  start at S is lost, P is not computed and the row has none (R9).
+- *The paths its run saw*, P, are the paths that differ between T and S. They are computed from
+  the row alone: the default branch, the item's base and HEAD at the close play no part.
 - A row *holds* when none of R7 to R11 voids it.
 
 ## ADDED Requirements
@@ -155,9 +162,12 @@ WHEN the check is not met, the system MUST report the first that is true of: the
 of the joined command exist and none holds (naming the newest one's commit and why it does not
 hold: up to ten of the paths that voided it; the flagged files, each with its flag and the `git
 update-index --no-skip-worktree` or `--no-assume-unchanged` command that clears it; that its
-commit cannot be found; that the start at its commit is lost; or that its commit changed no code
-or test path of the item); only blocked rows of the joined command exist; rows exist only for
-another command (naming the newest one's command); no row exists.
+commit cannot be found; that it records no start, that its start cannot be found or is not in its
+commit's history, or that no code or test path differs between its start and its commit, each
+saying that a new `mstack verify --mutation` records the start, and, where S is not on HEAD's
+first-parent history, that the run is made on the item's branch; or that git could not answer);
+only blocked rows of the joined command exist; rows exist only for another command (naming the
+newest one's command); no row exists.
 
 #### Scenario: Survived, void, blocked, another command, none
 - **WHEN** a `mutation-killed` row is followed, at the same commit, by a `mutation-survived` row;
@@ -213,24 +223,29 @@ the system MUST NOT count the row as holding.
 - **THEN** the row does not hold, and the gate's line names `tests/helpers.test.mjs`,
   `src/greet.js`, `src/greet.js` or `src/other.js`
 
-### Requirement: R9 A row off the first-parent history needs the item's paths
-IF S is not on HEAD's first-parent history, and the start at S is lost or P is empty, THEN the
-system MUST NOT count the row as holding.
+### Requirement: R9 A row's start
+IF a row's start is empty, or is not lowercase hexadecimal of the length R7 gives, or names no
+commit (`git cat-file -e <T>^{commit}`), or is neither S nor in S's history (`git merge-base
+--is-ancestor <T> <S>`), or P is empty, THEN the system MUST NOT count the row as holding, deciding
+the length and the digits before T reaches any other git command.
 
-#### Scenario: The base moved to the run's commit
-- **WHEN** after the killed run at S `src/greet.js` is edited and committed, `state set greet
-  --base <S>` runs, and the branch is then squash-merged or merged with a merge commit
-- **THEN** the row does not hold on `main`, and the gate's line says its commit changed no code or
-  test path of the item
+#### Scenario: A row from before rows recorded their start
+- **WHEN** the only killed row has six cells, as item 42's code writes it, and nothing changed
+  since the run on `feat/greet`; or the same row after `feat/greet` is squash-merged into `main`
+- **THEN** in both the row does not hold, and the gate's line says it records no start and names
+  `mstack verify --mutation`, after the squash also the item's branch; after a new run on
+  `feat/greet` (and, after the squash, `git switch main`) the gate prints no line containing
+  `mutation`
 
-#### Scenario: A start that cannot be found
-- **WHEN** after a squash merge `state.json`'s `base` of `greet` is edited by hand to
-  `0000000000000000000000000000000000000001`; then `state set greet --base <the squash commit's
-  first parent> --closed-by "the base was edited by hand"` runs
-- **THEN** first the row does not hold and the gate's line says the start at the row's commit is
-  lost and names `--base`; after the `state set` the gate prints no line containing `mutation`
+#### Scenario: A start the run would not write
+- **WHEN** a killed row's start, in this store or in a linked worktree's, is `HEAD`; or its own
+  first eight digits; or 40 hex digits naming a commit of another repository, or one made here and
+  pruned; or a commit `main` made after the run; or S itself
+- **THEN** in each the row does not hold, and the gate's line says its start cannot be found, is
+  not in its commit's history, or (for S) that no code or test path differs between its start and
+  its commit
 
-### Requirement: R10 A row off the first-parent history, the item's paths
+### Requirement: R10 A row off the first-parent history, the paths its run saw
 IF S is not on HEAD's first-parent history and a path of P differs between S and the working
 tree, THEN the system MUST NOT count the row as holding.
 
@@ -240,8 +255,12 @@ tree, THEN the system MUST NOT count the row as holding.
   once with `main` unchanged since the fork and once with `main` holding another item's
   `src/other.js` and `tests/other.test.mjs`; or in an octopus merge with another branch; or the
   same with the item's base a commit of `main`, as `mstack worktree new` gives; or the branch is
-  rebased onto a moved `main` after the run, and stays a branch or is fast-forwarded; or the item
-  only deletes `src/legacy.js`, which `main` added before the item started
+  rebased onto a moved `main` after the run, and stays a branch, is fast-forwarded or is
+  squash-merged; or the item only deletes `src/legacy.js`, which `main` added before the item
+  started; or `state set greet --base <S>` runs right after the run and the branch is merged with
+  a merge commit after `main` moved; or after a squash merge `state.json`'s `base` of `greet` is
+  edited by hand to `0000000000000000000000000000000000000001`; or the item's first code commit
+  lands on `main` by a merge commit after the run and the rest is squash-merged
 - **THEN** in each the row holds, and `state set greet --status done` prints no line containing
   `mutation`
 
@@ -256,9 +275,21 @@ tree, THEN the system MUST NOT count the row as holding.
 - **WHEN** `main` changed line 1 of `src/greet.js`, the item changed line 4, and the branch is
   merged with a merge commit, squash-merged or rebase-merged; or `src/greet.js` is edited after
   the run and the branch is squash-merged; or `src/greet.js` is renamed after the run and the
-  branch squash-merged; or `tests/greet.test.mjs` is deleted on `main` after a squash merge
+  branch squash-merged; or `tests/greet.test.mjs` is deleted on `main` after a squash merge; or
+  `src/greet.js` is edited after the run, `state set greet --base <S>` runs, and the branch is
+  squash-merged or merged with a merge commit
 - **THEN** the row does not hold, and the gate's line names `src/greet.js`, `src/greet.js`,
-  `src/greet.js` or `tests/greet.test.mjs`
+  `src/greet.js`, `tests/greet.test.mjs` or `src/greet.js`
+
+#### Scenario: What moved after the run does not narrow it
+- **WHEN** after the run the item's first code commit (`src/a.js` and `tests/a.test.mjs`) lands on
+  `main` by a merge commit, `tests/a.test.mjs` is weakened on `main`, and the rest is
+  squash-merged; or that commit is fast-forwarded onto `main`, `src/a.js` is edited on the branch,
+  and the branch is squash-merged; or the item steps back from `verifying` after the run, its base
+  moves to the commit before its last code commit, `src/a.js` is edited and the branch is
+  squash-merged
+- **THEN** the row does not hold, and the gate's line names `tests/a.test.mjs`, `src/a.js` or
+  `src/a.js`
 
 ### Requirement: R11 Files git does not show
 IF a tracked in-scope `code` or `test` file is flagged `skip-worktree` or `assume-unchanged`, THEN
@@ -363,14 +394,13 @@ IF `state set <slug> --status done --force` would override a problem of this che
 
 ### Requirement: R18 The rule when the key is absent
 WHEN `state.json`'s `rules` has no `require_mutation_to_close`, the system MUST read the rule as
-**[fork: A `true` / B `false`]**, the answer the `decide --resolves mutation-closing-check` row
-records.
+`true`, as the user answered fork 1 (A, the `product` row of 2026-11-23T16:13:27.845Z).
 
 #### Scenario: A store that predates the rule
 - **WHEN** `rules` has no such key and item `greet` is held by R1's other conditions at `verifying`
   with no row
-- **THEN** under answer A the gate fails with `has no mutation run`; under answer B it prints no
-  line containing `mutation`
+- **THEN** the gate fails with `has no mutation run`, and `state set greet --title "Greet"` writes
+  `"require_mutation_to_close": true`
 
 ### Requirement: R19 A rewrite writes the rule as read
 WHEN the CLI rewrites `state.json`, the system MUST write `require_mutation_to_close` with the
@@ -462,3 +492,22 @@ status it MUST NOT.
   `verifying`; then the same at `in_progress`
 - **THEN** both exit 2 naming `--base <commit>`; the first fix also names `--closed-by "<why>"`, the
   second does not
+
+### Requirement: R26 A mutation row records the run's start
+WHEN `mstack verify --mutation` appends a mutation row, the system MUST write in a seventh column,
+`start`, the full sha of the start the run measured the item's diff from (item 42's start, which
+the run's first line names in short form), leaving the six columns as item 42's R20 writes them.
+
+#### Scenario: A killed run and a blocked baseline
+- **WHEN** a run is killed; or its baseline is red and it ends `mutation-blocked`
+- **THEN** `tail -1 .mstack/verification.tsv` has seven cells, the fourth `mutation-killed` or
+  `mutation-blocked`, the sixth starting `mutation:`, and the seventh the full sha (40 hex digits
+  here) whose first eight digits the run's first line prints after `start `
+
+#### Scenario: A file from before the column
+- **WHEN** `verification.tsv` has the six-column header and item 42's rows, a killed mutation row
+  among them, and a run is killed
+- **THEN** its header ends `tree` then `start`, the rows before are byte-for-byte as they were,
+  the old killed row reads with an empty start, a `passed` receipt the run's baseline writes has an
+  empty start, and `receipts()` and `status(...)` give the same answer with or without the new
+  mutation row

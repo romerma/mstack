@@ -1,7 +1,8 @@
 > Source: item 100 (`./bin/mstack state show 100`), split from item 42 by the user's decision of
 > 2026-11-19 (decisions.tsv 08:27:17Z), and `.mstack/progress/spec_review_mutation-check_r2.md`
-> B3. Acceptance 2 narrowed by the user on 2026-11-23 (answer Y). Round 4 cuts round 3's spec to
-> it. This spec is authoritative for implementation; the item remains the discussion venue.
+> B3. Acceptance 2 narrowed by the user on 2026-11-23 (answer Y), fork 1 answered A the same day.
+> Round 5 takes the round 4 review's blocking finding by recording the run's start in its row.
+> This spec is authoritative for implementation; the item remains the discussion venue.
 
 ## Why
 
@@ -36,13 +37,17 @@ the mechanism. No item here is in flight; item 100 closes under its own rule (ta
   decisive row to be `mutation-killed`. The problem says which of five things is true (the last
   run survived, every run is void, only blocked runs, the verification changed, no run) and names
   `verify --mutation` and the forced close.
+- `verify --mutation` writes into its row, in a new seventh column `start`, the commit it measured
+  the item's diff from. The files a run saw are the code and test paths that differ between that
+  start and the run's commit, read from the row and from nothing that can move after the run.
 - When a row holds, in two cases. Where the run's commit is on HEAD's first-parent history (the
   branch as the run left it, or a fast-forward): when no tracked code or test path differs from
   the run's commit. Everywhere else (a merge commit, a squash merge, a rebase merge, or the branch
-  after an amend, a rebase or a reset): when every code and test path the item had changed by the
-  run still has the run's content, and the item changed at least one. Nothing else is compared. A
-  row's commit must be a full sha of the repository's object format, the index counts as well as
-  the working tree, and a file flagged `assume-unchanged` or `skip-worktree` voids every row.
+  after an amend, a rebase or a reset): when every file the run saw still has the run's content.
+  Nothing else is compared. A row's commit and its start must each be a full sha of the
+  repository's object format naming a commit, the start in the commit's history; the index counts
+  as well as the working tree; a file flagged `assume-unchanged` or `skip-worktree` voids every
+  row; and git failing to answer never reads as "nothing changed".
 - Rows are read from every worktree's store of the repository, not only this one.
 - `verify --mutation` refuses while an untracked test file is in scope, and says to commit it or
   move it out of the store's root.
@@ -52,10 +57,11 @@ the mechanism. No item here is in flight; item 100 closes under its own rule (ta
   command's `--clear`s.
 - A forced close past the check writes `closed without a killed mutation receipt (forced): <why>`
   (composed with the existing phrases), keeps it, and refuses `--clear closed-by` on it.
-- `rules.require_mutation_to_close`, written `true` by `setup`; how it reads when absent is fork 1.
+- `rules.require_mutation_to_close`, written `true` by `setup`, and read as `true` when absent
+  (fork 1, answer A).
 - `state set --status done` is refused while this checkout's mutation lock exists.
 - The size matrix's `verify --mutation` row and the two playbooks that run it say that the close
-  now needs the run killed.
+  now needs the run killed for an item with a base and a code diff.
 
 ## Acceptance 2, as the user narrowed it
 
@@ -64,16 +70,23 @@ void on any code or test change after the run; after any other merge it holds wh
 run saw still has the content the run saw, and a file added after the run is not looked at. So a
 test or a file of code the item adds after its run, at a path the run had not changed, is not
 looked at after a merge commit, a squash or a rebase merge, whichever way it got there: in the
-item's own merge commit, before the item on the default branch, or after it. The spec reads "on
-the item branch" as the run's commit on HEAD's first-parent history, so the same holds on the
-branch once an amend, a rebase or a reset after the run has moved that commit off it (design.md,
-"What the rule does not look at", which also gives the other reading and what it would cost).
+item's own merge commit, before the item on the default branch, or after it. "On the item branch"
+is the run's commit on HEAD's first-parent history, so the same holds on the branch once an amend,
+a rebase or a reset after the run has moved that commit off it (the `spec` row of
+2026-11-23T15:41:30.574Z).
+
+"Every file the run saw" is what the run's own row says. Round 4 worked it out at the close from
+the default branch and the base, and the round 4 review found that after the item's first commit
+lands on the default branch early (a split PR) or the base is moved by hand, it came out narrower
+than what the run reverted, so a test the run saw could be weakened with the receipt holding. The
+run's recorded start closes that, and the three shapes where round 4 could not compute it at all
+now hold (design.md Fact 4).
 
 The rule also voids receipts a person would want to hold: other work fast-forwarded onto the
 default branch before the close, or merged into the branch after the run (L, FPB); a run commit
-pruned by `git gc` after a squash (GC); a base edited by hand to a sha that names no commit
-(LOSTB, one `--base` away). Closing right after the merge, as ship already does, avoids the first;
-the forced close covers the rest.
+pruned by `git gc` after a squash (GC); a row written before rows recorded their start. Closing
+right after the merge, as ship already does, avoids the first; a new run on the item's branch the
+third; the forced close covers the rest.
 
 ## A new user's first close
 
@@ -88,36 +101,51 @@ it does not hold (size `s`, or the rule off), which would teach that the check i
 
 ## Impact
 
-- New: `src/mutation-close.ts`. Changed: `src/closing.ts` (one entry, after `lensPanel`),
-  `src/size.ts` (`measureStart` at a given commit), `src/cli.ts` (the lock refusal at `done`, the
-  markers, the refused clear, the edits at `verifying` and the checks before the clears),
-  `src/gate.ts` (its lock line moved to be shared), `src/mutation.ts` (R13, and R25's `--base`
-  fixes), `src/state.ts`, `src/setup.ts`, `.mstack/state.json` of this repository (the rule,
-  `true`).
-- Tests: `tests/helpers.ts` (`state()` writes the rule `false`), `tests/walkthrough.test.ts`, two
-  item 42 tests moved from an untracked test file to an untracked code file.
+- New: `src/mutation-close.ts`. Changed: `src/verification.ts` (the `start` column),
+  `src/mutation-run.ts` (writes it), `src/closing.ts` (one entry, after `lensPanel`), `src/cli.ts`
+  (the lock refusal at `done`, the markers, the refused clear, the edits at `verifying` and the
+  checks before the clears), `src/gate.ts` (its lock line moved to be shared), `src/mutation.ts`
+  (R1's test, R13, and R25's `--base` fixes), `src/state.ts`, `src/setup.ts`, `.mstack/state.json`
+  of this repository (the rule, `true`). `src/size.ts` does not change.
+- Tests: `tests/helpers.ts` (`state()` writes the rule `false`), `tests/walkthrough.test.ts`, item
+  42's row test (`tests/mutation-run.test.ts:288-299`, six cells become seven), two item 42 tests
+  moved from an untracked test file to an untracked code file.
 - Docs: `docs/wiki/Gates-and-Hooks.md` (the check, the markers, the receipts paragraph at
-  `:768-773`), `docs/wiki/The-CLI.md` (verify: the closing check, R13, after the merge; `--clear`;
-  "Size and base": edits at `verifying`), `docs/wiki/State-Files.md` (five rules),
-  `docs/wiki/Getting-Started.md`, `skills/ship/SKILL.md` (close before removing a worktree),
-  `skills/router/references/size-matrix.md` and the two playbooks that run the mutation check,
-  `CHANGELOG.md`, and two scenarios of item 42's spec.
-- Data: no new file or column. Rows of other worktrees are read, never written.
+  `:768-773`), `docs/wiki/The-CLI.md` (verify: the row's seven columns, the closing check, R13,
+  after the merge; `--clear`; "Size and base": edits at `verifying`), `docs/wiki/State-Files.md`
+  (five rules; the `start` column), `docs/wiki/Getting-Started.md`, `skills/ship/SKILL.md` (close
+  before removing a worktree), `skills/router/references/size-matrix.md` and the two playbooks that
+  run the mutation check, `CHANGELOG.md`, and three requirements of item 42's spec (R20's row, and
+  the two untracked-test scenarios).
+- Data: one column, `start`, at the end of `verification.tsv`'s header, added in place by the
+  first row written. Rows of other worktrees are read, never written.
 - Dependencies: none. No build step. Both runtimes.
 
 ## What could break
 
-- **Upgraded stores.** Under answer A of fork 1, a store that upgrades with an item at `verifying`
-  and code gets a red gate until a run kills or a forced close records why; under answer B it sees
-  nothing, and its first rewrite of `state.json` writes `"require_mutation_to_close": false`
-  (R19), so the rule is off by an explicit key until someone sets it `true`. New stores get the
-  check under either answer.
+- **The row format.** `verification.tsv` gains a seventh column. An existing file's header is
+  widened in place by the first row the new code writes (`ensureHeader`, `src/tsv.ts:45-58`); its
+  rows are not touched. A reader keys cells by the header (`readRecords`, `:78-88`), so item 42's
+  shipped readers (`receipts()`, `status()`) read the longer rows as before and drop nothing they
+  use, and an older CLI writing into a widened file writes six cells, which read with an empty
+  start. A row with no start does not hold: a mutation row written by item 42's code before this
+  lands, or by an older copy of the CLI after, needs one new `verify --mutation` (on the item's
+  branch once it is merged). No released version writes mutation rows (item 42 is on `main`, 0.3.0
+  is not cut), so outside this repository there are none. Here there is one, item 42's own
+  (`mutation-check`, `f5543aa`, killed): item 42 is closed, so no closing check reads it, and it
+  would need a new run only if item 42 were reopened. Item 100's own run (task 3.3) comes from a
+  copy of the CLI at this item's HEAD, which writes the start.
+- **Upgraded stores.** Under answer A a store that upgrades with an item at `verifying` and code
+  gets a red gate until a run kills or a forced close records why. New stores get the key `true`.
 - **The walkthrough's first close** needs the mutation run (above).
+- **Item 42's spec and its row test.** Its R20 says "the existing six columns" and its scenario
+  "six cells"; `tests/mutation-run.test.ts:288-299` asserts six cells. Both are amended to seven
+  (task 1.2).
 - **Item 42's two untracked-test scenarios** (its R2 "An untracked test edited during the baseline"
   and R18 "Untracked code and tests") cannot happen for a test file any more, since R13 refuses
   the run first; `tests/mutation-run.test.ts:113` would pass for R13's reason and
   `tests/mutation-changed.test.ts:90-100` would fail. Both move to an untracked code file, which
-  reaches the same mechanisms, and item 42's spec is amended to say so (task 1.5). A session with a
+  reaches the same mechanisms, and item 42's spec is amended to say so (task 1.6). A session with a
   scratch test file must commit it or move it out of the store's root before a run.
 - **Item 42's `--base` fixes at `verifying`.** `verify --mutation` names `mstack state set <slug>
   --base <commit>` for a base that is not a commit or a lost start (`src/mutation.ts:229`, used at
@@ -133,12 +161,10 @@ it does not hold (size `s`, or the rule off), which would teach that the check i
   `--status done` with a `--clear` is judged on the item before the clear, for every closing check,
   the lens panel included. A shipped-suite run with a stand-in for both changes no test (design.md
   Fact 5).
-- **Voids a person would want to hold** (above): a forced close or a close made earlier.
+- **Voids a person would want to hold** (above): a new run, a forced close or a close made earlier.
 - **This repository**: every item with code needs one copy-and-run per close.
 
 ## Human gate
 
-One fork is open, written in `.mstack/progress/spec_mutation-closing-check_r4.md` under "Fork for
-the user": how a `state.json` without the rule reads; R18 and the two R18 tests of tasks 1.1 and
-1.2 depend on it, nothing else. Fork 2 was answered Y on 2026-11-23. The other choices are decided
-with their reasons in decisions.tsv (phase `spec`, item `mutation-closing-check`).
+No fork is open. Fork 1 was answered A and fork 2 Y, both on 2026-11-23; the other choices are
+decided with their reasons in decisions.tsv (phase `spec`, item `mutation-closing-check`).
