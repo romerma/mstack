@@ -165,3 +165,29 @@ test("R23 --verification, --clear verification and --base with --closed-by each 
     }
   });
 });
+
+test("R25 verify --mutation's fixes for a branch with main merged in and for a lost start name --base <commit> --closed-by \"<why>\" at verifying, and --base <commit> alone at in_progress", SPAWN_TEST, async () => {
+  await withCloseRepo((r) => {
+    shout(r);
+    git(r.root, "switch", "-q", "main");
+    git(r.root, "commit", "-q", "--allow-empty", "-m", "main moves");
+    git(r.root, "switch", "-q", "feat/greet");
+    git(r.root, "merge", "-q", "--no-ff", "-m", "Merge main into feat/greet", "main");
+    const fixes = (said: RegExp, tail: string): void => {
+      for (const [status, flags] of [["verifying", '--base <commit> --closed-by "<why>"'], ["in_progress", "--base <commit>"]] as const) {
+        setItem(r, { status });
+        const ran = mstack(r.root, ["verify", "--mutation"]);
+        assert.equal(ran.code, 2, `${status}: ${ran.all}`);
+        assert.match(ran.all, said, status);
+        assert.ok(ran.all.includes(`'mstack state set greet ${flags}'${tail}`), `${status}: ${ran.all}`);
+        if (status === "in_progress") assert.doesNotMatch(ran.all, /--closed-by/);
+      }
+    };
+    fixes(/brings in .* which is not in the history of the start/, " with a base after the merge");
+    storeCommit(r);
+    git(r.root, "switch", "-q", "main");
+    git(r.root, "merge", "-q", "--squash", "feat/greet");
+    git(r.root, "commit", "-q", "-m", "feat: shout (#1)");
+    fixes(/the start of item greet is lost/, " names the commit the item's work starts after");
+  });
+});
