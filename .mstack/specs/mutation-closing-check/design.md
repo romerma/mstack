@@ -434,7 +434,11 @@ one row.
   back from `verifying` included: `verifying -> in_progress` is allowed without `--force`
   (`src/lifecycle.ts:91`), R22 does not refuse `--status in_progress --base HEAD`, and a later
   `--status reviewing` and `--status verifying` carry the item back with no row (three printed
-  commands). It is printed, and it lands in the `state.json` the close commit carries, as every
+  commands). Through `blocked` it takes two and skips `reviewing`: `--status blocked --size s`,
+  then `--status verifying` (`blocked` is reachable from any status but `done` and `cancelled` and
+  leads to any but `done`, `src/lifecycle.ts:119` and `:93`; the round 1 correctness review's
+  non-blocking 6).
+  It is printed, and it lands in the `state.json` the close commit carries, as every
   edit of what the item declares does; R3's fix says never HEAD. Such a move no longer changes
   what an earlier run saw (BASEMV is void); a run made after it sees from the new base (TWOSTL).
 - **An ignored in-scope test file can still earn a kill** (IGN, GITIG: a scratch test under an

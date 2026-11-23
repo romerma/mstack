@@ -213,3 +213,16 @@ test("R25 the refusals of --clear base and of an empty --verification name --clo
     assert.equal(scopeRows(r).length, rows + 2);
   });
 });
+
+test("R22 a command that leaves a held item at blocked is not refused: --status blocked --size s, then --status verifying, takes it out of the check in two commands, with no row", SPAWN_TEST, async () => {
+  await withCloseRepo((r) => {
+    held(r);
+    const out = mstack(r.root, ["state", "set", "greet", "--status", "blocked", "--size", "s"]);
+    assert.equal(out.code, 0, out.all);
+    const back = mstack(r.root, ["state", "set", "greet", "--status", "verifying"]);
+    assert.equal(back.code, 0, back.all);
+    assert.deepEqual([item(r)["status"], item(r)["size"]], ["verifying", "s"]);
+    assert.deepEqual(scopeRows(r), []);
+    assert.deepEqual(gate(r).lines, []);
+  });
+});

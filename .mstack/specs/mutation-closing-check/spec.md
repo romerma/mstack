@@ -496,7 +496,7 @@ WHILE an item that R1 holds is at `verifying`, every fix of `mstack verify --mut
 `mstack state set <slug> --base <commit>` MUST also name `--closed-by "<why>"`, and so MUST the fix
 of `state set`'s refusal of `--clear base` (which names `--base <commit>`) and that of its refusal
 of an empty `--verification` (which names `--clear verification`) when the command would leave the
-item at `verifying`; at every other status none of them MUST name it. (The two hints: the round 1
+item at `verifying`; at every other status they MUST NOT. (The two hints: the round 1
 correctness review's non-blocking 7.)
 
 #### Scenario: A base that is not a commit, at verifying and before it
