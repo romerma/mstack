@@ -117,6 +117,13 @@ export function shout(r: CloseRepo, message = "feat: shout"): string {
   return commitAll(r.root, message);
 }
 
+/** The store committed on the branch, as a session does before it merges (an empty commit when nothing changed). */
+export function storeCommit(r: CloseRepo): string {
+  git(r.root, "add", "-A");
+  git(r.root, "commit", "-q", "--allow-empty", "-m", "chore: verifying");
+  return git(r.root, "rev-parse", "HEAD");
+}
+
 /** A real `verify --mutation`, asserted killed; returns its output. */
 export function killedRun(r: CloseRepo): string {
   const ran = mstack(r.root, ["verify", "--mutation"]);
@@ -129,6 +136,24 @@ export function killedRun(r: CloseRepo): string {
 export function gate(r: CloseRepo, env: NodeJS.ProcessEnv = {}): { code: number | null; all: string; lines: string[] } {
   const ran = mstack(r.root, ["gate", "--quiet"], env);
   return { code: ran.code, all: ran.all, lines: mutationLines(ran.all) };
+}
+
+/**
+ * The gate says nothing about the check, and only because a row answers it: with
+ * this store's rows hidden, it reports the item as having no run. A silence from
+ * an item the check does not hold would prove nothing about the row.
+ */
+export function answered(r: CloseRepo, what = "answered"): void {
+  const g = gate(r);
+  assert.deepEqual(g.lines, [], `${what}: ${g.all}`);
+  const file = readFileSync(r.store.verification, "utf8");
+  writeFileSync(r.store.verification, `${file.split("\n")[0] ?? ""}\n`);
+  try {
+    const hidden = gate(r);
+    assert.ok(hidden.lines.some((l) => l.includes("has no mutation run")), `${what}: the item is not held, so the silence proves nothing:\n${hidden.all}`);
+  } finally {
+    writeFileSync(r.store.verification, file);
+  }
 }
 
 /** Lines that name the mutation check (its problems say "mutation run", "mutation receipt" or name `verify --mutation`). */

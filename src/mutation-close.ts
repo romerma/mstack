@@ -165,6 +165,7 @@ export function rowHolds(store: Store, item: Item, row: MutationRow, judge: Judg
     return no(`git does not show changes to ${some(flagged.map(clearing))}`, flagged.map((f) => f.path));
   }
 
+  // P is a list of names, compared as strings: no path of it is ever handed to git as a pathspec.
   const differs = differsFromWorkingTree(store, s);
   if (differs === null) return no(GIT_COULD_NOT_ANSWER);
   const changed = codeAndTests(judge, differs);
@@ -173,8 +174,12 @@ export function rowHolds(store: Store, item: Item, row: MutationRow, judge: Judg
     if (changed.length > 0) return no(`${some(changed)} ${changed.length === 1 ? "differs" : "differ"} from its commit, in the working tree or the index`, changed);
     return { holds: true };
   }
-  // Task 1.3: a row off HEAD's first-parent history is judged by R10 in task 1.4; until then it does not hold.
-  return no(`its commit ${short(s)} is not on HEAD's first-parent history`);
+  // R10: after a merge or a rewrite, only the paths its run saw; a file added after the run is not looked at.
+  const seenChanged = changed.filter((path) => p.includes(path));
+  if (seenChanged.length > 0) {
+    return no(`${some(seenChanged)} ${seenChanged.length === 1 ? "differs" : "differ"} from its commit, and its run saw ${seenChanged.length === 1 ? "that file" : "those files"}`, seenChanged);
+  }
+  return { holds: true };
 }
 
 /** The item's mutation rows in this store's `verification.tsv`; an unreadable file gives none. */

@@ -6,7 +6,7 @@ import { join } from "node:path";
 
 import { commitAll, git, put, SPAWN_TEST } from "./mutation-fixture.ts";
 import {
-  appendRowLike, done, editLastRow, gate, killedRun, lastRow, mstack, readyToClose, setItem, shout, tsvLines, withCloseRepo, type CloseRepo,
+  answered, appendRowLike, done, editLastRow, gate, killedRun, lastRow, mstack, readyToClose, setItem, shout, storeCommit, tsvLines, withCloseRepo, type CloseRepo,
 } from "./mutation-close-fixture.ts";
 
 /**
@@ -80,7 +80,7 @@ test("R4 a killed run answers the check in the gate and at done", SPAWN_TEST, as
     shout(r);
     killedRun(r);
     setItem(r, { status: "verifying" });
-    quiet(r);
+    answered(r);
     readyToClose(r);
     const closing = done(r);
     assert.equal(closing.code, 0, closing.all);
@@ -105,7 +105,7 @@ test("R4 R5 a later survived run is reported naming its commit, and a later bloc
     assert.equal(closing.status, "verifying");
     writeFileSync(r.store.verification, `${killed.join("\n")}\n`);
     appendRowLike(r, (c) => [c[0], c[1], c[2], "mutation-blocked", new Date(Date.now() + 60_000).toISOString(), c[5], c[6]] as string[]);
-    quiet(r);
+    answered(r);
   });
 });
 
@@ -183,7 +183,7 @@ test("R7 a row whose sha is HEAD, or 40 hex digits naming no commit, does not ho
       killedRun(r);
       assert.match(lastRow(r)[1] ?? "", /^[0-9a-f]{64}$/);
       setItem(r, { status: "verifying" });
-      quiet(r);
+      answered(r);
     },
     { objectFormat: "sha256" },
   );
@@ -197,13 +197,13 @@ test("R8 a docs commit, a store commit, a fast-forward and untracked files keep 
     put(r.root, "docs/notes.md", "notes\n");
     commitAll(r.root, "docs and the store");
     assert.equal(git(r.root, "status", "--porcelain", "--", ".mstack/state.json"), "", "the store was not committed");
-    quiet(r);
+    answered(r);
     git(r.root, "switch", "-q", "main");
     git(r.root, "merge", "-q", "--ff-only", "feat/greet");
-    quiet(r);
+    answered(r);
     put(r.root, "notes.txt", "n\n");
     put(r.root, "tests/untracked.test.mjs", "u\n");
-    quiet(r);
+    answered(r);
   });
 });
 
@@ -242,7 +242,27 @@ test("R9 a row with six cells does not hold, its line says it records no start a
     assert.ok(line.includes("records no start") && line.includes("mstack verify --mutation"), line);
     assert.ok(!line.includes("git switch --detach"), line);
     killedRun(r);
-    quiet(r);
+    answered(r);
+  });
+  // The same row after a squash: the run is made at its commit, then the switch back (the round 5 spec review's non-blocking 2).
+  await withCloseRepo((r) => {
+    const s = shout(r);
+    killedRun(r);
+    editLastRow(r, (c) => c.slice(0, 6));
+    storeCommit(r);
+    git(r.root, "switch", "-q", "main");
+    git(r.root, "merge", "-q", "--squash", "feat/greet");
+    git(r.root, "commit", "-q", "-m", "feat: shout (#1)");
+    git(r.root, "branch", "-q", "-D", "feat/greet");
+    setItem(r, { status: "verifying" });
+    const line = checkLine(r);
+    assert.ok(line.includes("records no start") && line.includes(`git switch --detach ${s}`), line);
+    git(r.root, "stash", "-q");
+    git(r.root, "switch", "-q", "--detach", s);
+    killedRun(r);
+    git(r.root, "switch", "-q", "main");
+    git(r.root, "stash", "pop", "-q");
+    answered(r, "after a new run at its commit");
   });
 });
 
@@ -279,7 +299,7 @@ test("R8 R5 a git that fails on diff --cached leaves the row not holding, and th
     shout(r);
     killedRun(r);
     setItem(r, { status: "verifying" });
-    quiet(r);
+    answered(r);
     const real = execFileSync("sh", ["-c", "command -v git"], { encoding: "utf8" }).trim();
     const bin = join(r.scratch, "bin");
     mkdirSync(bin);
