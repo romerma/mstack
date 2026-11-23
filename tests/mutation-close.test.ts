@@ -391,3 +391,24 @@ test("R4 R7 a killed row of another item does not answer this item's check, and 
     }
   });
 });
+
+test("R5 of two void rows the newer is named, with no more than ten of the paths that voided it, and of rows of other commands only, the newer one's command", SPAWN_TEST, async () => {
+  await withCloseRepo((r) => {
+    const older = shout(r);
+    killedRun(r);
+    put(r.root, "tests/a.test.mjs", "a\n");
+    const newer = commitAll(r.root, "test: a");
+    appendRowLike(r, (c) => [c[0], newer, c[2], c[3], new Date(Date.now() + 60_000).toISOString(), c[5], c[6]] as string[]);
+    for (let i = 1; i <= 11; i++) put(r.root, `tests/t${String(i).padStart(2, "0")}.test.mjs`, `${i}\n`);
+    commitAll(r.root, "test: eleven more");
+    setItem(r, { status: "verifying" });
+    const line = checkLine(r);
+    assert.ok(line.includes(`at ${short(newer)}, does not hold`) && !line.includes(short(older)), line);
+    const named = line.match(/tests\/t\d\d\.test\.mjs/g) ?? [];
+    assert.ok(named.length >= 1 && named.length <= 10, `${named.length} paths named: ${line}`);
+    editLastRow(r, (c) => [c[0], c[1], "sh tests/check.sh && echo again", ...c.slice(3)] as string[]);
+    const changed = mstack(r.root, ["state", "set", "greet", "--verification", "sh tests/check.sh && true", "--closed-by", "a stricter command"]);
+    assert.equal(changed.code, 0, changed.all);
+    assert.ok(checkLine(r).includes("ran `sh tests/check.sh && echo again`,"), checkLine(r));
+  });
+});
