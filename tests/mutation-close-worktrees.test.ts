@@ -176,3 +176,30 @@ test("R12 R8 with the store below the repository's top, a run in a linked worktr
     assert.deepEqual(g.lines, [], `an edit outside the store's root: ${g.all}`);
   });
 });
+
+test("R12 a FIFO or a symbolic link at another worktree's verification.tsv gives no rows and no failure, and the gate does not wait on the FIFO", SPAWN_TEST, async () => {
+  await withCloseRepo((r) => {
+    shout(r);
+    killedRun(r);
+    setItem(r, { status: "verifying" });
+    const wt = join(r.scratch, "wt");
+    git(r.root, "worktree", "add", "-q", "-b", "other", wt, "main");
+    const other = storeAt(wt);
+    execFileSync("mkfifo", [other.verification]);
+    outsideCheckout(r.root);
+    // A child that waits on the FIFO is killed at the test's own bound, so the test fails rather than hangs.
+    const g = spawnSync(CLI, ["gate", "--quiet"], { cwd: r.root, encoding: "utf8", env: { ...process.env, NO_COLOR: "1" }, timeout: SPAWN_TEST.timeout });
+    assert.notEqual(g.status, null, `the gate did not end by itself (signal ${String(g.signal)}): it waited on the FIFO`);
+    assert.deepEqual(mutationLines(`${g.stdout}${g.stderr}`), [], `${g.stdout}${g.stderr}`);
+    rmSync(other.verification);
+    // This store's rows copied to a file outside every store and left out of its own, and another worktree's verification.tsv a link to that file: not read.
+    const elsewhere = join(r.scratch, "rows.tsv");
+    const rows = readFileSync(r.store.verification, "utf8");
+    writeFileSync(elsewhere, rows);
+    writeFileSync(r.store.verification, `${rows.split("\n")[0] ?? ""}\n`);
+    symlinkSync(elsewhere, other.verification);
+    const linked = gate(r);
+    assert.ok(linked.lines.some((l) => l.includes("has no mutation run")), linked.all);
+    assert.doesNotMatch(linked.all, /verification\.tsv/);
+  });
+});

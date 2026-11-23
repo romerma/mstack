@@ -69,7 +69,12 @@ export interface TsvTable {
 
 export function read(file: string): TsvTable {
   if (!existsSync(file)) return { header: [], rows: [] };
-  const lines = readFileSync(file, "utf8").split("\n").filter((l) => l.length > 0);
+  return parse(readFileSync(file, "utf8"));
+}
+
+/** A TSV's text as its header and rows: what `read` does with the file once it has it. */
+export function parse(text: string): TsvTable {
+  const lines = text.split("\n").filter((l) => l.length > 0);
   const first = lines.shift();
   if (first === undefined) return { header: [], rows: [] };
   return { header: first.split("\t"), rows: lines.map((l) => l.split("\t")) };
@@ -77,7 +82,11 @@ export function read(file: string): TsvTable {
 
 /** Read a TSV as objects keyed by its header. Unknown columns are dropped. */
 export function readRecords(file: string): Record<string, string>[] {
-  const { header, rows } = read(file);
+  return recordsOf(read(file));
+}
+
+/** A table's rows as objects keyed by its header. */
+export function recordsOf({ header, rows }: TsvTable): Record<string, string>[] {
   return rows.map((cells) => {
     const record: Record<string, string> = {};
     header.forEach((name, i) => {

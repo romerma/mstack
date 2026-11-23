@@ -20,7 +20,8 @@
   the run (the default branch, the base, the item's commits landing early) changes those paths.
   A base that is not a commit or a start lost after a squash is said, with the `--base` that
   fixes it. Rows are read from the store of every worktree of the repository, a prunable record
-  left out, and judged against the checkout that closes; `/mstack:ship` closes an item before
+  left out and another worktree's file read only when it is a regular file (never through a
+  link, never waiting on a FIFO), and judged against the checkout that closes; `/mstack:ship` closes an item before
   its worktree is removed, since the remove deletes the receipt. Every problem names `verify
   --mutation` and the forced close. A close forced past it stores `closed without a killed
   mutation receipt (forced): ` in `closed_by` and prints `forced: closed without a killed

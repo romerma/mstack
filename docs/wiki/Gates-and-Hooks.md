@@ -815,7 +815,9 @@ Mutation rows are the exception. The mutation closing check reads them from the
 prunable left out, and judges each against this checkout's own tree, path by path, so what holds
 is this tree's content: a killed run in the linked worktree of `mstack worktree new` answers the
 close in the main checkout after the merge. A missing or unreadable file there adds no rows and
-no failure. `git worktree remove` deletes that worktree's rows, so close the item first.
+no failure, and so does one that is not a regular file: it is opened as the mutation lock is,
+never through a symbolic link and never waiting on a FIFO. `git worktree remove` deletes that
+worktree's rows, so close the item first.
 
 ### Upgrading a store that predates this
 

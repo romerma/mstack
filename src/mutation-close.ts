@@ -1,15 +1,15 @@
-import { realpathSync } from "node:fs";
+import { closeSync, fstatSync, openSync, readFileSync, realpathSync } from "node:fs";
 import { join } from "node:path";
 
 import { git, gitExit } from "./git.ts";
 import type { ClosingCheck, ClosingProblem } from "./closing.ts";
 import { differsFromWorkingTree, heldCodeDiff, nameList, RUN_FROM_A_COPY, type CodeDiff } from "./mutation.ts";
-import { gitDirOf, lockExistsIn, shellWord } from "./mutation-lock.ts";
+import { gitDirOf, lockExistsIn, READ_FLAGS, shellWord } from "./mutation-lock.ts";
 import { isMstackCheckout, STORE_DIR, type Store } from "./paths.ts";
 import type { PathClass } from "./pathclass.ts";
 import { scopeClass } from "./size.ts";
 import type { Item, State } from "./state.ts";
-import { cell, readRecords } from "./tsv.ts";
+import { cell, parse, readRecords, recordsOf } from "./tsv.ts";
 import { MUTATION_OUTCOMES, obligations } from "./verification.ts";
 
 /**
@@ -228,16 +228,42 @@ export function storesRead(store: Store): string[] {
   return files;
 }
 
+/**
+ * Another worktree's `verification.tsv`, read as the lock is read (`READ_FLAGS`):
+ * a regular file, opened without following a link and without blocking, so a
+ * FIFO there cannot hold the gate or the Stop hook (round 1 correctness review
+ * of item 100, non-blocking 4). Null for anything else, which R12 reads as a
+ * file that cannot be read: no rows and no failure.
+ */
+function otherStoreText(file: string): string | null {
+  let fd: number;
+  try {
+    fd = openSync(file, READ_FLAGS);
+  } catch {
+    return null;
+  }
+  try {
+    return fstatSync(fd).isFile() ? readFileSync(fd, "utf8") : null;
+  } catch {
+    return null;
+  } finally {
+    closeSync(fd);
+  }
+}
+
 /** The item's mutation rows in the stores read; a file that is missing or cannot be read gives none. */
 function rowsOf(store: Store, slug: string): MutationRow[] {
   const outcomes: ReadonlySet<string> = new Set(MUTATION_OUTCOMES);
   const records: Record<string, string>[] = [];
-  for (const file of storesRead(store)) {
-    try {
-      records.push(...readRecords(file));
-    } catch {
-      // R12: no rows and no failure; this store's own unreadable file is the verification check's to report.
-    }
+  const [own, ...others] = storesRead(store);
+  try {
+    if (own !== undefined) records.push(...readRecords(own));
+  } catch {
+    // R12: this store's own unreadable file is the verification check's to report.
+  }
+  for (const file of others) {
+    const text = otherStoreText(file);
+    if (text !== null) records.push(...recordsOf(parse(text)));
   }
   return records
     .map((r, order) => ({
