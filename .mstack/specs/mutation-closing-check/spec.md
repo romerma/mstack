@@ -1,37 +1,44 @@
 > Source: item 100 (`./bin/mstack state show 100`), split from item 42 by the user's decision of
 > 2026-11-19 (decisions.tsv 08:27:17Z), and `.mstack/progress/spec_review_mutation-check_r2.md`
-> finding B3. Round 2 answers `.mstack/progress/spec_review_mutation-closing-check.md` as the
-> coordinator's row of 2026-11-19T18:55:36Z says (rule Qab for a receipt); round 3 answers
-> `.mstack/progress/spec_review_mutation-closing-check_r2.md` as the row of 2026-11-19T20:04:24Z
-> says. This spec is authoritative for implementation; the item remains the discussion venue. The
+> finding B3. Acceptance 2 was narrowed by the user on 2026-11-23 (answer Y, the `product` row of
+> 2026-11-23T15:08:50Z); round 4 cuts the round 3 spec (`d9f6342`, 28 requirements) to it and
+> answers what of `.mstack/progress/spec_review_mutation-closing-check_r3.md` survives the cut.
+> This spec is authoritative for implementation; the item remains the discussion venue. The
 > mechanism it reads is item 42's, `.mstack/specs/mutation-check/spec.md`, and nothing here
 > restates it.
 
 | Acceptance bullet of item 100 | Covered by |
 |---|---|
-| A1: From verifying, an item with base, size other than s and a code diff needs a killed receipt at the current code and test tree, enforced in the gate and at the done transition | R1, R2, R3, R4, R5, R7, R8, R14, R28 |
-| A2: A killed receipt proven on the item branch still holds on the default branch after a merge commit, a squash merge and a rebase merge, and is void when a code or test path of the item changed after the run | R8 to R13, R15, R16, R25 |
-| A3: An item already in flight when the check lands has a stated way to close, and a forced close past the check is on the record | R6, R17, R18, R19, R20, R21, R22, R23, R26, R27 |
-| A4: state set --status done is refused while a mutation lock exists | R24 |
+| A1: From verifying, an item with base, size other than s and a code diff needs a killed receipt at the current code and test tree, enforced in the gate and at the done transition | R1, R2, R3, R4, R5, R7, R8, R11, R24 |
+| A2: A killed receipt proven on the item branch still holds on the default branch after a merge commit, a squash merge and a rebase merge when every file the run saw still has the content the run saw; a file added after the run is not looked at there. On the item branch and after a fast-forward it is void when any code or test path changed after the run (narrowed by the user on 2026-11-23, answer Y) | R7, R8, R9, R10, R11, R12, R13 |
+| A3: An item already in flight when the check lands has a stated way to close, and a forced close past the check is on the record | R6, R14, R15, R16, R17, R18, R19, R20, R22, R23, R25 |
+| A4: state set --status done is refused while a mutation lock exists | R21 |
 
 Readings of the acceptance that are decisions (decisions.tsv, phase `spec`, this item): R1 leaves
 out an item with no obligation, as the verification check does (it only warns,
-`src/gate.ts:756-765`), so A1 is met for every item a run can be made for; "the current code and
+`src/gate.ts:756-765`), so A1 is met for every item a run can be made for. "The current code and
 test tree" is the tracked code and test content, in the working tree and in the index, so an
-untracked file never voids a receipt and R16 keeps one from earning it, except an ignored one: R16
-leaves ignored files alone so that a log under `tests/` does not refuse a run, and so an ignored
-test file can still earn a kill (design.md, "Trade-offs accepted"); "a mutation lock" is this
-checkout's (R24). A2 is met for every shape measured except one class: a change the item makes
-after its run, at a file the run's commit had not changed, that reaches the default branch by a
-route other than the item's own merge (design.md, "What the rule misses"); that exception waits
-for the user's answer (fork 2). A3's "on the record" also covers an edit at `verifying` that could
-take the item out of the check (R26, R27) and a close in the same command as a `--clear` (R28).
-R21 is the one requirement that depends on fork 1 (how an absent rule reads).
+untracked file never voids a receipt and R13 keeps one from earning it, except an ignored one
+(design.md, "Trade-offs accepted"). A2 has two cases. "On the item branch and after a
+fast-forward" is read as: the run's commit is on HEAD's first-parent history (R8), which is the
+branch as the run left it with commits added on top, and the default branch fast-forwarded to it.
+Every other place is read under A2's first sentence (R9, R10): after a merge commit, a squash
+merge or a rebase merge, and also on the item branch once an amend, a rebase or a reset has moved
+the run's commit off its first-parent history (the round 4 brief's reading, for the coordinator to
+confirm; design.md Fact 4 measures the literal one). "Every file the run saw" is P (Terms): the
+code and test paths the item had changed between its start and the run's commit, which are the
+tracked paths of item 42's key. Off HEAD's first-parent history, A1's "at the current code and
+test tree" is read with A2's first sentence: only the paths of P are compared, so a file the item
+adds after the run is not looked at there, even code in its code diff that no run reverted
+(design.md, "What the rule does not look at"). "A mutation lock" is this checkout's (R21). A3's
+"on the record" also covers an edit at `verifying` that could take the item out of the check
+(R22, R23) and a close in the same command as a `--clear` (R24). R18 is the one requirement that
+depends on fork 1 (how an absent rule reads).
 
 ## Terms
 
 - *The rule* is `rules.require_mutation_to_close` in `.mstack/state.json`. It is *on* when it
-  reads `true` (R21 says how an absent key reads).
+  reads `true` (R18 says how an absent key reads).
 - *In scope*, *class*, *the lock*, *the CLI that wrote the lock* are as in item 42's Terms. The
   lock is this checkout's: `mstack-mutation.lock` in the git directory `git rev-parse
   --absolute-git-dir` prints at the store's root.
@@ -54,22 +61,17 @@ R21 is the one requirement that depends on fork 1 (how an absent rule reads).
   that is not this worktree's and has no `prunable` line, the store at the same path below that
   worktree's top as this store is below this worktree's top (`git rev-parse --show-prefix`).
 - *HEAD's first-parent history* is what `git rev-list --first-parent HEAD` lists.
-- *HEAD is ahead of the default branch* when it is in the history of neither
-  `refs/heads/<default>` nor `refs/remotes/origin/<default>` (`git merge-base --is-ancestor HEAD
-  <ref>` fails for each that resolves; when neither resolves, HEAD is ahead): an item branch
-  before its merge, and not the default branch after it.
 - *The merge that brought S in*, M, is the commit on HEAD's first-parent history whose first
-  parent does not have S in its history and one of whose other parents, *M's parent with S*, does.
+  parent does not have S in its history and one of whose other parents does. It exists exactly
+  when S is in HEAD's history and not on its first-parent history.
 - *The start at S* is what `measureStart` answers with S in HEAD's place and, as the default
   branch, M's first parent when a merge brought S in, else `refs/heads/<default>` and
-  `refs/remotes/origin/<default>` as they are now. It is lost when the item's base is not a
-  commit.
-- *The item's paths of a row*, P, are the paths that differ between the start at S and S.
-- *Q* is, when no merge brought S in, the oldest commit on HEAD's first-parent history that is
-  not in S's history (`git rev-list --first-parent HEAD ^S`) at which every path of P has the mode
-  and blob that `git ls-tree S -- <path>` gives (absent where S lacks it). *Q's own change* is the
-  paths that differ between Q's first parent and Q (the empty tree when Q has no parent).
-- A row *holds* when none of R7 to R14 and R25 voids it.
+  `refs/remotes/origin/<default>` as they are now. It is *lost* when the item's base is not a
+  commit, or when that answer is `lost` (the base is not in S's history and S has no fork point
+  from those commits).
+- *The item's paths of a row*, P, are the paths that differ between the start at S and S. Where the
+  start at S is lost, P is not computed and the row has none (R9).
+- A row *holds* when none of R7 to R11 voids it.
 
 ## ADDED Requirements
 
@@ -110,7 +112,7 @@ else.
 ### Requirement: R3 A code diff that cannot be computed
 IF the item's base is not a commit, or the start at HEAD is lost, or git cannot list the code
 diff, and no holding killed row answers the check, THEN the problem of R5 MUST also say which of
-the three held and name `mstack state set <slug> --base <commit> --closed-by "<why>"` (R26) with
+the three held and name `mstack state set <slug> --base <commit> --closed-by "<why>"` (R22) with
 the commit just before the item's work landed (after a squash or rebase merge, the first parent of
 its first commit, never HEAD).
 
@@ -153,9 +155,9 @@ WHEN the check is not met, the system MUST report the first that is true of: the
 of the joined command exist and none holds (naming the newest one's commit and why it does not
 hold: up to ten of the paths that voided it; the flagged files, each with its flag and the `git
 update-index --no-skip-worktree` or `--no-assume-unchanged` command that clears it; that its
-commit cannot be found; or that no commit on HEAD's first-parent history holds its content of the
-item's paths); only blocked rows of the joined command exist; rows exist only for another command
-(naming the newest one's command); no row exists.
+commit cannot be found; that the start at its commit is lost; or that its commit changed no code
+or test path of the item); only blocked rows of the joined command exist; rows exist only for
+another command (naming the newest one's command); no row exists.
 
 #### Scenario: Survived, void, blocked, another command, none
 - **WHEN** a `mutation-killed` row is followed, at the same commit, by a `mutation-survived` row;
@@ -211,99 +213,54 @@ the system MUST NOT count the row as holding.
 - **THEN** the row does not hold, and the gate's line names `tests/helpers.test.mjs`,
   `src/greet.js`, `src/greet.js` or `src/other.js`
 
-### Requirement: R9 The item's paths of a row off the first-parent history
+### Requirement: R9 A row off the first-parent history needs the item's paths
 IF S is not on HEAD's first-parent history, and the start at S is lost or P is empty, THEN the
 system MUST NOT count the row as holding.
 
 #### Scenario: The base moved to the run's commit
 - **WHEN** after the killed run at S `src/greet.js` is edited and committed, `state set greet
   --base <S>` runs, and the branch is then squash-merged or merged with a merge commit
-- **THEN** the row does not hold on `main`
+- **THEN** the row does not hold on `main`, and the gate's line says its commit changed no code or
+  test path of the item
 
-### Requirement: R10 After a merge commit, the item's paths
-IF a merge brought S in and a path of P differs between S and the working tree, THEN the system
-MUST NOT count the row as holding.
+#### Scenario: A start that cannot be found
+- **WHEN** after a squash merge `state.json`'s `base` of `greet` is edited by hand to
+  `0000000000000000000000000000000000000001`; then `state set greet --base <the squash commit's
+  first parent> --closed-by "the base was edited by hand"` runs
+- **THEN** first the row does not hold and the gate's line says the start at the row's commit is
+  lost and names `--base`; after the `state set` the gate prints no line containing `mutation`
 
-#### Scenario: Merge commits that keep it
-- **WHEN** after a killed run on `feat/greet` the branch is merged into `main` with a merge commit,
+### Requirement: R10 A row off the first-parent history, the item's paths
+IF S is not on HEAD's first-parent history and a path of P differs between S and the working
+tree, THEN the system MUST NOT count the row as holding.
+
+#### Scenario: Merges that keep it
+- **WHEN** after a killed run on `feat/greet` the branch reaches `main` by a merge commit, a squash
+  merge or a rebase merge (its commits cherry-picked onto `main` with a later committer date), each
   once with `main` unchanged since the fork and once with `main` holding another item's
-  `src/other.js` and `tests/other.test.mjs`; or in an octopus merge with another branch
-- **THEN** the row holds on `main`, and `state set greet --status done` prints no line containing
-  `mutation`
-
-#### Scenario: The default branch changed the item's file
-- **WHEN** `main` changed line 1 of `src/greet.js`, the item changed line 4, and the branch is
-  merged with a merge commit
-- **THEN** the row does not hold, and the line names `src/greet.js`
-
-### Requirement: R11 After a merge commit, the merged branch
-IF a merge brought S in and a path differs between S and M's parent with S, THEN the system MUST
-NOT count the row as holding.
-
-#### Scenario: A test added after the run
-- **WHEN** `tests/helpers.test.mjs` is committed on `feat/greet` after the killed run and the
-  branch is merged with a merge commit
-- **THEN** the row does not hold, and the gate's line on `main` names `tests/helpers.test.mjs`
-
-#### Scenario: Docs after the run
-- **WHEN** only `docs/notes.md` is committed on the branch after the run before the merge commit
-- **THEN** the row holds
-
-### Requirement: R12 With no merge commit, the commit that brought the item's content
-IF no merge brought S in, S is not on HEAD's first-parent history, and there is no Q or Q's own
-change holds a path that is not in P, THEN the system MUST NOT count the row as holding.
-
-#### Scenario: Squash and rebase merges that keep it
-- **WHEN** after a killed run on `feat/greet` the branch reaches `main` by a squash merge or a
-  rebase merge (its commits cherry-picked onto `main` with a later committer date), each once with
-  `main` unchanged since the fork and once with `main` holding another item's `src/other.js` and
-  `tests/other.test.mjs`; or the same with the item's base a commit of `main`, as `mstack worktree
-  new` gives; or the branch is rebased onto a moved `main` after the run and stays a branch; or
-  the item only deletes `src/legacy.js`, which `main` added before the item started
+  `src/other.js` and `tests/other.test.mjs`; or in an octopus merge with another branch; or the
+  same with the item's base a commit of `main`, as `mstack worktree new` gives; or the branch is
+  rebased onto a moved `main` after the run, and stays a branch or is fast-forwarded; or the item
+  only deletes `src/legacy.js`, which `main` added before the item started
 - **THEN** in each the row holds, and `state set greet --status done` prints no line containing
   `mutation`
 
-#### Scenario: A test after the run, squashed in
-- **WHEN** `tests/helpers.test.mjs` is committed on the branch after the killed run and the branch
-  is squash-merged; or the branch's commits are reset with `--soft` and recommitted as one with that
-  test
-- **THEN** the row does not hold, and the line names `tests/helpers.test.mjs`
+#### Scenario: A file added after the run is not looked at
+- **WHEN** after the killed run `tests/helpers.test.mjs` or `src/extra.js` is committed on
+  `feat/greet`, and the branch is then merged with a merge commit, squash-merged or rebase-merged;
+  or the test is added inside the merge commit itself; or `src/extra.js` is committed on `main`
+  after the merge; or, on the branch, the run's commit is amended to add the test
+- **THEN** the row holds: neither file is a path of P
 
-#### Scenario: Content git cannot find
-- **WHEN** `src/greet.js` is renamed after the run and the branch is squash-merged
-- **THEN** the row does not hold, and the line says no commit holds S's content of the item's paths
+#### Scenario: A file the run saw changed
+- **WHEN** `main` changed line 1 of `src/greet.js`, the item changed line 4, and the branch is
+  merged with a merge commit, squash-merged or rebase-merged; or `src/greet.js` is edited after
+  the run and the branch is squash-merged; or `src/greet.js` is renamed after the run and the
+  branch squash-merged; or `tests/greet.test.mjs` is deleted on `main` after a squash merge
+- **THEN** the row does not hold, and the gate's line names `src/greet.js`, `src/greet.js`,
+  `src/greet.js` or `tests/greet.test.mjs`
 
-### Requirement: R13 With no merge commit, anything after that commit
-IF no merge brought S in, S is not on HEAD's first-parent history, Q exists, and a path differs
-between Q and the working tree, THEN the system MUST NOT count the row as holding.
-
-#### Scenario: After-run work outside the squash commit
-- **WHEN** after the killed run `tests/helpers.test.mjs` is committed on the branch and the branch is
-  rebase-merged; or the run's commit is amended to add it; or the branch is rebased and then the
-  test committed; or the item is squash-merged and another item's `src/other.js` lands on `main`
-  before the close
-- **THEN** the row does not hold, and the line names `tests/helpers.test.mjs` or `src/other.js`
-
-### Requirement: R25 With no merge commit, on the branch, what came in before Q
-IF no merge brought S in, S is not on HEAD's first-parent history, Q exists, HEAD is ahead of the
-default branch, and a path differs between S and Q but not between the start at S and the start
-at HEAD (every such path, when the start at HEAD is lost), THEN the system MUST NOT count the row
-as holding.
-
-#### Scenario: A test moved ahead of the code with `rebase -i`
-- **WHEN** after the killed run `tests/helpers.test.mjs` is committed on `feat/greet` and `git
-  rebase -i` moves that commit before the one that changed `src/greet.js`, or folds it into an
-  earlier commit
-- **THEN** on the branch the row does not hold, and the line names `tests/helpers.test.mjs`
-
-#### Scenario: What it does not void
-- **WHEN** after the killed run the branch is rebased onto a `main` that gained another item's
-  `src/other.js` and `tests/other.test.mjs`, once as it is and once with `src/prep.js` committed on
-  the branch before the item's base; or, with the item's base a commit of `main`, `main` moves and
-  the branch is squash-merged
-- **THEN** the row holds
-
-### Requirement: R14 Files git does not show
+### Requirement: R11 Files git does not show
 IF a tracked in-scope `code` or `test` file is flagged `skip-worktree` or `assume-unchanged`, THEN
 the system MUST NOT count any row as holding.
 
@@ -313,7 +270,7 @@ the system MUST NOT count any row as holding.
 - **THEN** the row does not hold, and the gate's line names `src/greet.js`, `assume-unchanged` and
   `git update-index --no-assume-unchanged`
 
-### Requirement: R15 Rows from the other worktrees
+### Requirement: R12 Rows from the other worktrees
 The system MUST answer the check from the rows of the `verification.tsv` of every store read,
 each judged against this working tree, where a file of another worktree that is missing or cannot
 be read adds no rows and no failure.
@@ -332,7 +289,7 @@ be read adds no rows and no failure.
 - **THEN** in the first two the line says there is no mutation run; in the third the gate reports
   no failure for that file
 
-### Requirement: R16 No run while an untracked test file is in scope
+### Requirement: R13 No run while an untracked test file is in scope
 IF an untracked, not ignored, in-scope file that the classifier calls a test exists when `mstack
 verify --mutation` runs, THEN it MUST exit 2 before the baseline, name up to ten such files, say
 that a kill earned by a test that is not committed would answer the closing check without that
@@ -345,10 +302,11 @@ directory and no row.
   root`, and not naming `.gitignore`; `verification.tsv` is unchanged and no lock exists
 
 #### Scenario: What this rule does not refuse
-- **WHEN** the only untracked files are `tests/out.log`, ignored by `.gitignore`, and `notes.txt`
+- **WHEN** the only untracked files are `tests/out.log`, ignored by `.gitignore`, and `notes.txt`;
+  or `dist/greet.test.js`, ignored by a `dist/` line
 - **THEN** the run is not refused by this rule
 
-### Requirement: R17 A forced close stores its marker
+### Requirement: R14 A forced close stores its marker
 WHEN `state set <slug> --status done --force --closed-by "<why>"` closes an item past an
 overridable problem, the system MUST store in `closed_by` `closed `, then the phrases
 `unverified` (the verification check), `without a good requirement-to-test table` and `without a
@@ -370,29 +328,29 @@ killed mutation receipt` of the checks it overrode, in that order, joined as
   requirement-to-test table (forced): ` or `closed unverified and without a good
   requirement-to-test table (forced): `, as today
 
-### Requirement: R18 A forced close prints what it overrode
+### Requirement: R15 A forced close prints what it overrode
 WHEN a forced close overrides a problem of this check, the system MUST print `  forced: closed
 without a killed mutation receipt - ` followed by that check's messages joined with `; `, on a line
 of its own beside the line of each other check it overrode.
 
 #### Scenario: The line
-- **WHEN** the close of R17's first scenario runs
+- **WHEN** the close of R14's first scenario runs
 - **THEN** stdout contains `forced: closed without a killed mutation receipt - the last mutation
   run of greet survived`, and no line containing `did not run here`
 
-### Requirement: R19 The marker stays
-WHILE an item's `closed_by` starts with a marker of R17, the system MUST keep that marker at the
+### Requirement: R16 The marker stays
+WHILE an item's `closed_by` starts with a marker of R14, the system MUST keep that marker at the
 start of `closed_by` through every later `state set`, exiting 2 with the item unchanged on one
 that would remove it.
 
 #### Scenario: A later note, and a clear
-- **WHEN** `state set greet --closed-by "merged in #12"` runs after R17's first close; then `state
+- **WHEN** `state set greet --closed-by "merged in #12"` runs after R14's first close; then `state
   set greet --clear closed-by` runs
 - **THEN** `closed_by` is `closed without a killed mutation receipt (forced): merged in #12`; the
   clear exits 2 and `closed_by` is unchanged; the same holds for a `closed unverified (forced): `
   note
 
-### Requirement: R20 Forcing past this check needs a reason
+### Requirement: R17 Forcing past this check needs a reason
 IF `state set <slug> --status done --force` would override a problem of this check and has no
 `--closed-by`, THEN the system MUST exit 2 with the item unchanged and a fix whose `--closed-by
 "<why ... is right here>"` hint says `without a killed mutation receipt`.
@@ -403,7 +361,7 @@ IF `state set <slug> --status done --force` would override a problem of this che
 - **THEN** it exits 2, stderr contains `closing without a killed mutation receipt`, and `greet` is
   still `verifying`
 
-### Requirement: R21 The rule when the key is absent
+### Requirement: R18 The rule when the key is absent
 WHEN `state.json`'s `rules` has no `require_mutation_to_close`, the system MUST read the rule as
 **[fork: A `true` / B `false`]**, the answer the `decide --resolves mutation-closing-check` row
 records.
@@ -414,7 +372,7 @@ records.
 - **THEN** under answer A the gate fails with `has no mutation run`; under answer B it prints no
   line containing `mutation`
 
-### Requirement: R22 A rewrite writes the rule as read
+### Requirement: R19 A rewrite writes the rule as read
 WHEN the CLI rewrites `state.json`, the system MUST write `require_mutation_to_close` with the
 value it read the rule as.
 
@@ -423,7 +381,7 @@ value it read the rule as.
 - **THEN** `state.json` still has `"require_mutation_to_close": false`, and the item at
   `verifying` with code and no row is not held
 
-### Requirement: R23 Setup writes the rule on
+### Requirement: R20 Setup writes the rule on
 WHEN `mstack setup` creates `state.json`, the system MUST write `"require_mutation_to_close": true`
 in its `rules`.
 
@@ -431,28 +389,30 @@ in its `rules`.
 - **WHEN** `mstack setup` runs in a new repository
 - **THEN** `.mstack/state.json` has `"require_mutation_to_close": true`
 
-### Requirement: R24 `done` is refused under this checkout's lock
+### Requirement: R21 `done` is refused under this checkout's lock
 WHILE the lock (this checkout's, Terms) exists, `state set <slug> --status done` MUST exit 2 with
 `state.json` unchanged, whatever `--force`, `--closed-by` and the rule say, with the message and
-fix of the gate's lock line.
+fix the gate prints for that lock (`lockProblem`, `src/gate.ts:698-720`).
 
 #### Scenario: The lock of a run that is not running
 - **WHEN** an item at `verifying` with a holding killed row is closed with `--force --closed-by x`
   while the lock of a dead pid exists
-- **THEN** it exits 2, stderr names the lock's path and `<the CLI that wrote the lock> verify
-  --restore`, and the item is still `verifying`
+- **THEN** it exits 2, its stderr holds the gate's lock line for that lock (the lock's path, `the
+  run is not running`, and its `verify --restore` line), and the item is still `verifying`
 
-#### Scenario: A live run, a lock that cannot be read, the rule off
-- **WHEN** the lock's run is alive; or the lock holds `garbage`; or the rule is `false`
-- **THEN** it exits 2 saying to wait for the run; or exits 2 naming `git stash push
-  --include-untracked`; or is still refused
+#### Scenario: A live run, another host, a lock that cannot be read, the rule off
+- **WHEN** the lock's run is alive; or the lock names another host; or the lock holds `garbage`;
+  or the rule is `false`
+- **THEN** it exits 2 saying to wait for it to end; or exits 2 saying whether the run is running
+  cannot be told and naming that host; or exits 2 naming `git stash push --include-untracked`; or
+  is still refused
 
 #### Scenario: Another transition, and another worktree's lock
 - **WHEN** `state set greet --status in_progress` runs under the lock; or the only lock is in a
   linked worktree's git directory and `done` runs in the main checkout
 - **THEN** neither is refused by this requirement
 
-### Requirement: R26 An edit at verifying that could take the item out of the check
+### Requirement: R22 An edit at verifying that could take the item out of the check
 IF `state set <slug>` leaves at `verifying` an item that R1 holds as the command found it, and
 would change that item's `size`, `base` or `verification` (a value or a `--clear`), and has no
 `--closed-by "<why>"`, THEN the system MUST exit 2 with `state.json` unchanged and a fix that
@@ -469,8 +429,8 @@ names `--closed-by "<why>"`.
   at `verifying` gets `--size m`; or the rule is `false`
 - **THEN** none is refused by this requirement
 
-### Requirement: R27 That edit is on the record
-WHEN `state set` makes an edit of R26 with `--closed-by "<why>"`, the system MUST record `<why>`,
+### Requirement: R23 That edit is on the record
+WHEN `state set` makes an edit of R22 with `--closed-by "<why>"`, the system MUST record `<why>`,
 after `state.json` is saved, in one `decisions.tsv` row whose `phase` is `mutation-scope`, whose
 `item` is the slug and whose `why` names each changed field with its old and new value, in place
 of writing `closed_by`.
@@ -482,7 +442,7 @@ of writing `closed_by`.
   `decisions.tsv` has phase `mutation-scope`, decision `a rename, behaviour unchanged`, item
   `greet` and a `why` containing `size` and `"s"`
 
-### Requirement: R28 `done` judges the item as the command found it
+### Requirement: R24 `done` judges the item as the command found it
 WHEN `state set <slug> --status done` runs, the system MUST run the closing checks on the item as
 it was before that command's `--clear`s.
 
@@ -491,3 +451,14 @@ it was before that command's `--clear`s.
   runs for `greet` held at `verifying` with no row
 - **THEN** it exits 2, stderr contains `has no mutation run`, and `greet` is still `verifying` with
   its `verification`
+
+### Requirement: R25 Item 42's `--base` fixes at verifying name the reason
+WHILE an item that R1 holds is at `verifying`, every fix of `mstack verify --mutation` that names
+`mstack state set <slug> --base <commit>` MUST also name `--closed-by "<why>"`, and at every other
+status it MUST NOT.
+
+#### Scenario: A base that is not a commit, at verifying and before it
+- **WHEN** `greet`, held by R1, has the base `deadbeef` and `verify --mutation` runs at
+  `verifying`; then the same at `in_progress`
+- **THEN** both exit 2 naming `--base <commit>`; the first fix also names `--closed-by "<why>"`, the
+  second does not
