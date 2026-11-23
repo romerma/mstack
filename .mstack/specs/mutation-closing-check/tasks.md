@@ -344,7 +344,7 @@ unreachable.
 
 ## 3. Verification and close
 
-- [ ] 3.1 `bun run test && bun run typecheck && ./bin/mstack lint-plugin . && node
+- [x] 3.1 `bun run test && bun run typecheck && ./bin/mstack lint-plugin . && node
   scripts/check-doc-links.mjs README.md docs/wiki/*.md` all exit 0 (the Bash tool's `timeout:
   600000`). Then the seam by hand, in a throwaway repository, with this checkout's `./bin/mstack`
   and the repository as `cwd`, outputs pasted into the implementation report: for each of the five

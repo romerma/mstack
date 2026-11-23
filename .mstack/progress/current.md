@@ -89,6 +89,13 @@ watch is review rounds per item: if they do not drop after phase 1, intake is ce
   `impl_mutation-closing-check.md`. Next: stage 2 (task group 2) by a fresh implementer; the seams
   it imports are listed in the report.
 
+- 2026-11-23 item 100 stage 2 implementer (scratch `.../scratchpad/impl100s2/`): tasks 2.1,
+  2.2, 2.3 and 3.1 ticked, commits a846955 to f92d403 (feat and docs per task, one test and one
+  fix after); decision rows 378 to 381; 27 of 27 mutants killed; both suites green at f92d403
+  (1211 tests). Report `impl_mutation-closing-check_r2.md`. Next: tasks 3.2 to 3.4 (the
+  coordinator's): the two-lens review round, the item's own mutation run from a copy of the CLI,
+  the close.
+
 Headless runs: `run.mjs` builds a clean `env -i` env, uses the claude.ai login, and never
 passes bypassPermissions. Do not run `check.mjs` or `verify.mjs` while a batch is running
 (item 49).
