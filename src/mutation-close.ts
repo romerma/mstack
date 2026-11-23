@@ -63,7 +63,7 @@ export interface Judge {
 }
 
 export function judgeOf(store: Store): Judge {
-  const format = git(store, ["rev-parse", "--show-object-format"]);
+  const format = git(store, ["--literal-pathspecs", "rev-parse", "--show-object-format"]);
   const hexLength = format === "sha1" ? 40 : format === "sha256" ? 64 : null;
   const scope = scopeClass(store);
   let fp: ReadonlySet<string> | null | undefined;
@@ -120,7 +120,7 @@ const clearing = (f: { path: string; flag: string }): string => {
 const isFullSha = (judge: Judge, value: string): boolean => judge.hexLength !== null && new RegExp(`^[0-9a-f]{${judge.hexLength}}$`).test(value);
 
 /** `git cat-file -e <sha>^{commit}`: true when it names a commit here. */
-const isCommit = (store: Store, sha: string): boolean => gitExit(store, ["cat-file", "-e", `${sha}^{commit}`]) === 0;
+const isCommit = (store: Store, sha: string): boolean => gitExit(store, ["--literal-pathspecs", "cat-file", "-e", `${sha}^{commit}`]) === 0;
 
 /** The code and test paths of `paths`. */
 const codeAndTests = (judge: Judge, paths: readonly string[]): string[] =>
@@ -153,7 +153,7 @@ export function rowHolds(store: Store, item: Item, row: MutationRow, judge: Judg
   const t = row.start;
   if (t === "") return no(`it records no start; ${again}`);
   if (!isFullSha(judge, t) || !isCommit(store, t)) return no(`its start ${shown(t)} cannot be found; ${again}`);
-  const ancestor = gitExit(store, ["merge-base", "--is-ancestor", t, s]);
+  const ancestor = gitExit(store, ["--literal-pathspecs", "merge-base", "--is-ancestor", t, s]);
   if (ancestor === null || (ancestor !== 0 && ancestor !== 1)) return no(GIT_COULD_NOT_ANSWER);
   if (ancestor === 1) return no(`its start ${short(t)} is not in its commit's history; ${again}`);
   const seen = nameList(store, ["diff", "--name-only", "--no-renames", "--relative", "-z", t, s, "--"]);
