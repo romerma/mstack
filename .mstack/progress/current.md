@@ -7,7 +7,7 @@
 > empty template below.
 
 - **Item:** 100 mutation-closing-check (resumed 2026-11-23: the user answered Y for the receipt rule)
-- **Status:** in_progress, stage 2 of 2 (task group 2, the done transition); stage 1 done at 350a201 (tasks 1.1 to 1.6, report impl_mutation-closing-check.md)
+- **Status:** reviewing, round 1: a panel of two lenses (correctness, tests); both stages done at 9dc0cbd (reports impl_mutation-closing-check.md and _r2.md). After approval: task 3.3 (the item's own mutation run from a copy of the CLI, at reviewing), then verifying, then the close under its own rule
 - **Branch:** feat/mutation-closing-check
 - **Base:** 0edef0557b79138c2d3bc54c3c39c03f8e61a7ec
 - **Worktree:** none
