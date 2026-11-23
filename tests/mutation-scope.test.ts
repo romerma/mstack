@@ -44,6 +44,9 @@ test("R22 a title, a move to in_progress with --base, a done with --size after a
     held(r);
     const title = mstack(r.root, ["state", "set", "greet", "--title", "Greet"]);
     assert.equal(title.code, 0, title.all);
+    // No size reads as m, so naming it m changes nothing the check reads.
+    const named = mstack(r.root, ["state", "set", "greet", "--size", "m"]);
+    assert.equal(named.code, 0, named.all);
     const back = mstack(r.root, ["state", "set", "greet", "--status", "in_progress", "--base", "HEAD"]);
     assert.equal(back.code, 0, back.all);
     assert.equal(item(r)["base"], git(r.root, "rev-parse", "HEAD"));

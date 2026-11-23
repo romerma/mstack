@@ -1087,7 +1087,9 @@ function cmdState(argv: readonly string[]): number {
       // open. An item the check does not hold as the command found it is not
       // asked, so the gate's own fixes for one (`--size m` and `--base` for a size
       // s item, `gate --full`'s `--verification`) run as printed.
-      const scoped = MUTATION_SCOPE.filter((field) => item[field] !== found[field]);
+      // A size is compared as it is read: an item with no size reads as `m` wherever
+      // size is consulted, so `--size m` on one changes nothing the check reads.
+      const scoped = MUTATION_SCOPE.filter((field) => (field === "size" ? (item.size ?? "m") !== (found.size ?? "m") : item[field] !== found[field]));
       if (item.status === "verifying" && scoped.length > 0 && heldByR1(store, state, found)) {
         if (values["closed-by"] === undefined) {
           throw new UserError(
