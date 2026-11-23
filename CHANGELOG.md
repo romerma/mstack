@@ -43,8 +43,8 @@
   before its close, and the size matrix and the feature and bug-fix playbooks say the close needs
   it killed. **Upgrading:** an existing `state.json` has no `require_mutation_to_close`, and it
   reads as on (the user's answer A); the CLI's first rewrite of the file (a `state set` or a
-  `state add`) writes the key `true`, and a store
-  that wants the check off sets it `false` by hand. So an item at `verifying` with a base, a size
+  `state add`) writes the key `true`, and a store that wants the check off sets it `false` by
+  hand. So an item at `verifying` with a base, a size
   other than `s`, a verification and code turns the gate red, and `state set --status done`
   refuses it, until a run kills or a forced close records why; a row written before the `start`
   column needs one new run; and at `verifying` such an item's `--size`, `--base` and

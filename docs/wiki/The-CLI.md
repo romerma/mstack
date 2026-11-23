@@ -292,9 +292,10 @@ field where this command silently un-answers a fork.
 `--clear` takes `description`, `source`, `verification`, `decision-required`, `sdd`, `size`,
 `closed-by` and `seams`; `base` is refused, for the reason under "Size and base" below, and so
 is `closed-by` while the note starts with the marker a forced close leaves (`closed ...
-(forced): `, under the requirement-to-test table in [Gates and hooks](Gates-and-Hooks.md#what-mstack-gate-checks)), the one record
-that the close was forced; a later `--closed-by` replaces the words after the marker and keeps
-it. `acceptance` is not among them (the gate fails an item with no criteria, so
+(forced): `, under the requirement-to-test table in
+[Gates and hooks](Gates-and-Hooks.md#what-mstack-gate-checks)), the one record that the close
+was forced; a later `--closed-by` replaces the words after the marker and keeps it.
+`acceptance` is not among them (the gate fails an item with no criteria, so
 replace them instead), and `--slug` is refused outright, because it names the branch, the spec
 directory, the progress files and every ledger and decision row already written for the item,
 and none of those move with it. Two instructions for one field in one command (`--description
@@ -354,8 +355,10 @@ receipt" in [Gates and hooks](Gates-and-Hooks.md#what-mstack-gate-checks)), a ch
 since each can take the item out of the check one step before its close. The reason goes to
 `decisions.tsv` as a `mutation-scope` row naming each field with its old and new value, and not
 to `closed_by`: the item is still open. `verify --mutation`'s own `--base` fixes name
-`--closed-by "<why>"` there, and at no other status. An item the check does not hold is not
-asked, so the gate's fixes for a size `s` item (`--size m`, `--base`) run as printed. And
+`--closed-by "<why>"` there, and at no other status. A size is compared as it is read, so
+`--size m` on an item with no size is no change. An item the check does not hold is not asked,
+so the gate's fixes for a size `s` item (`--size m`, `--base`) and `gate --full`'s
+`--verification` for an item with nothing to run work as printed. And
 `--status done` judges the closing checks on the item as it was before the same command's
 `--clear`s, so `--status done --clear verification` does not close an item the check holds.
 From a throwaway repository, `greet` at `verifying` with code and no mutation run:
