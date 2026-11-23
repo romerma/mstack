@@ -513,3 +513,15 @@ test("R26 a run whose baseline is red ends mutation-blocked with its start in th
     assert.ok(text.includes(`, start ${r.start.slice(0, 8)} (`), text);
   });
 });
+
+test("R26 the passed receipt a run's baseline writes has an empty start, beside the mutation row's start", SPAWN_TEST, async () => {
+  // Round 1 review of item 100, tests lens, blocking 5: the only test of it read a row cut to six cells.
+  await withRunRepo(CHECK, startA, editA, async (r) => {
+    const { code, text } = await go(r);
+    assert.equal(code, 0, text);
+    const passed = rows(r).filter((x) => x["outcome"] === "passed");
+    assert.ok(passed.length > 0, "the baseline wrote no passed receipt");
+    assert.deepEqual(passed.map((x) => x["start"]), passed.map(() => ""), JSON.stringify(passed));
+    assert.deepEqual(rows(r).filter((x) => x["outcome"] === "mutation-killed").map((x) => x["start"]), [r.start]);
+  });
+});
