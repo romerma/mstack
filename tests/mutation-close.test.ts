@@ -434,3 +434,29 @@ test("R11 a skip-worktree code file and an assume-unchanged test file each void 
     answered(r, "a flagged docs file");
   });
 });
+
+test("R2 R24 a size l item at verifying with no lens report: the gate prints the lens panel's line and then this check's, a killed run leaves the panel's alone, and done with --clear size is refused by the panel with the item unchanged", SPAWN_TEST, async () => {
+  await withCloseRepo((r) => {
+    shout(r);
+    setItem(r, { size: "l", status: "verifying" });
+    readyToClose(r);
+    const PANEL = "it is size l, and no review round of it has 2 or more lens reports";
+    const failures = (): string[] => gate(r).all.split("\n").filter((l) => l.startsWith("[fail]"));
+    const both = failures();
+    const panel = both.findIndex((l) => l.includes(PANEL));
+    const mutation = both.findIndex((l) => l.includes("has no mutation run"));
+    assert.ok(panel >= 0 && mutation > panel, `the panel's line, then this check's:\n${both.join("\n")}`);
+    const forced = done(r, ["--force", "--closed-by", "checked by hand"]);
+    assert.equal(forced.code, 2, forced.all);
+    assert.ok(forced.err.includes(PANEL), forced.err);
+    assert.equal(forced.status, "verifying");
+    killedRun(r);
+    const after = failures();
+    assert.ok(after.some((l) => l.includes(PANEL)) && !after.some((l) => l.includes("mutation run")), after.join("\n"));
+    const before = readFileSync(r.store.state, "utf8");
+    const cleared = done(r, ["--clear", "size"]);
+    assert.equal(cleared.code, 2, cleared.all);
+    assert.ok(cleared.err.includes(PANEL), cleared.err);
+    assert.equal(readFileSync(r.store.state, "utf8"), before, "the refused close wrote state.json");
+  });
+});
