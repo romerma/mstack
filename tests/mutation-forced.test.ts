@@ -190,3 +190,16 @@ test("R16 at verifying, a --closed-by given with a --size that changes nothing t
     assert.equal(closedBy(r), `${MUTATION}merged in #12`);
   });
 });
+
+test("R17 --force without --closed-by past the verification check and this one names both in its hint", SPAWN_TEST, async () => {
+  await withCloseRepo((r) => {
+    shout(r);
+    setItem(r, { status: "verifying" });
+    goodReport(r);
+    const before = readFileSync(r.store.state, "utf8");
+    const bare = done(r, ["--force"]);
+    assert.equal(bare.code, 2, bare.all);
+    assert.ok(bare.err.includes('add --closed-by "<why closing unverified and without a killed mutation receipt is right here>"'), bare.err);
+    assert.equal(readFileSync(r.store.state, "utf8"), before);
+  });
+});
