@@ -1,11 +1,12 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { execFileSync, spawnSync } from "node:child_process";
+import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { storeAt } from "../src/paths.ts";
-import { git, put, SPAWN_TEST } from "./mutation-fixture.ts";
-import { gate, killedRun, setItem, shout, storeCommit, withCloseRepo, type CloseRepo } from "./mutation-close-fixture.ts";
+import { git, outsideCheckout, put, SPAWN_TEST } from "./mutation-fixture.ts";
+import { CLI, gate, killedRun, mutationLines, setItem, shout, storeCommit, withCloseRepo, type CloseRepo } from "./mutation-close-fixture.ts";
 
 /**
  * Item 100, task 1.5: the closing check reads the mutation rows of every worktree
@@ -127,5 +128,51 @@ test("R12 R9 a linked worktree's row whose start is a commit of another reposito
     setItem(r, { status: "verifying" });
     const line = gate(r).lines.find((l) => l.includes("mutation run")) ?? "";
     assert.ok(line.includes(`its start ${foreign} cannot be found`), line);
+  });
+});
+
+// Round 1 review of item 100: tests lens, non-blocking 5 (a store below the repository's top);
+// correctness lens, non-blocking 4 (a FIFO at another worktree's verification.tsv hung the gate).
+
+/**
+ * The repository as `closeRepo` makes it, with the store, `src/` and `tests/`
+ * moved into `app/` on `main`, `lib/x.js` committed beside `app/`, and
+ * `feat/greet` started again from there: the store's root is below the top.
+ */
+function belowTheTop(r: CloseRepo): CloseRepo {
+  git(r.root, "switch", "-q", "main");
+  mkdirSync(join(r.root, "app"));
+  for (const dir of ["src", "tests", ".mstack"]) renameSync(join(r.root, dir), join(r.root, "app", dir));
+  put(r.root, "lib/x.js", "x\n");
+  git(r.root, "add", "-A");
+  git(r.root, "commit", "-q", "-m", "the store below the top");
+  git(r.root, "switch", "-q", "-C", "feat/greet", "main");
+  git(r.root, "commit", "-q", "--allow-empty", "-m", "chore: start greet");
+  const app = join(r.root, "app");
+  const below: CloseRepo = { ...r, root: app, store: storeAt(app), base: git(app, "rev-parse", "HEAD") };
+  setItem(below, { base: below.base });
+  return below;
+}
+
+test("R12 R8 with the store below the repository's top, a run in a linked worktree's store at the same place answers the check in the main checkout after a fast-forward, and an uncommitted edit outside the store's root leaves it holding", SPAWN_TEST, async () => {
+  await withCloseRepo((top) => {
+    const r = belowTheTop(top);
+    storeCommit(r);
+    git(top.root, "switch", "-q", "main");
+    const wt = join(top.scratch, "wt");
+    git(top.root, "worktree", "add", "-q", wt, "feat/greet");
+    const there: CloseRepo = { ...r, root: join(wt, "app"), store: storeAt(join(wt, "app")) };
+    shout(there);
+    killedRun(there);
+    storeCommit(there);
+    git(top.root, "merge", "-q", "--ff-only", "feat/greet");
+    setItem(r, { status: "verifying" });
+    assert.equal(existsSync(r.store.verification) ? readFileSync(r.store.verification, "utf8").includes("mutation-") : false, false, "the main checkout has a row of its own");
+    assert.deepEqual(gate(r).lines, [], gate(r).all);
+    heldWithout(r, there.store.verification);
+    put(top.root, "lib/x.js", "x, edited\n");
+    assert.equal(git(top.root, "status", "--porcelain", "--", "lib"), "M lib/x.js");
+    const g = gate(r);
+    assert.deepEqual(g.lines, [], `an edit outside the store's root: ${g.all}`);
   });
 });
