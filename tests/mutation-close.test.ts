@@ -361,3 +361,16 @@ test("R1 an item given --size m or --size l is held and one given --size s is no
     assert.match(checkLine(r), /has no mutation run/, "no verification of its own, the store's verify set");
   });
 });
+
+test("R2 the gate reports the check of a held item at verifying, and at no other status", SPAWN_TEST, async () => {
+  await withCloseRepo((r) => {
+    shout(r);
+    setItem(r, { status: "verifying" });
+    assert.match(checkLine(r), /has no mutation run/);
+    for (const status of STATUSES.filter((s) => s !== "verifying")) {
+      setItem(r, { status });
+      const g = gate(r);
+      assert.deepEqual(g.lines.filter((l) => l.includes("mutation run")), [], `at ${status}: ${g.all}`);
+    }
+  });
+});
