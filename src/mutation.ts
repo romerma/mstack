@@ -226,13 +226,21 @@ export function refusals(store: Store, state: State, item: Item | undefined, run
   if (lock === null) {
     return { message: "the store is not in a git repository", fix: "the check reverts committed code, so it needs git: 'git init' and commit the code first" };
   }
-  const setBase = `'mstack state set ${item.slug} --base <commit>' names the commit the item's work starts after`;
-  if (item.base === undefined) return { message: `item ${item.slug} has no base`, fix: setBase };
+  // Item 100, R25: at `verifying`, on an item the closing check holds, `state set
+  // --base` needs a reason (R22), so the fix names it there and only there; at
+  // another status `--closed-by` would write the open item's `closed_by`.
+  let reasoned: boolean | undefined;
+  const baseFlag = (): string => {
+    reasoned ??= item.status === "verifying" && heldByR1(store, state, item);
+    return reasoned ? `--base <commit> --closed-by "<why>"` : "--base <commit>";
+  };
+  const setBase = (): string => `'mstack state set ${item.slug} ${baseFlag()}' names the commit the item's work starts after`;
+  if (item.base === undefined) return { message: `item ${item.slug} has no base`, fix: setBase() };
   const base = resolveCommit(store, item.base);
-  if (base === null) return { message: `item ${item.slug}'s base ${item.base} is not a commit in this repository`, fix: setBase };
+  if (base === null) return { message: `item ${item.slug}'s base ${item.base} is not a commit in this repository`, fix: setBase() };
   const start = measureStart(store, base);
   if (start.from === null) {
-    return { message: `the start of item ${item.slug} is lost: its base ${short(base)} is not in HEAD's history, and HEAD has no fork point from ${start.branch}`, fix: setBase };
+    return { message: `the start of item ${item.slug} is lost: its base ${short(base)} is not in HEAD's history, and HEAD has no fork point from ${start.branch}`, fix: setBase() };
   }
   if (obligations(state, item).length === 0) {
     return {
@@ -271,7 +279,7 @@ export function refusals(store: Store, state: State, item: Item | undefined, run
   if (merge !== null) {
     return {
       message: merge,
-      fix: `rebase the branch onto ${start.branch} instead of merging it in, or 'mstack state set ${item.slug} --base <commit>' with a base after the merge`,
+      fix: `rebase the branch onto ${start.branch} instead of merging it in, or 'mstack state set ${item.slug} ${baseFlag()}' with a base after the merge`,
     };
   }
 

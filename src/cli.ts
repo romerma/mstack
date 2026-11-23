@@ -7,6 +7,7 @@ import * as decisions from "./decisions.ts";
 import * as fanout from "./fanout.ts";
 import { EXIT, evaluate, fetchPr } from "./mergegate.ts";
 import { closingProblems, R_TO_TEST_CHECK, VERIFICATION_CHECK } from "./closing.ts";
+import { heldByR1 } from "./mutation.ts";
 import { MUTATION_CHECK } from "./mutation-close.ts";
 import { lockProblem } from "./mutation-lock.ts";
 import { itemLabel, runGate } from "./gate.ts";
@@ -349,6 +350,12 @@ const FORCED_MARKERS: readonly string[] = [
 /** The marker `closed_by` starts with, or undefined for an ordinary note. */
 const markerOf = (note: string | undefined): string | undefined => FORCED_MARKERS.find((m) => (note ?? "").startsWith(m));
 
+/** The fields of an item the mutation check's hold depends on, other than the code (item 100, R1 and R22); `size` and `verification` are also the names `--clear` takes. */
+const MUTATION_SCOPE = ["size", "base", "verification"] as const;
+
+/** A value of `MUTATION_SCOPE` as a mutation-scope row says it: in full, quoted, or `(unset)`. */
+const scopeValue = (value: string | undefined): string => (value === undefined ? "(unset)" : JSON.stringify(value));
+
 /** How much of a long field to echo back when reporting what changed. */
 const PREVIEW = 48;
 
@@ -665,6 +672,8 @@ function cmdState(argv: readonly string[]): number {
     const { values } = parseFlags(STATE_SET, flags);
     /** Set when `--force` moved an item to or past spec_ready over the requirement limit: what the decision row says. */
     let forcedSpecSize: { count: number; limit: number; size: string; to: string } | undefined;
+    /** Set when an edit at `verifying` changed what the mutation check holds a held item to (item 100, R23): what the decision row says. */
+    let mutationScope: { reason: string; why: string } | undefined;
     const { item, changes } = updateState(store.state, (state) => {
       const item = findItem(state, ref);
       if (item === undefined) throw new UserError(`no item matches '${ref}'`);
@@ -736,6 +745,20 @@ function cmdState(argv: readonly string[]): number {
       let forcedClose: { marker: string; lines: string[] } | undefined;
       /** What the note said before this command touched anything. */
       const closedByBefore = item.closed_by;
+      /**
+       * The item as the command found it, before its clears: what `done`'s closing
+       * checks judge (item 100, R24), so `--status done --clear verification` cannot
+       * close an item the check holds, and what R22 asks the mutation check about.
+       */
+      const found: Item = structuredClone(item);
+      /** A `--closed-by` held back at `verifying` while an edit R22 reads may make it that edit's reason (R23): the note and where its change line goes. */
+      let heldNote: { readonly next: string; readonly at: number } | undefined;
+      /** Does the command name a field R22 reads, by a value or a clear? */
+      const touchesMutationScope =
+        values.size !== undefined ||
+        values.base !== undefined ||
+        values.verification !== undefined ||
+        MUTATION_SCOPE.some((field) => clears.includes(field));
 
       // Clears first, then the status move, then the values. The order is what
       // makes both single-command shapes work: dropping a fork and moving on, and
@@ -824,7 +847,7 @@ function cmdState(argv: readonly string[]): number {
           // --force and the rule say, in the gate's own line (item 100, R21).
           const held = lockProblem(store);
           if (held !== null) throw new UserError(held.message, held.fix);
-          const problems = closingProblems(store, state, item);
+          const problems = closingProblems(store, state, found);
           const stuck = problems.find((p) => !p.overridable);
           if (stuck !== undefined) {
             // Never overridable: --force vouches for a finding, not for a failure to look.
@@ -916,6 +939,14 @@ function cmdState(argv: readonly string[]): number {
             ? "an item needs a title, and it is the one field 'state set' cannot remove"
             : `to remove a field, say so: 'mstack state set ${item.slug} --clear ${flag.slice(2)}'`,
         );
+        // At `verifying`, a note given with an edit of what the mutation check holds
+        // the item to may be that edit's reason, which goes to decisions.tsv rather
+        // than `closed_by` (item 100, R23); which one it is is known once the edits
+        // below are applied, so it waits until then.
+        if (key === "closed_by" && item.status === "verifying" && touchesMutationScope) {
+          heldNote = { next, at: changes.length };
+          continue;
+        }
         // A later `--closed-by` used to erase the forced-close marker, which is
         // the only durable record that an item closed on a verification nobody
         // ran — and `skills/ship/SKILL.md` tells people to run exactly that
@@ -1048,6 +1079,35 @@ function cmdState(argv: readonly string[]): number {
         }
       }
 
+      // Item 100, R22 and R23. At `verifying`, a change of the size, the base or the
+      // verification can take an item the mutation check holds out of it (`--size
+      // s`, a base after its code, `--clear verification`), one step before a close
+      // that would then not be held to a receipt. Such an edit needs a reason, and
+      // the reason goes to decisions.tsv, not to `closed_by`: the item is still
+      // open. An item the check does not hold as the command found it is not
+      // asked, so the gate's own fixes for one (`--size m` and `--base` for a size
+      // s item, `gate --full`'s `--verification`) run as printed.
+      const scoped = MUTATION_SCOPE.filter((field) => item[field] !== found[field]);
+      if (item.status === "verifying" && scoped.length > 0 && heldByR1(store, state, found)) {
+        if (values["closed-by"] === undefined) {
+          throw new UserError(
+            `${item.slug} is at verifying, where the mutation check holds it, and this changes its ${inWords(scoped)}, which can take it out of that check; that has to be on the record`,
+            `add --closed-by "<why>"; it is written to decisions.tsv as a mutation-scope row, and closed_by is left as it is; nothing was written`,
+          );
+        }
+        mutationScope = {
+          reason: heldNote?.next ?? values["closed-by"].trim(),
+          why: `${item.slug} at verifying: ${scoped.map((field) => `${field}: ${scopeValue(found[field])} -> ${scopeValue(item[field])}`).join("; ")}`,
+        };
+        changes.push(`  recorded: ${inWords(scoped)} changed at verifying, where the mutation check holds ${item.slug}; the reason is written to decisions.tsv as a mutation-scope row`);
+      } else if (heldNote !== undefined) {
+        // Nothing R22 reads changed: the note is an ordinary one, written as the loop writes one, its line where the loop would have put it.
+        const before = item.closed_by;
+        const marked = `${markerOf(item.closed_by) ?? ""}${heldNote.next}`;
+        item.closed_by = marked;
+        if (before !== marked) changes.splice(heldNote.at, 0, ...fieldChange("closed_by", before, marked));
+      }
+
       assertNotSddSmall(item);
 
       // A belt, and deliberately not load-bearing today: with `--slug` refused
@@ -1065,6 +1125,17 @@ function cmdState(argv: readonly string[]): number {
         why: `${item.slug} declares ${forcedSpecSize.count} requirements, over the ${forcedSpecSize.limit} a size ${forcedSpecSize.size} item may have; moved to ${forcedSpecSize.to} with --force`,
         evidence: `.mstack/specs/${item.slug}/spec.md`,
         result: "forced past the limit",
+        item: item.slug,
+      });
+    }
+    if (mutationScope !== undefined) {
+      // After the state is saved, as the spec-size row is.
+      decisions.add(store, {
+        phase: "mutation-scope",
+        decision: mutationScope.reason,
+        why: mutationScope.why,
+        evidence: ".mstack/state.json",
+        result: "changed at verifying",
         item: item.slug,
       });
     }

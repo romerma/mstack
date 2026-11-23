@@ -1,0 +1,135 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+import { all as decisionRows } from "../src/decisions.ts";
+import { git, SPAWN_TEST } from "./mutation-fixture.ts";
+import { done, killedRun, mstack, rawState, readyToClose, RULES, setItem, shout, withCloseRepo, type CloseRepo } from "./mutation-close-fixture.ts";
+
+/**
+ * Item 100, task 2.3: an edit at `verifying` that could take a held item out of
+ * the mutation check needs a reason, which goes to `decisions.tsv` (R22, R23);
+ * `done` judges the item as the command found it (R24); item 42's `--base` fixes
+ * name the reason at `verifying` (R25). Every repository is a `closeRepo()`.
+ */
+
+const item = (r: CloseRepo): Record<string, any> => rawState(r)["items"][0] as Record<string, any>;
+const scopeRows = (r: CloseRepo) => decisionRows(r.store).filter((d) => d.phase === "mutation-scope");
+/** `state.json` and `decisions.tsv` as they are on disk: what a refused command must leave alone. */
+const onDisk = (r: CloseRepo): string => `${readFileSync(r.store.state, "utf8")}\n--\n${decisionRows(r.store).length}`;
+
+/** Item `greet` held by the check at `verifying`: code since its base, a verification, no run. */
+function held(r: CloseRepo): void {
+  shout(r);
+  setItem(r, { status: "verifying" });
+}
+
+test("R22 --size s, --base HEAD, --verification true and --clear verification at verifying are each refused without --closed-by and change nothing", SPAWN_TEST, async () => {
+  await withCloseRepo((r) => {
+    held(r);
+    const edits: [string[], string][] = [[["--size", "s"], "size"], [["--base", "HEAD"], "base"], [["--verification", "true"], "verification"], [["--clear", "verification"], "verification"]];
+    for (const [args, field] of edits) {
+      const before = onDisk(r);
+      const edit = mstack(r.root, ["state", "set", "greet", ...args]);
+      assert.equal(edit.code, 2, `${args.join(" ")}: ${edit.all}`);
+      assert.ok(edit.err.includes('--closed-by "<why>"'), `${args.join(" ")}: ${edit.err}`);
+      assert.ok(edit.err.includes(`its ${field}`), `${args.join(" ")}: the field is not named: ${edit.err}`);
+      assert.equal(onDisk(r), before, `${args.join(" ")}: a refused edit wrote something`);
+    }
+  });
+});
+
+test("R22 a title, a move to in_progress with --base, a done with --size after a killed run, --size m on a size s item, and any edit with the rule off are not refused", SPAWN_TEST, async () => {
+  await withCloseRepo((r) => {
+    held(r);
+    const title = mstack(r.root, ["state", "set", "greet", "--title", "Greet"]);
+    assert.equal(title.code, 0, title.all);
+    const back = mstack(r.root, ["state", "set", "greet", "--status", "in_progress", "--base", "HEAD"]);
+    assert.equal(back.code, 0, back.all);
+    assert.equal(item(r)["base"], git(r.root, "rev-parse", "HEAD"));
+    assert.deepEqual(scopeRows(r), []);
+  });
+  await withCloseRepo((r) => {
+    shout(r);
+    killedRun(r);
+    setItem(r, { status: "verifying" });
+    readyToClose(r);
+    const closing = done(r, ["--closed-by", "PR #1", "--size", "s"]);
+    assert.equal(closing.code, 0, closing.all);
+    assert.equal(closing.status, "done");
+    assert.equal(item(r)["size"], "s");
+    assert.equal(item(r)["closed_by"], "PR #1");
+    assert.deepEqual(scopeRows(r), []);
+  });
+  await withCloseRepo((r) => {
+    held(r);
+    setItem(r, { size: "s" });
+    const up = mstack(r.root, ["state", "set", "greet", "--size", "m"]);
+    assert.equal(up.code, 0, up.all);
+    assert.deepEqual(scopeRows(r), []);
+  });
+  await withCloseRepo(
+    (r) => {
+      held(r);
+      for (const args of [["--size", "s"], ["--clear", "size"], ["--base", "HEAD"], ["--verification", "true"], ["--clear", "verification"]]) {
+        const edit = mstack(r.root, ["state", "set", "greet", ...args]);
+        assert.equal(edit.code, 0, `${args.join(" ")}: ${edit.all}`);
+      }
+      // A note given with such an edit of an item the check does not hold is an ordinary note, printed where it always was.
+      const noted = mstack(r.root, ["state", "set", "greet", "--size", "m", "--closed-by", "a note"]);
+      assert.equal(noted.code, 0, noted.all);
+      assert.equal(item(r)["closed_by"], "a note");
+      const lines = noted.out.split("\n");
+      const note = lines.indexOf('  closed_by: (unset) -> "a note"');
+      assert.ok(note > 0 && note < lines.indexOf('  size: (unset) -> "m"'), noted.out);
+      assert.deepEqual(scopeRows(r), []);
+    },
+    { rules: { ...RULES, require_mutation_to_close: false } },
+  );
+});
+
+test("R23 --size s with --closed-by writes one mutation-scope row naming size and leaves closed_by as it was", SPAWN_TEST, async () => {
+  await withCloseRepo((r) => {
+    held(r);
+    setItem(r, { closed_by: "a note from before" });
+    const rows = decisionRows(r.store).length;
+    const edit = mstack(r.root, ["state", "set", "greet", "--size", "s", "--closed-by", "a rename, behaviour unchanged"]);
+    assert.equal(edit.code, 0, edit.all);
+    assert.equal(item(r)["size"], "s");
+    assert.equal(item(r)["closed_by"], "a note from before");
+    const after = decisionRows(r.store);
+    assert.equal(after.length, rows + 1, "one row, and only one");
+    const last = after[after.length - 1];
+    assert.equal(last?.phase, "mutation-scope");
+    assert.equal(last?.decision, "a rename, behaviour unchanged");
+    assert.equal(last?.item, "greet");
+    assert.ok((last?.why ?? "").includes("size") && (last?.why ?? "").includes('"s"'), last?.why);
+  });
+});
+
+test("R24 --status done --clear verification in a store whose verify is empty is refused with has no mutation run, and the item keeps its verification", SPAWN_TEST, async () => {
+  await withCloseRepo((r) => {
+    held(r);
+    readyToClose(r);
+    const closing = done(r, ["--clear", "verification"]);
+    assert.equal(closing.code, 2, closing.all);
+    assert.match(closing.err, /has no mutation run/);
+    assert.equal(closing.status, "verifying");
+    assert.equal(item(r)["verification"], "sh tests/check.sh");
+  });
+});
+
+test("R25 verify --mutation at verifying, with the base in state.json set to deadbeef, names --base <commit> --closed-by \"<why>\", and at in_progress names --base <commit> with no --closed-by", SPAWN_TEST, async () => {
+  await withCloseRepo((r) => {
+    shout(r);
+    setItem(r, { base: "deadbeef", status: "verifying" });
+    const there = mstack(r.root, ["verify", "--mutation"]);
+    assert.equal(there.code, 2, there.all);
+    assert.ok(there.all.includes("'mstack state set greet --base <commit> --closed-by \"<why>\"'"), there.all);
+    setItem(r, { status: "in_progress" });
+    const before = mstack(r.root, ["verify", "--mutation"]);
+    assert.equal(before.code, 2, before.all);
+    assert.ok(before.all.includes("'mstack state set greet --base <commit>'"), before.all);
+    assert.doesNotMatch(before.all, /--closed-by/);
+  });
+});
