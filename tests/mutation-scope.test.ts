@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 
 import { all as decisionRows } from "../src/decisions.ts";
 import { git, SPAWN_TEST } from "./mutation-fixture.ts";
-import { done, killedRun, mstack, rawState, readyToClose, RULES, setItem, shout, withCloseRepo, type CloseRepo } from "./mutation-close-fixture.ts";
+import { done, gate, killedRun, mstack, rawState, readyToClose, RULES, setItem, shout, storeCommit, withCloseRepo, type CloseRepo } from "./mutation-close-fixture.ts";
 
 /**
  * Item 100, task 2.3: an edit at `verifying` that could take a held item out of
@@ -134,5 +134,34 @@ test("R25 verify --mutation at verifying, with the base in state.json set to dea
     assert.equal(before.code, 2, before.all);
     assert.ok(before.all.includes("'mstack state set greet --base <commit>'"), before.all);
     assert.doesNotMatch(before.all, /--closed-by/);
+  });
+});
+
+// Round 1 review of item 100: tests lens, non-blocking 1, 2 and 8; correctness lens, non-blocking 6 and 7.
+
+test("R23 --verification, --clear verification and --base with --closed-by each write one mutation-scope row whose why names the field with its old and new value, and leave closed_by as it was; an edit of two fields names both", SPAWN_TEST, async () => {
+  await withCloseRepo((r) => {
+    held(r);
+    setItem(r, { closed_by: "a note from before" });
+    const main = git(r.root, "rev-parse", "main");
+    const edits: [string[], string[], () => void][] = [
+      [["--verification", "sh tests/check.sh && true"], ['verification: "sh tests/check.sh" -> "sh tests/check.sh && true"'], () => {}],
+      [["--clear", "verification"], ['verification: "sh tests/check.sh && true" -> (unset)'], () => setItem(r, { verification: "sh tests/check.sh" })],
+      [["--base", main], [`base: "${r.base}" -> "${main}"`], () => {}],
+      [["--size", "s", "--verification", "true"], ['size: (unset) -> "s"', 'verification: "sh tests/check.sh" -> "true"'], () => {}],
+    ];
+    for (const [args, whys, then] of edits) {
+      const what = args.join(" ");
+      const rows = decisionRows(r.store).length;
+      const edit = mstack(r.root, ["state", "set", "greet", ...args, "--closed-by", `the reason for ${what}`]);
+      assert.equal(edit.code, 0, `${what}: ${edit.all}`);
+      assert.equal(item(r)["closed_by"], "a note from before", `${what}: closed_by changed`);
+      const after = decisionRows(r.store);
+      assert.equal(after.length, rows + 1, `${what}: one row, and only one`);
+      const last = after[after.length - 1];
+      assert.deepEqual([last?.phase, last?.decision, last?.item], ["mutation-scope", `the reason for ${what}`, "greet"], what);
+      for (const why of whys) assert.ok((last?.why ?? "").includes(why), `${what}: ${last?.why}`);
+      then();
+    }
   });
 });
