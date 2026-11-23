@@ -48,7 +48,7 @@ unreachable.
 
 ## 1. The check
 
-- [ ] 1.1 The rule. In `src/state.ts`, add `require_mutation_to_close` to `State.rules` (`:57-63`), to
+- [x] 1.1 The rule. In `src/state.ts`, add `require_mutation_to_close` to `State.rules` (`:57-63`), to
   the parse (`:153-158`) as `rules["require_mutation_to_close"] !== false`, and to
   `KNOWN_RULE_KEYS` (`:252`). In `src/setup.ts`, `seedState` (`:111-116`) writes it `true`. In
   `tests/helpers.ts`, `state()` (`:194`) writes `require_mutation_to_close: false`. Add

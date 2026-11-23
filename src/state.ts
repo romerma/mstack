@@ -60,6 +60,12 @@ export interface State {
     require_spec_for_sdd_items: boolean;
     /** `false` turns token recording off (marks, flushes and `mstack cost`'s flush). Absent means on. */
     record_costs: boolean;
+    /**
+     * Item 100: an item with a base, a size other than `s`, an obligation and a
+     * code diff closes only on a killed mutation receipt (`src/mutation-close.ts`).
+     * Absent means on, as the user answered fork 1 (A); a rewrite writes it.
+     */
+    require_mutation_to_close: boolean;
   };
   items: Item[];
 }
@@ -155,6 +161,7 @@ export function parseState(file: string): State {
       require_verdict_to_close: rules["require_verdict_to_close"] !== false,
       require_spec_for_sdd_items: rules["require_spec_for_sdd_items"] !== false,
       record_costs: parseRecordCosts(rules["record_costs"], file),
+      require_mutation_to_close: rules["require_mutation_to_close"] !== false,
     },
     items,
   };
@@ -249,7 +256,7 @@ function describe(value: unknown): string {
 }
 
 const KNOWN_STATE_KEYS = new Set(["version", "project", "description", "verify", "rules", "items"]);
-const KNOWN_RULE_KEYS = new Set(["one_active_item", "require_verdict_to_close", "require_spec_for_sdd_items", "record_costs"]);
+const KNOWN_RULE_KEYS = new Set(["one_active_item", "require_verdict_to_close", "require_spec_for_sdd_items", "record_costs", "require_mutation_to_close"]);
 const KNOWN_ITEM_KEYS = new Set([
   "id", "slug", "title", "description", "acceptance", "status", "sdd", "size", "base",
   "decision_required", "decision_resolved", "source", "verification", "closed_by", "seams",

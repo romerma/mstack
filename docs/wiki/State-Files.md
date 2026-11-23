@@ -37,10 +37,13 @@ claim is about *this* checkout. See [below](#verificationtsv).
 
 The schema lives in one place, `src/state.ts`, and the gate checks the shape, not just that
 the file parses. Top level: `version`, `project`, an optional `verify` command (what `mstack
-gate --full` runs), the four `rules` booleans (`one_active_item`,
-`require_verdict_to_close`, `require_spec_for_sdd_items`, `record_costs`), and `items`.
+gate --full` runs), the five `rules` booleans (`one_active_item`,
+`require_verdict_to_close`, `require_spec_for_sdd_items`, `record_costs`,
+`require_mutation_to_close`), and `items`.
 `record_costs` is the only one that is an error rather than a default when it is not a boolean,
 because a `"false"` string read as "on" would keep recording for someone who asked it off.
+A `state.json` without `require_mutation_to_close` reads it `true`, and the first rewrite of the
+file writes it.
 
 An item's fields (`src/state.ts:6-33`):
 

@@ -113,6 +113,7 @@ export function seedState(project: string): string {
         require_verdict_to_close: true,
         require_spec_for_sdd_items: true,
         record_costs: true,
+        require_mutation_to_close: true,
       },
       items: [],
     },

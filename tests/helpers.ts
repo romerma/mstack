@@ -191,7 +191,8 @@ export function state(items: readonly unknown[], overrides: Record<string, unkno
   return {
     version: 1,
     project: "sandbox",
-    rules: { one_active_item: true, require_verdict_to_close: true, require_spec_for_sdd_items: true },
+    // Item 100: the mutation rule off, so that a test whose subject is not that check is not held by it.
+    rules: { one_active_item: true, require_verdict_to_close: true, require_spec_for_sdd_items: true, require_mutation_to_close: false },
     items,
     ...overrides,
   };

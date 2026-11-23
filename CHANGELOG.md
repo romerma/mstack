@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **An item cannot close without a killed mutation receipt** (item 100). A new rule,
+  `rules.require_mutation_to_close`, is written `true` by `mstack setup`, and a `state.json`
+  without it reads it `true`; the first rewrite of the file writes the key with the value it
+  was read as.
+
 - **A dead mutation run's way out holds in three more cases, and the hook matches `rm` and `gh`
   in any case.** When the path of the CLI that wrote the lock holds a directory, a file without
   the execute bit or a copy whose `src/cli.ts` is missing, the gate, a refused `verify

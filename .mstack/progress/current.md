@@ -83,6 +83,11 @@ watch is review rounds per item: if they do not drop after phase 1, intake is ce
   10:08:53Z), B2 SPAWN_TEST on exits:268 (8ec7227), the sweep, 141 more (5618171), NB1 in
   design.md (ccc5e81); 660 runs under load, 0 failed. Report updated in place. Next: review round 2.
 
+- 2026-11-23 item 100 stage 1 implementer (scratch `.../scratchpad/impl100s1/`), in progress:
+  tasks 1.1 to 1.6 in order, one or a few commits each, `bash impl100s1/commit.sh` (lock test
+  first). If this session stops: `git log --oneline 2c16fbb..` and the ticks in
+  `.mstack/specs/mutation-closing-check/tasks.md` say which task is next.
+
 Headless runs: `run.mjs` builds a clean `env -i` env, uses the claude.ai login, and never
 passes bypassPermissions. Do not run `check.mjs` or `verify.mjs` while a batch is running
 (item 49).
