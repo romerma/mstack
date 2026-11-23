@@ -191,3 +191,25 @@ test("R25 verify --mutation's fixes for a branch with main merged in and for a l
     fixes(/the start of item greet is lost/, " names the commit the item's work starts after");
   });
 });
+
+test("R25 the refusals of --clear base and of an empty --verification name --closed-by \"<why>\" for an item held at verifying, and not at in_progress, and the commands they name then run", SPAWN_TEST, async () => {
+  await withCloseRepo((r) => {
+    shout(r);
+    for (const [status, reason] of [["in_progress", ""], ["verifying", ' --closed-by "<why>"']] as const) {
+      setItem(r, { status });
+      const cleared = mstack(r.root, ["state", "set", "greet", "--clear", "base"]);
+      assert.equal(cleared.code, 2, cleared.all);
+      assert.ok(cleared.err.includes(`replace it with --base <commit>${reason} instead`), `${status}: ${cleared.err}`);
+      const empty = mstack(r.root, ["state", "set", "greet", "--verification", ""]);
+      assert.equal(empty.code, 2, empty.all);
+      assert.ok(empty.err.includes(`'mstack state set greet --clear verification${reason}'`), `${status}: ${empty.err}`);
+      if (reason === "") assert.doesNotMatch(`${cleared.err}${empty.err}`, /--closed-by/, status);
+    }
+    const rows = scopeRows(r).length;
+    const based = mstack(r.root, ["state", "set", "greet", "--base", git(r.root, "rev-parse", "main"), "--closed-by", "the commit before the item's work"]);
+    assert.equal(based.code, 0, based.all);
+    const unset = mstack(r.root, ["state", "set", "greet", "--clear", "verification", "--closed-by", "no test can notice this code"]);
+    assert.equal(unset.code, 0, unset.all);
+    assert.equal(scopeRows(r).length, rows + 2);
+  });
+});

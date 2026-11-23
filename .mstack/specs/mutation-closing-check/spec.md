@@ -491,16 +491,26 @@ it was before that command's `--clear`s.
 - **THEN** it exits 2, stderr contains `has no mutation run`, and `greet` is still `verifying` with
   its `verification`
 
-### Requirement: R25 Item 42's `--base` fixes at verifying name the reason
+### Requirement: R25 Item 42's `--base` fixes, and two older hints, at verifying name the reason
 WHILE an item that R1 holds is at `verifying`, every fix of `mstack verify --mutation` that names
-`mstack state set <slug> --base <commit>` MUST also name `--closed-by "<why>"`, and at every other
-status it MUST NOT.
+`mstack state set <slug> --base <commit>` MUST also name `--closed-by "<why>"`, and so MUST the fix
+of `state set`'s refusal of `--clear base` (which names `--base <commit>`) and that of its refusal
+of an empty `--verification` (which names `--clear verification`) when the command would leave the
+item at `verifying`; at every other status none of them MUST name it. (The two hints: the round 1
+correctness review's non-blocking 7.)
 
 #### Scenario: A base that is not a commit, at verifying and before it
 - **WHEN** `greet`, held by R1, has the base `deadbeef` and `verify --mutation` runs at
   `verifying`; then the same at `in_progress`
 - **THEN** both exit 2 naming `--base <commit>`; the first fix also names `--closed-by "<why>"`, the
   second does not
+
+#### Scenario: The two older hints
+- **WHEN** `greet`, held by R1 at `verifying`, gets `state set greet --clear base`; or `state set
+  greet --verification ""`; then the same at `in_progress`
+- **THEN** each exits 2; at `verifying` the first names `--base <commit> --closed-by "<why>"` and the
+  second `--clear verification --closed-by "<why>"`, and each command so named, given a reason,
+  exits 0; at `in_progress` neither names `--closed-by`
 
 ### Requirement: R26 A mutation row records the run's start
 WHEN `mstack verify --mutation` appends a mutation row, the system MUST write in a seventh column,

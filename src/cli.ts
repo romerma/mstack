@@ -285,8 +285,13 @@ const UNCLEARABLE: Readonly<Record<string, string>> = {
   title: "an item needs a title; replace it with --title instead",
   status: "an item is always in some status; move it with --status instead",
   slug: "the slug names the branch, the spec directory and the progress files",
-  base: "the gate measures a size s item's diff from it, so an item without one would escape the check; replace it with --base <commit> instead",
+  base: baseUnclearable(""),
 };
+
+/** Why `base` cannot be cleared; `reason` is what R25 of item 100 adds where `--base` needs `--closed-by`. */
+function baseUnclearable(reason: string): string {
+  return `the gate measures a size s item's diff from it, so an item without one would escape the check; replace it with --base <commit>${reason} instead`;
+}
 
 /**
  * What each overridden closing check says in the marker a forced close leaves in
@@ -759,6 +764,15 @@ function cmdState(argv: readonly string[]): number {
         values.base !== undefined ||
         values.verification !== undefined ||
         MUTATION_SCOPE.some((field) => clears.includes(field));
+      /**
+       * What two older hints add where the edit they name is one R22 refuses
+       * without a reason, the command leaving at `verifying` an item the check
+       * holds as found: `--clear base`'s `--base` and an empty `--verification`'s
+       * `--clear verification` (item 100, R25). Asked of git only when one is printed.
+       */
+      let hintReason: string | undefined;
+      const reasonInHint = (): string =>
+        (hintReason ??= (values.status ?? found.status) === "verifying" && heldByR1(store, state, found) ? ' --closed-by "<why>"' : "");
 
       // Clears first, then the status move, then the values. The order is what
       // makes both single-command shapes work: dropping a fork and moving on, and
@@ -776,7 +790,10 @@ function cmdState(argv: readonly string[]): number {
           `a later --closed-by "<note>" replaces only the words after the marker; nothing was written`,
         );
       }
-      for (const name of clears) changes.push(...clearField(item, name));
+      for (const name of clears) {
+        if (name === "base") throw new UserError("base cannot be cleared", baseUnclearable(reasonInHint()));
+        changes.push(...clearField(item, name));
+      }
 
       if (values.status !== undefined) {
         if (!isStatus(values.status)) {
@@ -937,7 +954,7 @@ function cmdState(argv: readonly string[]): number {
           given,
           key === "title"
             ? "an item needs a title, and it is the one field 'state set' cannot remove"
-            : `to remove a field, say so: 'mstack state set ${item.slug} --clear ${flag.slice(2)}'`,
+            : `to remove a field, say so: 'mstack state set ${item.slug} --clear ${flag.slice(2)}${key === "verification" && given.trim() === "" ? reasonInHint() : ""}'`,
         );
         // At `verifying`, a note given with an edit of what the mutation check holds
         // the item to may be that edit's reason, which goes to decisions.tsv rather

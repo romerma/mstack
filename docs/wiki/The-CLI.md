@@ -356,7 +356,9 @@ hooks](Gates-and-Hooks.md#what-mstack-gate-checks)), a change of
 since each can take the item out of the check one step before its close. The reason goes to
 `decisions.tsv` as a `mutation-scope` row naming each field with its old and new value, and not
 to `closed_by`: the item is still open. `verify --mutation`'s own `--base` fixes name
-`--closed-by "<why>"` there, and at no other status. A size is compared as it is read, so
+`--closed-by "<why>"` there, and at no other status, and so do the refusals of `--clear base`
+and of an empty `--verification`, whose fixes name `--base <commit> --closed-by "<why>"` and
+`--clear verification --closed-by "<why>"` there. A size is compared as it is read, so
 `--size m` on an item with no size is no change. An item the check does not hold is not asked,
 so the gate's fixes for a size `s` item (`--size m`, `--base`) and `gate --full`'s
 `--verification` for an item with nothing to run work as printed. And
