@@ -847,7 +847,12 @@ mutation: commit them, or 'git stash' them, and run it again; the run restores o
 **While it runs.** From the lock to its removal, `mstack gate` is red and `gate --full` runs
 nothing, and the PreToolUse hook denies an agent `git commit`, `add`, `stash` and the other
 commands that would keep or lose the reverted state
-([Gates-and-Hooks](Gates-and-Hooks.md#what-pretooluse-denies)). If the tree changes under the
+([Gates-and-Hooks](Gates-and-Hooks.md#what-pretooluse-denies)). `state set --status done` is
+refused too, exit 2 and nothing written, whatever `--force`, `--closed-by` and
+`require_mutation_to_close` say, with the gate's own line for the lock as its message and fix:
+the tree it would judge is not the item's code. Only this checkout's lock counts: a run in a
+linked worktree reverts that worktree's files, so it does not refuse a close in the main
+checkout, which is judged by the rows that exist. If the tree changes under the
 run anyway (an edit to a reverted file, a commit, a `git add`, a lock deleted, a tracked or
 untracked code or test file rewritten), no row is written, and the last line is
 `mutation-blocked: the tree changed under the run` with which of these held and the paths. After

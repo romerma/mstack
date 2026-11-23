@@ -27,7 +27,10 @@
   mutation receipt - ` with the check's messages; a close forced past more than one check names
   each, in its marker and on a line of its own (`closed unverified and without a killed mutation
   receipt (forced): `), the three markers of before are unchanged, and `--clear closed-by` on a
-  note that starts with a marker exits 2. `verify --mutation` now refuses while an untracked, not
+  note that starts with a marker exits 2. While this checkout's mutation lock exists, `state set
+  --status done` exits 2 and writes nothing, whatever `--force`, `--closed-by` and the rule say,
+  with the gate's own line for the lock (`lockProblem`, now in `src/mutation-lock.ts`); a lock in
+  a linked worktree does not refuse a close in the main checkout. `verify --mutation` now refuses while an untracked, not
   ignored test file is in the store's root, since a kill it earned would answer the close
   without that test: commit it or move it out of the store's root. **Upgrading:** an item at
   `verifying` with code turns the gate red until a run kills or a forced close records why, and

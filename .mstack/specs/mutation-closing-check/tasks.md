@@ -281,7 +281,7 @@ unreachable.
   fail`, and the node command for `tests/mutation-forced.test.ts` prints `# fail 0`. (covers R2,
   R14, R15, R16, R17)
 
-- [ ] 2.2 `done` under a lock. Move `lockProblem` from `src/gate.ts` (`:698-720`) to
+- [x] 2.2 `done` under a lock. Move `lockProblem` from `src/gate.ts` (`:698-720`) to
   `src/mutation-lock.ts`, export it, and call it from the gate's `checkMutationLock` (`:685-695`)
   and from the `done` branch of `cmdState` (`src/cli.ts:758`), which throws a `UserError` with its
   message and fix before `closingProblems` runs, whatever `--force` and the rule say. Add to "While

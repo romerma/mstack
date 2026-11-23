@@ -304,7 +304,8 @@ Walking the lines that carry the weight:
   A lock that cannot be read as a run's record fails the same way and names the by-hand
   recovery as one for a person at a terminal: while the lock exists, the hook denies an agent
   both its steps, the stash and the `rm` of the lock, and its reason says the same. The `Stop`
-  hook lists the line as a failure.
+  hook lists the line as a failure, and `state set --status done` refuses with the same line,
+  `--force` included ([The-CLI](The-CLI.md#verify), "While it runs").
 
   A restore that moved a file aside keeps it in `<git dir>/mstack-mutation/<run>/rescue/`.
   While that directory holds anything, the gate in **any** worktree of the repository warns,
