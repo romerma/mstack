@@ -7,6 +7,7 @@ import * as decisions from "./decisions.ts";
 import * as fanout from "./fanout.ts";
 import { EXIT, evaluate, fetchPr } from "./mergegate.ts";
 import { closingProblems, R_TO_TEST_CHECK, VERIFICATION_CHECK } from "./closing.ts";
+import { MUTATION_CHECK } from "./mutation-close.ts";
 import { itemLabel, runGate } from "./gate.ts";
 import { defaultBranch, headSha } from "./git.ts";
 import * as hooklog from "./hooklog.ts";
@@ -286,17 +287,66 @@ const UNCLEARABLE: Readonly<Record<string, string>> = {
 };
 
 /**
- * The marker a forced unverified close leaves in `closed_by`.
- *
- * One constant, because it is written in one place and matched in another, and
- * two spellings of it would silently stop the marker surviving a later note.
+ * What each overridden closing check says in the marker a forced close leaves in
+ * `closed_by`, and in the line it prints, in the order the marker names them
+ * (item 100, R14 and R15). One list, because a marker is written in one place and
+ * matched in another, and two spellings of it would silently stop the marker
+ * surviving a later note. An overridable check this list does not name is said
+ * as the verification check is, as every check that was not the table was before
+ * there were three: `src/closing.ts` lets a check be registered, and its
+ * override must still be on the record.
  */
-export const FORCED_UNVERIFIED = "closed unverified (forced): ";
-/** The same, when the only check overridden was the requirement-to-test table. */
-export const FORCED_TABLE = "closed without a good requirement-to-test table (forced): ";
-/** The same, when both were overridden. */
-export const FORCED_BOTH = "closed unverified and without a good requirement-to-test table (forced): ";
-const FORCED_MARKERS: readonly string[] = [FORCED_UNVERIFIED, FORCED_TABLE, FORCED_BOTH];
+const FORCED_PHRASES: readonly { readonly check: string; readonly phrase: string; readonly line: string }[] = [
+  { check: VERIFICATION_CHECK, phrase: "unverified", line: "closed on a verification that did not run here" },
+  { check: R_TO_TEST_CHECK, phrase: "without a good requirement-to-test table", line: "closed without a good requirement-to-test table" },
+  { check: MUTATION_CHECK, phrase: "without a killed mutation receipt", line: "closed without a killed mutation receipt" },
+];
+
+/** The entry of `FORCED_PHRASES` a check's override is said by. */
+const forcedPhraseOf = (check: string): (typeof FORCED_PHRASES)[number] =>
+  FORCED_PHRASES.find((p) => p.check === check) ?? (FORCED_PHRASES[0] as (typeof FORCED_PHRASES)[number]);
+
+/** `a`, `a and b`, `a, b and c`. */
+function inWords(phrases: readonly string[]): string {
+  if (phrases.length <= 1) return phrases.join("");
+  return `${phrases.slice(0, -1).join(", ")} and ${phrases[phrases.length - 1] as string}`;
+}
+
+/** The phrases of the checks a forced close overrides, each once, in the marker's order. */
+const forcedPhrases = (checks: readonly string[]): string[] => {
+  const named = new Set(checks.map((c) => forcedPhraseOf(c).check));
+  return FORCED_PHRASES.filter((p) => named.has(p.check)).map((p) => p.phrase);
+};
+
+/**
+ * The marker a forced close stores in `closed_by` before the reason: `closed `,
+ * the phrases of the checks it overrode joined as `a`, `a and b` or `a, b and c`,
+ * then ` (forced): `. No phrase holds `(forced)`, so no marker is a prefix of
+ * another, and `FORCED_MARKERS.find` names the one a note starts with.
+ */
+function forcedMarker(checks: readonly string[]): string {
+  return `closed ${inWords(forcedPhrases(checks))} (forced): `;
+}
+
+/**
+ * Every marker a forced close can store: one per non-empty set of the three
+ * phrases. The first three are the markers of before item 100, byte for byte:
+ * `closed unverified (forced): `, `closed without a good requirement-to-test
+ * table (forced): ` and `closed unverified and without a good
+ * requirement-to-test table (forced): `.
+ */
+const FORCED_MARKERS: readonly string[] = [
+  [VERIFICATION_CHECK],
+  [R_TO_TEST_CHECK],
+  [VERIFICATION_CHECK, R_TO_TEST_CHECK],
+  [MUTATION_CHECK],
+  [VERIFICATION_CHECK, MUTATION_CHECK],
+  [R_TO_TEST_CHECK, MUTATION_CHECK],
+  [VERIFICATION_CHECK, R_TO_TEST_CHECK, MUTATION_CHECK],
+].map(forcedMarker);
+
+/** The marker `closed_by` starts with, or undefined for an ordinary note. */
+const markerOf = (note: string | undefined): string | undefined => FORCED_MARKERS.find((m) => (note ?? "").startsWith(m));
 
 /** How much of a long field to echo back when reporting what changed. */
 const PREVIEW = 48;
@@ -691,6 +741,17 @@ function cmdState(argv: readonly string[]): number {
       // moving an item back before attaching one. `--decision-required` is applied
       // last for the same reason — its gate has to judge the status the item ends
       // up in, not the one it started from.
+      //
+      // A forced close's marker is the only durable record that the close went
+      // past a check, so a clear may not remove it (item 100, R16); a later
+      // `--closed-by` replaces the words after it and keeps it.
+      const forcedBefore = markerOf(item.closed_by);
+      if (forcedBefore !== undefined && clears.includes("closed-by")) {
+        throw new UserError(
+          `${item.slug}'s closed_by starts with the marker of a forced close, "${forcedBefore}", and --clear closed-by would remove the record that it was forced`,
+          `a later --closed-by "<note>" replaces only the words after the marker; nothing was written`,
+        );
+      }
       for (const name of clears) changes.push(...clearField(item, name));
 
       if (values.status !== undefined) {
@@ -767,12 +828,11 @@ function cmdState(argv: readonly string[]): number {
           const verificationOnly = problems.every((p) => p.check === VERIFICATION_CHECK);
           const summary = problems.map((p) => p.message).join("; ");
           // Which checks a --force would override, named by their own words: the table
-          // is not a verification, and saying one did not run when only the table was
-          // wrong is a false record in the one place a later reader looks.
-          const tableProblems = problems.filter((p) => p.check === R_TO_TEST_CHECK);
-          const otherProblems = problems.filter((p) => p.check !== R_TO_TEST_CHECK);
-          const marker =
-            tableProblems.length > 0 && otherProblems.length > 0 ? FORCED_BOTH : tableProblems.length > 0 ? FORCED_TABLE : FORCED_UNVERIFIED;
+          // is not a verification, nor is a mutation receipt, and saying one did not
+          // run when only the table was wrong is a false record in the one place a
+          // later reader looks.
+          const overridden = problems.map((p) => p.check);
+          const marker = forcedMarker(overridden);
           if (problems.length > 0) {
             if (values.force !== true) {
               throw new UserError(
@@ -801,19 +861,16 @@ function cmdState(argv: readonly string[]): number {
                 verificationOnly
                   ? `--force would close ${item.slug} on a verification that has not run, and that has to be on the record`
                   : `--force would close ${item.slug} past a failed closing check, and that has to be on the record`,
-                `add --closed-by "<why ${marker === FORCED_TABLE ? "closing without the table" : "closing unverified"} is right here>"; it is stored in state.json as "${marker}...", where the next reader will find it`,
+                `add --closed-by "<why closing ${inWords(forcedPhrases(overridden))} is right here>"; it is stored in state.json as "${marker}...", where the next reader will find it`,
               );
             }
+            // One line per overridden check, in the marker's order, each with only its own messages.
             forcedClose = {
               marker,
-              lines: [
-                ...(otherProblems.length > 0
-                  ? [`  forced: closed on a verification that did not run here - ${otherProblems.map((p) => p.message).join("; ")}`]
-                  : []),
-                ...(tableProblems.length > 0
-                  ? [`  forced: closed without a good requirement-to-test table - ${tableProblems.map((p) => p.message).join("; ")}`]
-                  : []),
-              ],
+              lines: FORCED_PHRASES.flatMap(({ check, line }) => {
+                const own = problems.filter((p) => forcedPhraseOf(p.check).check === check);
+                return own.length > 0 ? [`  forced: ${line} - ${own.map((p) => p.message).join("; ")}`] : [];
+              }),
             };
           }
         }
@@ -857,8 +914,7 @@ function cmdState(argv: readonly string[]): number {
         // ran — and `skills/ship/SKILL.md` tells people to run exactly that
         // command after a merge, so it was not a contrived path. The marker is
         // carried across any rewrite of the note; the words after it are theirs.
-        const marked =
-          key === "closed_by" ? `${FORCED_MARKERS.find((m) => (item.closed_by ?? "").startsWith(m)) ?? ""}${next}` : next;
+        const marked = key === "closed_by" ? `${markerOf(item.closed_by) ?? ""}${next}` : next;
         item[key] = marked;
         // A forced close reports its own `closed_by` line below, from the value
         // the item carried when the command started. Reporting it here as well
