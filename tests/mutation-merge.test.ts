@@ -415,3 +415,14 @@ test("R10 a code file the item never touched, edited on main after a squash merg
     holds(r, "src/util.js edited on main after the squash");
   });
 });
+
+test("R3 the fix of a lost start names the commit just before the item's work landed, the first parent of its first commit, never HEAD", SPAWN_TEST, async () => {
+  await withCloseRepo((r) => {
+    shout(r);
+    storeCommit(r);
+    squash(r);
+    setItem(r, { status: "verifying" });
+    const line = gate(r).lines.find((l) => l.includes("mutation run")) ?? "";
+    assert.ok(line.includes("the start of greet is lost") && line.includes("the commit just before the item's work landed") && line.includes("the first parent of its first commit, never HEAD"), line);
+  });
+});
