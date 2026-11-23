@@ -21,6 +21,7 @@ import {
 import { parseState } from "../src/state.ts";
 import { storeAt } from "../src/paths.ts";
 import { item, quiesce, recordReceipt, sandbox, state } from "./helpers.ts";
+import { SPAWN_TEST } from "./mutation-fixture.ts";
 
 /** The parsed State the module's functions take, built from the helpers' shape. */
 function parsed(sb: ReturnType<typeof sandbox>, value: unknown) {
@@ -591,7 +592,7 @@ test("setup writes a store .gitignore, because a committed receipt voids itself"
 
 // Item 100, R26 and the round 5 spec review's non-blocking 1: the first write by this code widens
 // the header in place, so every append goes through the store's lock.
-test("R26 a receipt and a mutation row are appended under the store's lock: while a live process holds it, each waits, is refused, and the file is unchanged", { timeout: 90_000 }, () => {
+test("R26 a receipt and a mutation row are appended under the store's lock: while a live process holds it, each waits, is refused, and the file is unchanged", SPAWN_TEST, () => {
   const sb = sandbox();
   try {
     record(sb.store, { target: PROJECT_TARGET, sha: sb.sha, command: "true", outcome: "passed", tree: CLEAN_TREE });
