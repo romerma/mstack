@@ -1082,7 +1082,8 @@
       "seams": [
         "skills/router/references/intake.md as read by a headless claude -p run with the plugin loaded",
         "sandbox/bench/run.mjs results row"
-      ]
+      ],
+      "decision_resolved": "2026-11-23T16:13:33.099Z"
     },
     {
       "id": 73,
@@ -1138,6 +1139,7 @@
       "status": "pending",
       "description": "Measured on 2026-11-17, n=1 per arm, the same cleaning-fee request: answered forks then spec path 3.44 USD, 686 s, 41 turns, 4 subagent launches; answers written into the request, direct path, 1.13 USD, 296 s, 15 turns, 2 launches. A reviewer checked the numbers against the streams; charging the whole worktree-question pause to that stop, the spec path still costs about 2.8 times as much. Item 73 kept the rule.",
       "decision_required": "1) Should an item whose intake forks are all answered take the direct path, unless it is sdd, crosses several subsystems, or the user will step away? Recommended: yes, because one answered question about a small change now triples its cost, and the answer is already recorded with decide; the cost is that such changes get no written, reviewed spec.",
+      "decision_resolved": "2026-11-23T16:13:27.923Z",
       "source": "item 73 reports and reviews, .mstack/progress/impl_intake-followups.md (criterion 7), review_intake-followups.md Probe E, review_intake-followups_r2.md N-1 to N-7, 2026-11-17",
       "seams": [
         "skills/router/SKILL.md and references/intake.md as read by a headless claude -p run with the plugin loaded",
@@ -1545,6 +1547,7 @@
       "sdd": true,
       "size": "l",
       "decision_required": "When a store's state.json has no require_mutation_to_close key (every store made before this item), is the new closing check on or off? A, on, like the other four rules: an upgraded store with an item at verifying that has code turns red until verify --mutation kills or a forced close records why. B, off: the first rewrite of state.json writes the key false, and the check stays off there until someone sets it true. New stores get it on under either answer. Asked 2026-11-19; the spec is written with both branches. (The second fork, X or Y for the receipt rule, was answered Y on 2026-11-23.)",
+      "decision_resolved": "2026-11-23T16:13:27.845Z",
       "source": "item 42 split, user decision of 2026-11-19 (A); spec_review_mutation-check_r2.md B3",
       "seams": [
         "CLI: mstack gate and state set --status done on an item at verifying with and without a killed receipt, on the branch and on the default branch after each merge shape"
