@@ -11,9 +11,10 @@
   store's lock, as decisions are. A new closing check, `mutation` (`src/mutation-close.ts`),
   holds an item with a base, a size other than `s`, something to run (its `verification`, or the
   store's `verify`) and a code diff at `verifying` and at `state set --status done` until the
-  newest row of its verification that holds is `mutation-killed`; on the item's branch a row holds while no tracked code or test path
-  differs from the run's commit, in the working tree or the index, it needs a start, and a file
-  flagged `assume-unchanged` or `skip-worktree` voids every row. After a merge commit, a squash
+  newest row of its verification that holds is `mutation-killed`; on the item's branch a row
+  holds while no tracked code or test path differs from the run's commit, in the working tree or
+  the index, it needs a start, and a file flagged `assume-unchanged` or `skip-worktree` voids
+  every row. After a merge commit, a squash
   merge or a rebase merge, and on a branch rewritten after the run, a row holds while every
   file its run saw, the code and test paths between the start it records and its commit, still
   has that content; a file added after the run is not looked at, and nothing that moved after
@@ -21,8 +22,9 @@
   A base that is not a commit or a start lost after a squash is said, with the `--base` that
   fixes it. Rows are read from the store of every worktree of the repository, a prunable record
   left out and another worktree's file read only when it is a regular file (never through a
-  link, never waiting on a FIFO), and judged against the checkout that closes; `/mstack:ship` closes an item before
-  its worktree is removed, since the remove deletes the receipt. Every problem names `verify
+  link, never waiting on a FIFO), and judged against the checkout that closes; `/mstack:ship`
+  closes an item before its worktree is removed, since the remove deletes the receipt. Every
+  problem names `verify
   --mutation` and the forced close. A close forced past it stores `closed without a killed
   mutation receipt (forced): ` in `closed_by` and prints `forced: closed without a killed
   mutation receipt - ` with the check's messages; a close forced past more than one check names
@@ -36,8 +38,8 @@
   without `--closed-by "<why>"`; with it, the reason is written to `decisions.tsv` as a
   `mutation-scope` row naming each field's old and new value, and `closed_by` is left as it was.
   `verify --mutation`'s `--base` fixes name `--closed-by "<why>"` there, and so do the refusals
-  of `--clear base` and of an empty `--verification`. `--status done` runs
-  the closing checks on the item as the command found it, before its `--clear`s, so `--status done
+  of `--clear base` and of an empty `--verification`. `--status done` runs the closing checks on
+  the item as the command found it, before its `--clear`s, so `--status done
   --clear verification` (or `--clear size` on a size `l` item) no longer closes an item a check
   holds. `verify --mutation` now refuses while an untracked, not ignored test file is in the
   store's root, since a kill it earned would answer the close without that test: commit it or
