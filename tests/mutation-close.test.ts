@@ -1,12 +1,13 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { chmodSync, mkdirSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
+import { STATUSES } from "../src/lifecycle.ts";
 import { commitAll, git, put, SPAWN_TEST } from "./mutation-fixture.ts";
 import {
-  answered, appendRowLike, done, editLastRow, gate, killedRun, lastRow, mstack, readyToClose, setItem, shout, storeCommit, tsvLines, withCloseRepo, type CloseRepo,
+  answered, appendRowLike, done, editLastRow, gate, killedRun, lastRow, mstack, rawState, readyToClose, setItem, shout, storeCommit, tsvLines, withCloseRepo, type CloseRepo,
 } from "./mutation-close-fixture.ts";
 
 /**
@@ -334,4 +335,29 @@ test("R18 a store whose rules lack the key: the gate fails with has no mutation 
     },
     { rules: { one_active_item: true, require_verdict_to_close: false, require_spec_for_sdd_items: true } },
   );
+});
+
+// Round 1 review of item 100, tests lens: blocking 1 to 4 and non-blocking 3, 4, 7 and 11; correctness lens, non-blocking 3.
+
+test("R1 an item given --size m or --size l is held and one given --size s is not, and an item with no verification of its own is held by the store's verify", SPAWN_TEST, async () => {
+  await withCloseRepo((r) => {
+    shout(r);
+    for (const size of ["m", "l"]) {
+      setItem(r, { status: "in_progress" });
+      const sized = mstack(r.root, ["state", "set", "greet", "--size", size]);
+      assert.equal(sized.code, 0, sized.all);
+      setItem(r, { status: "verifying" });
+      assert.match(checkLine(r), /has no mutation run/, `size ${size}`);
+    }
+    setItem(r, { status: "in_progress" });
+    const small = mstack(r.root, ["state", "set", "greet", "--size", "s"]);
+    assert.equal(small.code, 0, small.all);
+    setItem(r, { status: "verifying" });
+    assert.deepEqual(gate(r).lines, [], "size s");
+    // No obligation is not held (R1's last case); the store's verify is an obligation of an item with none of its own.
+    setItem(r, { size: undefined, verification: undefined });
+    assert.deepEqual(gate(r).lines, [], "no verification and an empty verify");
+    writeFileSync(r.store.state, `${JSON.stringify({ ...rawState(r), verify: "sh tests/check.sh" }, null, 2)}\n`);
+    assert.match(checkLine(r), /has no mutation run/, "no verification of its own, the store's verify set");
+  });
 });

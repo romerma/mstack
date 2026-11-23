@@ -348,9 +348,10 @@ mstack: base cannot be cleared
         the gate measures a size s item's diff from it, so an item without one would escape the check; replace it with --base <commit> instead
 ```
 
-At `verifying`, on an item the mutation closing check holds (a base, a size other than `s`, a
-verification and code of its own, while `require_mutation_to_close` is on; see "The mutation
-receipt" in [Gates and hooks](Gates-and-Hooks.md#what-mstack-gate-checks)), a change of
+At `verifying`, on an item the mutation closing check holds (a base, a size other than `s`,
+something to run (its verification, or the store's `verify`) and code of its own, while
+`require_mutation_to_close` is on; see "The mutation receipt" in [Gates and
+hooks](Gates-and-Hooks.md#what-mstack-gate-checks)), a change of
 `--size`, `--base` or `--verification`, or the `--clear` of one, needs `--closed-by "<why>"`,
 since each can take the item out of the check one step before its close. The reason goes to
 `decisions.tsv` as a `mutation-scope` row naming each field with its old and new value, and not

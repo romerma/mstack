@@ -9,9 +9,9 @@
   seventh column of `verification.tsv`, `start`; an existing file's header is widened in place
   by the first row written, its rows untouched, and every receipt is now appended under the
   store's lock, as decisions are. A new closing check, `mutation` (`src/mutation-close.ts`),
-  holds an item with a base, a size other than `s`, a verification and a code diff at
-  `verifying` and at `state set --status done` until the newest row of its verification that
-  holds is `mutation-killed`; on the item's branch a row holds while no tracked code or test path
+  holds an item with a base, a size other than `s`, something to run (its `verification`, or the
+  store's `verify`) and a code diff at `verifying` and at `state set --status done` until the
+  newest row of its verification that holds is `mutation-killed`; on the item's branch a row holds while no tracked code or test path
   differs from the run's commit, in the working tree or the index, it needs a start, and a file
   flagged `assume-unchanged` or `skip-worktree` voids every row. After a merge commit, a squash
   merge or a rebase merge, and on a branch rewritten after the run, a row holds while every
@@ -44,12 +44,13 @@
   it killed. **Upgrading:** an existing `state.json` has no `require_mutation_to_close`, and it
   reads as on (the user's answer A); the CLI's first rewrite of the file (a `state set` or a
   `state add`) writes the key `true`, and a store that wants the check off sets it `false` by
-  hand. So an item at `verifying` with a base, a size
-  other than `s`, a verification and code turns the gate red, and `state set --status done`
-  refuses it, until a run kills or a forced close records why; a row written before the `start`
-  column needs one new run; and at `verifying` such an item's `--size`, `--base` and
-  `--verification` take a `--closed-by` reason. Items of size `s`, items without a base or a
-  verification, and closed items are not read.
+  hand. So an item at `verifying` with a base, a size other than `s`, something to run and code
+  turns the gate red, and `state set --status done` refuses it, until a run kills or a forced
+  close records why; a row written before the `start` column needs one new run; and at
+  `verifying` such an item's `--size`, `--base` and `--verification` take a `--closed-by`
+  reason. Items of size `s`, items without a base, items with nothing to run (no `verification`
+  of their own in a store whose `verify` is empty) and closed items are not read: an item with
+  no `verification` of its own in a store whose `verify` is set is held.
 
 - **A dead mutation run's way out holds in three more cases, and the hook matches `rm` and `gh`
   in any case.** When the path of the CLI that wrote the lock holds a directory, a file without
