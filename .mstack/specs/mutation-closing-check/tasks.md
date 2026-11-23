@@ -231,7 +231,7 @@ unreachable.
   Done when `bun test tests/mutation-close-worktrees.test.ts` ends ` 5 pass` and ` 0 fail`, the
   node command prints `# fail 0`, and `./bin/mstack lint-plugin .` exits 0. (covers R9, R12)
 
-- [ ] 1.6 The untracked-test refusal. In `src/mutation.ts`, add R13 to `refusals` (`:221`) after the
+- [x] 1.6 The untracked-test refusal. In `src/mutation.ts`, add R13 to `refusals` (`:221`) after the
   tracked-change refusal (`:291-297`), from `git ls-files --others --exclude-standard -z` kept to
   `scopeClass(store)` `test`, naming up to ten with `some` (`:199`), its fix `commit each one, or
   move it out of the store's root`. Add it to "What it refuses" in `docs/wiki/The-CLI.md` (`:817`),

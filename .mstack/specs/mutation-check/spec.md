@@ -131,10 +131,11 @@ write no lock, no run directory, no row and no baseline receipt.
 - **WHEN** a commit is made while the baseline runs
 - **THEN** it exits 2 before taking the lock, says what changed, and records no baseline receipt
 
-#### Scenario: An untracked test edited during the baseline
-- **WHEN** an untracked `tests/new.test.ts` is edited while the baseline runs
-- **THEN** it exits 2 before taking the lock, names `tests/new.test.ts`, and records no baseline
-  receipt
+#### Scenario: An untracked code file edited during the baseline
+- **WHEN** an untracked `src/scratch.ts` is edited while the baseline runs
+- **THEN** it exits 2 before taking the lock, names `src/scratch.ts`, and records no baseline
+  receipt (Amended by item 100: an untracked test file now refuses the run before the baseline,
+  R13 of .mstack/specs/mutation-closing-check/spec.md.)
 
 ### Requirement: R3 Shapes the revert does not handle are refused
 IF a path of the revert set is not a regular file (mode 100644 or 100755) at the start or at HEAD
@@ -550,10 +551,11 @@ names which of (a)-(e) held and the paths, and exit 2 (3 if the restore failed).
 - **THEN** the tree is restored, no row is appended and the final line names (c)
 
 #### Scenario: Untracked code and tests
-- **WHEN** an untracked `tests/new.test.ts` is edited during the run, or the obligation writes a
+- **WHEN** an untracked `src/scratch.ts` is edited during the run, or the obligation writes a
   new non-ignored `out.log`
 - **THEN** no row is appended, the final line names (e) and the path, and for `out.log` it says to
-  ignore generated files
+  ignore generated files (Amended by item 100: an untracked test file now refuses the run before
+  the baseline, R13 of .mstack/specs/mutation-closing-check/spec.md.)
 
 ### Requirement: R19 The report of other changes
 WHEN the lock has been removed, the system MUST report, without naming a cause and without

@@ -823,12 +823,16 @@ active item, no git repository, no base or a start that is lost, no verification
 rebase, merge, cherry-pick, revert or bisect in progress, a lock already there, nothing to
 revert (only tests and docs changed, or only untracked code), a start blob that cannot be read
 (a smudge filter, a Git LFS object); an uncommitted change to a tracked file outside the store
-(the store's own files may be dirty), a file flagged `--skip-worktree` or `--assume-unchanged`,
+(the store's own files may be dirty), an untracked test file in the store's root (a kill it
+earned would answer the closing check without that test: commit it, or move it out of the
+store's root), a file flagged `--skip-worktree` or `--assume-unchanged`,
 anything at a path the revert puts back, a path on disk under another case; and the shapes the
 revert does not handle: a symlink or a submodule, a path that is a file on one side and a
 directory on the other, two spellings that differ only by case or Unicode normalisation, a name
 with a newline or bytes that are not UTF-8, a merge in the item's history that brings in other
-work, and the source of the mstack copy that is running. Such an item gets no row.
+work, and the source of the mstack copy that is running. Such an item gets no row. An ignored
+test file is not refused, so that a log under `tests/` or a build output under an ignored
+`dist/` does not stop every run, and so it can still earn a kill.
 
 ```console
 $ mstack verify --mutation
