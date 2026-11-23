@@ -770,11 +770,11 @@ $ tail -1 .mstack/verification.tsv | cut -f4,6
 mutation-killed	mutation:708df9d8b0f7ac81
 ```
 
-The row has seven columns: the six every receipt has, the item's slug, the commit the commands
-ran at, the commands, the outcome, the time, and `mutation:` with a key over the code and test
-files that differ from the start (their paths, modes and content, untracked ones included);
-and the seventh, `start`, the full sha of the start the run measured from, which the first line
-prints in short form. A
+The row has seven columns. The six every receipt has are the item's slug, the commit the
+commands ran at, the commands, the outcome, the time, and `mutation:` with a key over the code
+and test files that differ from the start (their paths, modes and content, untracked ones
+included); the seventh, `start`, is the full sha of the start the run measured from, which the
+first line prints in short form. A
 docs or store commit, or a rebase that changes no code or test path, keeps the key; a code or
 test change gives a new one. No reader of receipts counts a mutation row, so it never
 satisfies a verification. *Killed* does not mean the tests assert the behaviour: a build failure,

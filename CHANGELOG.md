@@ -24,9 +24,9 @@
   its worktree is removed, since the remove deletes the receipt. Every problem names `verify
   --mutation` and the forced close. `verify --mutation` now refuses while an untracked, not
   ignored test file is in the store's root, since a kill it earned would answer the close
-  without that test: commit it or move it out of the store's root. **Upgrading:** an item at `verifying` with code turns the
-  gate red until a run kills or a forced close records why, and a row written before the
-  `start` column needs one new run. Getting-Started's walkthrough now runs `verify --mutation`
+  without that test: commit it or move it out of the store's root. **Upgrading:** an item at
+  `verifying` with code turns the gate red until a run kills or a forced close records why, and
+  a row written before the `start` column needs one new run. Getting-Started's walkthrough now runs `verify --mutation`
   before its close, and the size matrix and the feature and bug-fix playbooks say the close needs
   it killed.
 
