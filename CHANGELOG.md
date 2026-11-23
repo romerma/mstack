@@ -30,13 +30,26 @@
   note that starts with a marker exits 2. While this checkout's mutation lock exists, `state set
   --status done` exits 2 and writes nothing, whatever `--force`, `--closed-by` and the rule say,
   with the gate's own line for the lock (`lockProblem`, now in `src/mutation-lock.ts`); a lock in
-  a linked worktree does not refuse a close in the main checkout. `verify --mutation` now refuses while an untracked, not
-  ignored test file is in the store's root, since a kill it earned would answer the close
-  without that test: commit it or move it out of the store's root. **Upgrading:** an item at
-  `verifying` with code turns the gate red until a run kills or a forced close records why, and
-  a row written before the `start` column needs one new run. Getting-Started's walkthrough now runs `verify --mutation`
+  a linked worktree does not refuse a close in the main checkout. At `verifying`, on an item the
+  check holds, a change of `--size`, `--base` or `--verification`, or the `--clear` of one, exits 2
+  without `--closed-by "<why>"`; with it, the reason is written to `decisions.tsv` as a
+  `mutation-scope` row naming each field's old and new value, and `closed_by` is left as it was.
+  `verify --mutation`'s `--base` fixes name `--closed-by "<why>"` there. `--status done` runs
+  the closing checks on the item as the command found it, before its `--clear`s, so `--status done
+  --clear verification` (or `--clear size` on a size `l` item) no longer closes an item a check
+  holds. `verify --mutation` now refuses while an untracked, not ignored test file is in the
+  store's root, since a kill it earned would answer the close without that test: commit it or
+  move it out of the store's root. Getting-Started's walkthrough now runs `verify --mutation`
   before its close, and the size matrix and the feature and bug-fix playbooks say the close needs
-  it killed.
+  it killed. **Upgrading:** an existing `state.json` has no `require_mutation_to_close`, and it
+  reads as on (the user's answer A); the CLI's first rewrite of the file (a `state set` or a
+  `state add`) writes the key `true`, and a store
+  that wants the check off sets it `false` by hand. So an item at `verifying` with a base, a size
+  other than `s`, a verification and code turns the gate red, and `state set --status done`
+  refuses it, until a run kills or a forced close records why; a row written before the `start`
+  column needs one new run; and at `verifying` such an item's `--size`, `--base` and
+  `--verification` take a `--closed-by` reason. Items of size `s`, items without a base or a
+  verification, and closed items are not read.
 
 - **A dead mutation run's way out holds in three more cases, and the hook matches `rm` and `gh`
   in any case.** When the path of the CLI that wrote the lock holds a directory, a file without

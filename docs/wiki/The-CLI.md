@@ -347,6 +347,31 @@ mstack: base cannot be cleared
         the gate measures a size s item's diff from it, so an item without one would escape the check; replace it with --base <commit> instead
 ```
 
+At `verifying`, on an item the mutation closing check holds (a base, a size other than `s`, a
+verification and code of its own, while `require_mutation_to_close` is on; see "The mutation
+receipt" in [Gates and hooks](Gates-and-Hooks.md#what-mstack-gate-checks)), a change of
+`--size`, `--base` or `--verification`, or the `--clear` of one, needs `--closed-by "<why>"`,
+since each can take the item out of the check one step before its close. The reason goes to
+`decisions.tsv` as a `mutation-scope` row naming each field with its old and new value, and not
+to `closed_by`: the item is still open. `verify --mutation`'s own `--base` fixes name
+`--closed-by "<why>"` there, and at no other status. An item the check does not hold is not
+asked, so the gate's fixes for a size `s` item (`--size m`, `--base`) run as printed. And
+`--status done` judges the closing checks on the item as it was before the same command's
+`--clear`s, so `--status done --clear verification` does not close an item the check holds.
+From a throwaway repository, `greet` at `verifying` with code and no mutation run:
+
+```console
+$ mstack state set greet --size s
+mstack: greet is at verifying, where the mutation check holds it, and this changes its size, which can take it out of that check; that has to be on the record
+        add --closed-by "<why>"; it is written to decisions.tsv as a mutation-scope row, and closed_by is left as it is; nothing was written
+$ mstack state set greet --size s --closed-by "a rename, behaviour unchanged"
+1 greet (verifying)
+  size: (unset) -> "s"
+  recorded: size changed at verifying, where the mutation check holds greet; the reason is written to decisions.tsv as a mutation-scope row
+$ tail -1 .mstack/decisions.tsv | cut -f2-4
+mutation-scope	a rename, behaviour unchanged	greet at verifying: size: (unset) -> "s"
+```
+
 ### Attaching a product fork after intake
 
 Intake parks the forks it finds when it adds the item, with `state add --decision-required`. A

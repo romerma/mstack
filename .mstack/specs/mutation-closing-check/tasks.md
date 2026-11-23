@@ -303,7 +303,7 @@ unreachable.
   ends ` 6 pass` and ` 0 fail`, `bun test tests/mutation-gate.test.ts` ends ` 10 pass` and ` 0
   fail`, and the node command for both files prints `# fail 0`. (covers R21)
 
-- [ ] 2.3 Edits at `verifying`, `done` before the clears, and item 42's `--base` fixes. In
+- [x] 2.3 Edits at `verifying`, `done` before the clears, and item 42's `--base` fixes. In
   `src/cli.ts`, `cmdState`'s `set` branch: take `const found = structuredClone(item)` beside
   `closedByBefore` (`:687`), before the clears (`:694`), and pass `found` to `closingProblems`
   (`:759`) (R24). Before `assertNotSddSmall(item)` in the `set` branch (`:988`): when
