@@ -16,7 +16,7 @@ The store is small enough to read in one sitting, and that is deliberate.
 ├── ledger.tsv        target · sha · verdict · evidence · verifier · ts
 ├── decisions.tsv     ts · phase · decision · why · evidence · result · resolves
 ├── costs.tsv         ts · run · target · role · agent_id · model · input · cache_write · cache_read · output · messages · cost_usd · source
-├── verification.tsv  target · sha · command · outcome · ts   (machine-local, gitignored)
+├── verification.tsv  target · sha · command · outcome · ts · tree · start   (machine-local, gitignored)
 ├── .gitattributes    merge=union for costs.tsv, ledger.tsv and decisions.tsv
 ├── .gitignore        one line, and the reason it is there
 ├── progress/         current.md (live) · history.md (append-only) · <kind>_<slug>.md
@@ -110,8 +110,11 @@ own; and anything you cannot get to rung 4 you say out loud rather than writing 
 One row per verification command `mstack gate --full` actually executed:
 
 ```
-target	sha	command	outcome	ts	tree
+target	sha	command	outcome	ts	tree	start
 ```
+
+`start` is the commit a mutation run measured the item's diff from, and is empty in every other
+row.
 
 A ledger row is a *verdict* by a pass that looked at the work; a row here is a *fact* about one
 command exiting, and the two are kept apart on purpose. Writing these into `ledger.tsv` would

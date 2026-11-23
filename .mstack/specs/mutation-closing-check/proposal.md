@@ -134,7 +134,15 @@ it does not hold (size `s`, or the rule off), which would teach that the check i
   is not cut), so outside this repository there are none. Here there is one, item 42's own
   (`mutation-check`, `f5543aa`, killed): item 42 is closed, so no closing check reads it, and it
   would need a new run only if item 42 were reopened. Item 100's own run (task 3.3) comes from a
-  copy of the CLI at this item's HEAD, which writes the start.
+  copy of the CLI at this item's HEAD, which writes the start. The widening reads the file and
+  writes it back, so a row appended at that same moment by another process is lost; the new code
+  appends every row under the store's lock (`withLock`, as `decisions.add` does), which
+  serialises its own writers but not an older CLI's, and at that moment no mutation row in the
+  file records a start, so the loss cannot make this check hold (the round 5 spec review's
+  non-blocking 1). An older CLI's six-cell row cannot outrank a newer one: a `mutation-survived`
+  row it writes after a killed row of this code does not hold (R9), so the killed row answers
+  the check, and such rows reach users only if a release ships item 42 without this item (the
+  round 5 spec review's non-blocking 4).
 - **Upgraded stores.** Under answer A a store that upgrades with an item at `verifying` and code
   gets a red gate until a run kills or a forced close records why. New stores get the key `true`.
 - **The walkthrough's first close** needs the mutation run (above).

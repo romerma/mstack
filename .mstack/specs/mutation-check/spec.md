@@ -584,16 +584,19 @@ differs, with `git diff -- <p>`; each untracked entry that did not exist when th
 ### Requirement: R20 The receipt row
 WHEN a run ends killed, survived or blocked, its restore (if a lock was taken) passed the proof, no
 signal reached it, the tree did not change under it, and the key could be computed, the system
-MUST append exactly one row to `verification.tsv` with the existing six columns: `target` the
+MUST append exactly one row to `verification.tsv` with the six columns every receipt has and a
+seventh, `start`, the full sha of the start the run measured from: `target` the
 item's slug, `sha` HEAD when the obligations ran, `command` the obligations joined with ` && `,
 `outcome` `mutation-killed`, `mutation-survived` or `mutation-blocked`, `ts`, and `tree`
 `mutation:` plus the key of R21; in every other case it MUST append no mutation row; and a
-mutation row MUST NOT satisfy a verification obligation.
+mutation row MUST NOT satisfy a verification obligation. (Amended by item 100: R26 of
+.mstack/specs/mutation-closing-check/spec.md.)
 
 #### Scenario: A killed row
 - **WHEN** a run is killed
-- **THEN** `tail -1 .mstack/verification.tsv` has six cells, the fourth `mutation-killed` and the
-  sixth starting `mutation:`
+- **THEN** `tail -1 .mstack/verification.tsv` has seven cells, the fourth `mutation-killed`, the
+  sixth starting `mutation:` and the seventh the run's start (Amended by item 100: R26 of
+  .mstack/specs/mutation-closing-check/spec.md.)
 
 #### Scenario: Old files and old readers
 - **WHEN** `verification.tsv` was written before this feature, or holds a mutation row

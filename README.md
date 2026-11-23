@@ -354,7 +354,7 @@ work is planned. It never changes what counts as evidence.
 ├── ledger.tsv        target · sha · verdict · evidence · verifier · ts
 ├── decisions.tsv     ts · phase · decision · why · evidence · result · resolves
 ├── costs.tsv         ts · run · target · role · agent_id · model · input · cache_write · cache_read · output · messages · cost_usd · source
-├── verification.tsv  target · sha · command · outcome · ts   (machine-local, gitignored)
+├── verification.tsv  target · sha · command · outcome · ts · tree · start   (machine-local, gitignored)
 ├── .gitattributes    merge=union for the three append-only tables
 ├── progress/         current.md (live) · history.md (append-only) · <kind>_<slug>.md
 └── specs/<slug>/     proposal · design · tasks · spec

@@ -190,7 +190,10 @@ a base moved at `verifying` asks for a reason (R22, R23), one moved earlier does
 close (L), or `main` merged into the branch after the run (FPB, MERGEIN@1), since on the
 first-parent history the first case compares every path; a row written before R26 (NOSTART, one
 new run); GC (above); AUN (a flag on a file the run did not see); WTRM, a receipt deleted with its
-worktree. The way out is to close right after the merge, as `skills/ship/SKILL.md` step 7 already
+worktree; TRUNK-RB, where no default ref resolves and the branch was rebased onto later trunk
+work before the run, so the start is the old base, the run reverts the other item's code too and
+that item's later edit voids this receipt (rebase before setting the base, or set `--base` at the
+fork; the round 5 spec review's non-blocking 5). The way out is to close right after the merge, as `skills/ship/SKILL.md` step 7 already
 does; a new run on the item's branch for a row with no usable start; for the rest the forced close.
 Round 4's BASESM0, LOSTB and TRUNK-C2W hold now.
 

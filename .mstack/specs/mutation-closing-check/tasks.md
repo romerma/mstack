@@ -64,7 +64,7 @@ unreachable.
   tests/state-cli.test.ts tests/r-table-check.test.ts` ends ` 0 fail`, and `./bin/mstack gate` ends
   `PASSED`. (covers R18, R19, R20)
 
-- [ ] 1.2 The row records its start. In `src/verification.ts`, `HEADER` (`:45`) gains `"start"`
+- [x] 1.2 The row records its start. In `src/verification.ts`, `HEADER` (`:45`) gains `"start"`
   after `"tree"`; `recordMutation` (`:333-339`) takes `start: string` and writes it as the seventh
   cell; `record` (`:312-323`) writes an empty seventh cell. In `src/mutation-run.ts`, both
   `recordMutation` calls (`:318`, the red baseline, and `:464`) pass `start: from` (`:259`). Nothing

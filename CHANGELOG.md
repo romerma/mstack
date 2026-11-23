@@ -5,7 +5,10 @@
 - **An item cannot close without a killed mutation receipt** (item 100). A new rule,
   `rules.require_mutation_to_close`, is written `true` by `mstack setup`, and a `state.json`
   without it reads it `true`; the first rewrite of the file writes the key with the value it
-  was read as.
+  was read as. `verify --mutation` writes the start it measured the item's diff from into a
+  seventh column of `verification.tsv`, `start`; an existing file's header is widened in place
+  by the first row written, its rows untouched, and every receipt is now appended under the
+  store's lock, as decisions are.
 
 - **A dead mutation run's way out holds in three more cases, and the hook matches `rm` and `gh`
   in any case.** When the path of the CLI that wrote the lock holds a directory, a file without

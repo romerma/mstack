@@ -770,9 +770,11 @@ $ tail -1 .mstack/verification.tsv | cut -f4,6
 mutation-killed	mutation:708df9d8b0f7ac81
 ```
 
-The row has the six columns every receipt has: the item's slug, the commit the commands ran
-at, the commands, the outcome, the time, and `mutation:` with a key over the code and test
-files that differ from the start (their paths, modes and content, untracked ones included). A
+The row has seven columns: the six every receipt has, the item's slug, the commit the commands
+ran at, the commands, the outcome, the time, and `mutation:` with a key over the code and test
+files that differ from the start (their paths, modes and content, untracked ones included);
+and the seventh, `start`, the full sha of the start the run measured from, which the first line
+prints in short form. A
 docs or store commit, or a rebase that changes no code or test path, keeps the key; a code or
 test change gives a new one. No reader of receipts counts a mutation row, so it never
 satisfies a verification. *Killed* does not mean the tests assert the behaviour: a build failure,
@@ -790,10 +792,10 @@ item that adds `src/farewell.js` and no test of it:
 
 ```console
 $ mstack verify --mutation
-mutation: farewell (1), start 97bcc2a4 (base), 1 code file(s) to revert
+mutation: farewell (1), start 6b4e6648 (base), 1 code file(s) to revert
 mutation: baseline: running `node --test tests/`
 mutation: baseline: `node --test tests/` passed after 0.1s
-mutation: lock /repo/.git/mstack-mutation.lock, run 20261119T133447Z-48355-fd06
+mutation: lock /repo/.git/mstack-mutation.lock, run 20261123T175848Z-63912-62ab
 mutation: if this process dies: /.../mstack/bin/mstack verify --restore
 mutation: until the run ends, save nothing to the files it reverts: a save in the moment one is put back is lost
 mutation: reverting 1 file(s)
@@ -803,6 +805,8 @@ mutation: restored 1, tree verified, lock removed
 mutation-survived: `node --test tests/` passed without the change; nothing noticed the revert of src/farewell.js
 $ tail -1 .mstack/verification.tsv | cut -f4,6
 mutation-survived	mutation:12b5aef8361b07f7
+$ tail -1 .mstack/verification.tsv | cut -f4,7
+mutation-survived	6b4e6648a7b821d046e188703ba14a4d975215dd
 ```
 
 **The baseline comes first.** A green `gate --full` receipt at this commit and tree counts as
