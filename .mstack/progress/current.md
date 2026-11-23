@@ -7,7 +7,7 @@
 > empty template below.
 
 - **Item:** 100 mutation-closing-check (resumed 2026-11-23: the user answered Y for the receipt rule)
-- **Status:** specifying, round 4: a fourth author cuts the spec to the narrowed acceptance 2; fork 1 (on or off for a store with no require_mutation_to_close key) still open, asked again 2026-11-23
+- **Status:** specifying, round 4: spec cut to 25 requirements (commit 7c0dba6); next is the round 4 spec review (not yet launched: the user was restarting the CLI), then fork 1 (on or off for a store with no require_mutation_to_close key), asked again 2026-11-23
 - **Branch:** feat/mutation-closing-check
 - **Base:** -
 - **Worktree:** none
