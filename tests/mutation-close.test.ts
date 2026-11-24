@@ -431,18 +431,30 @@ test("R11 a skip-worktree code file and an assume-unchanged test file each void 
     killedRun(r);
     setItem(r, { status: "verifying" });
     const cases: [string, string][] = [["src/greet.js", "skip-worktree"], ["tests/check.sh", "assume-unchanged"]];
-    for (const [path, flag] of cases) {
-      git(r.root, "update-index", `--${flag}`, path);
-      put(r.root, path, "hidden\n");
-      assert.equal(git(r.root, "status", "--porcelain", "--", path), "", `git shows the edit to ${path}`);
-      const line = checkLine(r);
-      assert.ok(line.includes(path) && line.includes(flag) && line.includes(`git update-index --no-${flag}`), line);
-      git(r.root, "update-index", `--no-${flag}`, path);
-      git(r.root, "checkout", "--", path);
-    }
+    const eachFlagVoids = (where: string): void => {
+      for (const [path, flag] of cases) {
+        git(r.root, "update-index", `--${flag}`, path);
+        put(r.root, path, "hidden\n");
+        assert.equal(git(r.root, "status", "--porcelain", "--", path), "", `${where}: git shows the edit to ${path}`);
+        const line = checkLine(r);
+        assert.ok(line.includes(path) && line.includes(flag) && line.includes(`git update-index --no-${flag}`), `${where}: ${line}`);
+        git(r.root, "update-index", `--no-${flag}`, path);
+        git(r.root, "checkout", "--", path);
+      }
+    };
+    eachFlagVoids("on the branch");
     answered(r, "every flag cleared");
     git(r.root, "update-index", "--assume-unchanged", "docs/notes.md");
     answered(r, "a flagged docs file");
+    // Round 2 review of item 100, blocking 5 (M2): off HEAD's first-parent history, after a squash merge, a flag still voids the row.
+    git(r.root, "update-index", "--no-assume-unchanged", "docs/notes.md");
+    storeCommit(r);
+    git(r.root, "switch", "-q", "main");
+    git(r.root, "merge", "-q", "--squash", "feat/greet");
+    git(r.root, "commit", "-q", "-m", "feat: shout (#1)");
+    answered(r, "after a squash merge, nothing flagged");
+    eachFlagVoids("after a squash merge");
+    answered(r, "after a squash merge, every flag cleared");
   });
 });
 
