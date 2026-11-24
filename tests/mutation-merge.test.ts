@@ -77,42 +77,6 @@ const SHAPES: [string, (r: CloseRepo) => void][] = [
   ["a rebase merge", (r) => void rebaseMerge(r)],
 ];
 
-test("R10 a test or src/extra.js committed after the run is not looked at after a merge commit, a squash or a rebase merge, nor a test added inside the merge commit, nor src/extra.js committed on main after it, nor an amend that adds the test on the branch", SPAWN_TEST, async () => {
-  for (const [what, merge] of SHAPES) {
-    await withCloseRepo((r) => {
-      shout(r);
-      killedRun(r);
-      put(r.root, "tests/helpers.test.mjs", "h\n");
-      put(r.root, "src/extra.js", "extra\n");
-      commitAll(r.root, "test and code after the run");
-      merge(r);
-      holds(r, `committed after the run, ${what}`);
-    });
-  }
-  await withCloseRepo((r) => {
-    shout(r);
-    killedRun(r);
-    storeCommit(r);
-    git(r.root, "switch", "-q", "main");
-    git(r.root, "merge", "-q", "--no-ff", "--no-commit", "feat/greet");
-    put(r.root, "tests/helpers.test.mjs", "h\n");
-    git(r.root, "add", "-A");
-    git(r.root, "commit", "-q", "-m", "Merge feat/greet, a test inside");
-    holds(r, "a test added inside the merge commit");
-    put(r.root, "src/extra.js", "extra\n");
-    commitAll(r.root, "feat: extra on main");
-    holds(r, "src/extra.js committed on main after the merge");
-  });
-  await withCloseRepo((r) => {
-    shout(r);
-    killedRun(r);
-    put(r.root, "tests/helpers.test.mjs", "h\n");
-    git(r.root, "add", "-A");
-    git(r.root, "commit", "-q", "--amend", "--no-edit");
-    holds(r, "an amend that adds the test");
-  });
-});
-
 test("R10 main's edit to another line of the item's file voids the receipt through a merge commit, a squash merge and a rebase merge, naming the file", SPAWN_TEST, async () => {
   for (const [what, merge] of SHAPES) {
     await withCloseRepo((r) => {
@@ -424,5 +388,55 @@ test("R3 the fix of a lost start names the commit just before the item's work la
     setItem(r, { status: "verifying" });
     const line = gate(r).lines.find((l) => l.includes("mutation run")) ?? "";
     assert.ok(line.includes("the start of greet is lost") && line.includes("the commit just before the item's work landed") && line.includes("the first parent of its first commit, never HEAD"), line);
+  });
+});
+
+// The coordinator's pass after round 2 of item 100: the R10 test that built five repositories
+// (13 s quiet, 55 s at a load of 33) is split the same way, one shape per test.
+
+/** After a killed run on `feat/greet`, a test and `src/extra.js` committed on the branch; `land` brings it to `main`, where the row holds. */
+async function addedAfterRun(what: string, land: (r: CloseRepo) => void): Promise<void> {
+  await withCloseRepo((r) => {
+    shout(r);
+    killedRun(r);
+    put(r.root, "tests/helpers.test.mjs", "h\n");
+    put(r.root, "src/extra.js", "extra\n");
+    commitAll(r.root, "test and code after the run");
+    land(r);
+    holds(r, `committed after the run, ${what}`);
+  });
+}
+
+test("R10 a test and src/extra.js committed after the run are not looked at after a merge commit", SPAWN_TEST, () => addedAfterRun("a merge commit", (r) => void mergeCommit(r)));
+
+test("R10 a test and src/extra.js committed after the run are not looked at after a squash merge", SPAWN_TEST, () => addedAfterRun("a squash merge", (r) => void squash(r)));
+
+test("R10 a test and src/extra.js committed after the run are not looked at after a rebase merge", SPAWN_TEST, () => addedAfterRun("a rebase merge", (r) => void rebaseMerge(r)));
+
+test("R10 a test added inside the merge commit is not looked at, nor src/extra.js committed on main after that merge", SPAWN_TEST, async () => {
+  await withCloseRepo((r) => {
+    shout(r);
+    killedRun(r);
+    storeCommit(r);
+    git(r.root, "switch", "-q", "main");
+    git(r.root, "merge", "-q", "--no-ff", "--no-commit", "feat/greet");
+    put(r.root, "tests/helpers.test.mjs", "h\n");
+    git(r.root, "add", "-A");
+    git(r.root, "commit", "-q", "-m", "Merge feat/greet, a test inside");
+    holds(r, "a test added inside the merge commit");
+    put(r.root, "src/extra.js", "extra\n");
+    commitAll(r.root, "feat: extra on main");
+    holds(r, "src/extra.js committed on main after the merge");
+  });
+});
+
+test("R10 an amend that adds a test to the run's commit on the branch is not looked at", SPAWN_TEST, async () => {
+  await withCloseRepo((r) => {
+    shout(r);
+    killedRun(r);
+    put(r.root, "tests/helpers.test.mjs", "h\n");
+    git(r.root, "add", "-A");
+    git(r.root, "commit", "-q", "--amend", "--no-edit");
+    holds(r, "an amend that adds the test");
   });
 });
