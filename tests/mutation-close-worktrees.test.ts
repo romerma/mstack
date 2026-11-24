@@ -187,8 +187,8 @@ test("R12 a FIFO or a symbolic link at another worktree's verification.tsv gives
     const other = storeAt(wt);
     execFileSync("mkfifo", [other.verification]);
     outsideCheckout(r.root);
-    // A child that waits on the FIFO is killed at the test's own bound, so the test fails rather than hangs.
-    const g = spawnSync(CLI, ["gate", "--quiet"], { cwd: r.root, encoding: "utf8", env: { ...process.env, NO_COLOR: "1" }, timeout: SPAWN_TEST.timeout });
+    // A child that waits on the FIFO is killed at 30 s, a third of the test's own bound (this gate ends in about half a second), so the test fails rather than hangs.
+    const g = spawnSync(CLI, ["gate", "--quiet"], { cwd: r.root, encoding: "utf8", env: { ...process.env, NO_COLOR: "1" }, timeout: 30_000 });
     assert.notEqual(g.status, null, `the gate did not end by itself (signal ${String(g.signal)}): it waited on the FIFO`);
     assert.deepEqual(mutationLines(`${g.stdout}${g.stderr}`), [], `${g.stdout}${g.stderr}`);
     rmSync(other.verification);
