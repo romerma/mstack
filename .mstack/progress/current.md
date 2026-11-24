@@ -7,7 +7,7 @@
 > empty template below.
 
 - **Item:** 100 mutation-closing-check (resumed 2026-11-23: the user answered Y for the receipt rule)
-- **Status:** reviewing, round 3 (a lone review of the round 2 fixes: the two hints decided on the status found, gitDirOf asking again on an empty answer, three tests); then task 3.3 at reviewing, then verifying and the close
+- **Status:** in_progress, fixing the round 3 review (1 blocking: the empty --verification hint on an item held only through the store's verify), then a round 4 review of that change
 - **Branch:** feat/mutation-closing-check
 - **Base:** 0edef0557b79138c2d3bc54c3c39c03f8e61a7ec
 - **Worktree:** none
