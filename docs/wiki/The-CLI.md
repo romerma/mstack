@@ -339,13 +339,13 @@ added 1 greet-flag (pending)
 $ mstack state set greet-flag --status in_progress
 1 greet-flag (in_progress)
   status: "pending" -> "in_progress"
-  base: (unset) -> "1dd52334ac0095c95d3a76d7b00dd8e746ff4ee0"
+  base: (unset) -> "4fee98e1132d27fffdc209c2b9ed0d9d8f36ef80"
 $ mstack state set greet-flag --size xl
 mstack: 'xl' is not a size
         the sizes are s, m or l; nothing was written
 $ mstack state set greet-flag --clear base
 mstack: base cannot be cleared
-        the gate measures a size s item's diff from it, so an item without one would escape the check; replace it with --base <commit> instead
+        the gate measures a size s item's diff from it, so an item without one would escape the check; set another with 'mstack state set greet-flag --base <commit>' instead
 ```
 
 At `verifying`, on an item the mutation closing check holds (a base, a size other than `s`,
@@ -357,8 +357,11 @@ since each can take the item out of the check one step before its close. The rea
 `decisions.tsv` as a `mutation-scope` row naming each field with its old and new value, and not
 to `closed_by`: the item is still open. `verify --mutation`'s own `--base` fixes name
 `--closed-by "<why>"` there, and at no other status, and so do the refusals of `--clear base`
-and of an empty `--verification`, whose fixes name `--base <commit> --closed-by "<why>"` and
-`--clear verification --closed-by "<why>"` there. A size is compared as it is read, so
+and of an empty `--verification`. Their fixes are whole commands, `mstack state set <ref> --base
+<commit>` and `mstack state set <ref> --clear verification`, with no `--status`: the refused
+command wrote nothing, so the fix runs on the item at the status it was found at, and it names
+`--closed-by "<why>"` when that status is `verifying`, whatever `--status` the refused command
+asked. A size is compared as it is read, so
 `--size m` on an item with no size is no change. An item the check does not hold is not asked,
 so the gate's fixes for a size `s` item (`--size m`, `--base`) and `gate --full`'s
 `--verification` for an item with nothing to run work as printed. And

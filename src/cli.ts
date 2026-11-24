@@ -285,12 +285,16 @@ const UNCLEARABLE: Readonly<Record<string, string>> = {
   title: "an item needs a title; replace it with --title instead",
   status: "an item is always in some status; move it with --status instead",
   slug: "the slug names the branch, the spec directory and the progress files",
-  base: baseUnclearable(""),
+  base: baseUnclearable("<ref>", ""),
 };
 
-/** Why `base` cannot be cleared; `reason` is what R25 of item 100 adds where `--base` needs `--closed-by`. */
-function baseUnclearable(reason: string): string {
-  return `the gate measures a size s item's diff from it, so an item without one would escape the check; replace it with --base <commit>${reason} instead`;
+/**
+ * Why `base` cannot be cleared, with the whole command that sets another: run as
+ * printed, it runs on the item as the refused command found it, so `reason` is
+ * what R25 of item 100 adds where that command needs `--closed-by`.
+ */
+function baseUnclearable(ref: string, reason: string): string {
+  return `the gate measures a size s item's diff from it, so an item without one would escape the check; set another with 'mstack state set ${ref} --base <commit>${reason}' instead`;
 }
 
 /**
@@ -765,14 +769,16 @@ function cmdState(argv: readonly string[]): number {
         values.verification !== undefined ||
         MUTATION_SCOPE.some((field) => clears.includes(field));
       /**
-       * What two older hints add where the edit they name is one R22 refuses
-       * without a reason, the command leaving at `verifying` an item the check
-       * holds as found: `--clear base`'s `--base` and an empty `--verification`'s
-       * `--clear verification` (item 100, R25). Asked of git only when one is printed.
+       * What two older hints add where the command they print is one R22 refuses
+       * without a reason: `--clear base`'s `--base` and an empty `--verification`'s
+       * `--clear verification` (item 100, R25). Each is a whole command with no
+       * `--status`, and the refused command writes nothing, so it runs on the item
+       * at the status this command found it at, not the one it asks (round 2
+       * review of item 100, blocking 1). Asked of git only when one is printed.
        */
       let hintReason: string | undefined;
       const reasonInHint = (): string =>
-        (hintReason ??= (values.status ?? found.status) === "verifying" && heldByR1(store, state, found) ? ' --closed-by "<why>"' : "");
+        (hintReason ??= found.status === "verifying" && heldByR1(store, state, found) ? ' --closed-by "<why>"' : "");
 
       // Clears first, then the status move, then the values. The order is what
       // makes both single-command shapes work: dropping a fork and moving on, and
@@ -791,7 +797,7 @@ function cmdState(argv: readonly string[]): number {
         );
       }
       for (const name of clears) {
-        if (name === "base") throw new UserError("base cannot be cleared", baseUnclearable(reasonInHint()));
+        if (name === "base") throw new UserError("base cannot be cleared", baseUnclearable(item.slug, reasonInHint()));
         changes.push(...clearField(item, name));
       }
 

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 
 import { all as decisionRows } from "../src/decisions.ts";
 import { git, SPAWN_TEST } from "./mutation-fixture.ts";
@@ -199,7 +199,7 @@ test("R25 the refusals of --clear base and of an empty --verification name --clo
       setItem(r, { status });
       const cleared = mstack(r.root, ["state", "set", "greet", "--clear", "base"]);
       assert.equal(cleared.code, 2, cleared.all);
-      assert.ok(cleared.err.includes(`replace it with --base <commit>${reason} instead`), `${status}: ${cleared.err}`);
+      assert.ok(cleared.err.includes(`'mstack state set greet --base <commit>${reason}'`), `${status}: ${cleared.err}`);
       const empty = mstack(r.root, ["state", "set", "greet", "--verification", ""]);
       assert.equal(empty.code, 2, empty.all);
       assert.ok(empty.err.includes(`'mstack state set greet --clear verification${reason}'`), `${status}: ${empty.err}`);
@@ -225,4 +225,55 @@ test("R22 a command that leaves a held item at blocked is not refused: --status 
     assert.deepEqual(scopeRows(r), []);
     assert.deepEqual(gate(r).lines, []);
   });
+});
+
+// Round 2 review of item 100, blocking 1: each of the two hints is a whole command decided on the status the
+// refused command found the item at, which is the status the command runs against when it is run as printed.
+
+/** The status each found status is moved to by the refused command that passes a `--status`: a legal move. */
+const ASKED = { in_progress: "reviewing", reviewing: "verifying", verifying: "in_progress" } as const;
+
+/**
+ * Each shape of one hint: the item found at in_progress, reviewing or verifying, with and without a `--status`
+ * in the refused command, held and not held (size s). The printed command is run as printed, `<commit>` and
+ * `"<why>"` filled in, and must do what it says and nothing more: exit 0, the field set, the status as found,
+ * `closed_by` as it was, and one mutation-scope row where it names `--closed-by` and none where it does not.
+ */
+function hintRunsAsPrinted(r: CloseRepo, refusedFlags: readonly string[], did: (it: Record<string, any>, main: string) => boolean): void {
+  shout(r);
+  const fresh = readFileSync(r.store.state, "utf8");
+  const main = git(r.root, "rev-parse", "main");
+  for (const found of ["in_progress", "reviewing", "verifying"] as const) {
+    for (const asked of [undefined, ASKED[found]]) {
+      for (const isHeld of [true, false]) {
+        const shape = `found at ${found}${asked === undefined ? "" : `, --status ${asked}`}, ${isHeld ? "held" : "not held"}`;
+        writeFileSync(r.store.state, fresh);
+        setItem(r, { status: found, ...(isHeld ? {} : { size: "s" }) });
+        const refused = mstack(r.root, ["state", "set", "greet", ...(asked === undefined ? [] : ["--status", asked]), ...refusedFlags]);
+        assert.equal(refused.code, 2, `${shape}: ${refused.all}`);
+        const command = refused.err.match(/'mstack (state set greet [^']*)'/)?.[1];
+        assert.ok(command !== undefined, `${shape}: the hint names no command to run as printed: ${refused.err}`);
+        const named = command.includes('--closed-by "<why>"');
+        assert.equal(named, found === "verifying" && isHeld, `${shape}: ${command}`);
+        assert.doesNotMatch(command, /--status/, shape);
+        const args = command.replace('"<why>"', "\0").split(" ").map((w) => (w === "\0" ? "the reason the hint asks for" : w === "<commit>" ? main : w));
+        const rows = scopeRows(r).length;
+        const ran = mstack(r.root, args);
+        assert.equal(ran.code, 0, `${shape}: 'mstack ${command}' as printed: ${ran.all}`);
+        const after = item(r);
+        assert.ok(did(after, main), `${shape}: 'mstack ${command}' did not do what it says: ${JSON.stringify(after)}`);
+        assert.equal(after["status"], found, `${shape}: the status moved`);
+        assert.equal(after["closed_by"], undefined, `${shape}: closed_by was written on an open item`);
+        assert.equal(scopeRows(r).length, rows + (named ? 1 : 0), `${shape}: mutation-scope rows`);
+      }
+    }
+  }
+}
+
+test("R25 the hint of a refused --clear base, with and without a --status, is a whole command decided on the status the item was found at, and runs as printed", SPAWN_TEST, async () => {
+  await withCloseRepo((r) => hintRunsAsPrinted(r, ["--clear", "base"], (it, main) => it["base"] === main));
+});
+
+test("R25 the hint of a refused empty --verification, with and without a --status, is a whole command decided on the status the item was found at, and runs as printed", SPAWN_TEST, async () => {
+  await withCloseRepo((r) => hintRunsAsPrinted(r, ["--verification", ""], (it) => it["verification"] === undefined));
 });

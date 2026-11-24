@@ -494,10 +494,13 @@ it was before that command's `--clear`s.
 ### Requirement: R25 Item 42's `--base` fixes, and two older hints, at verifying name the reason
 WHILE an item that R1 holds is at `verifying`, every fix of `mstack verify --mutation` that names
 `mstack state set <slug> --base <commit>` MUST also name `--closed-by "<why>"`, and so MUST the fix
-of `state set`'s refusal of `--clear base` (which names `--base <commit>`) and that of its refusal
-of an empty `--verification` (which names `--clear verification`) when the command would leave the
-item at `verifying`; at every other status they MUST NOT. (The two hints: the round 1
-correctness review's non-blocking 7.)
+of `state set`'s refusal of `--clear base` (the whole command `mstack state set <slug> --base
+<commit>`) and that of its refusal of an empty `--verification` (the whole command `mstack state
+set <slug> --clear verification`), each with no `--status` and decided on the status the refused
+command found the item at, since the refusal writes nothing and the command so named runs there;
+at every other status they MUST NOT, whatever `--status` the refused command asked. (The two
+hints: the round 1 correctness review's non-blocking 7; the status found: the round 2 review's
+blocking 1.)
 
 #### Scenario: A base that is not a commit, at verifying and before it
 - **WHEN** `greet`, held by R1, has the base `deadbeef` and `verify --mutation` runs at
@@ -508,9 +511,20 @@ correctness review's non-blocking 7.)
 #### Scenario: The two older hints
 - **WHEN** `greet`, held by R1 at `verifying`, gets `state set greet --clear base`; or `state set
   greet --verification ""`; then the same at `in_progress`
-- **THEN** each exits 2; at `verifying` the first names `--base <commit> --closed-by "<why>"` and the
-  second `--clear verification --closed-by "<why>"`, and each command so named, given a reason,
-  exits 0; at `in_progress` neither names `--closed-by`
+- **THEN** each exits 2; at `verifying` the first names `'mstack state set greet --base <commit>
+  --closed-by "<why>"'` and the second `'mstack state set greet --clear verification --closed-by
+  "<why>"'`, and each command so named, given a reason, exits 0; at `in_progress` neither names
+  `--closed-by`
+
+#### Scenario: The two older hints when the refused command asks a status
+- **WHEN** `greet`, held by R1, is found at `verifying` by `state set greet --status in_progress
+  --clear base`, or by `--status in_progress --verification ""`; or is found at `reviewing` by
+  `--status verifying --clear base`, or by `--status verifying --verification ""`
+- **THEN** each exits 2 and names a command with no `--status`; found at `verifying` it names
+  `--closed-by "<why>"`, found at `reviewing` it does not; each command so named, run as printed
+  (a reason given where it names one), exits 0, leaves `greet` at the status it was found at and
+  `closed_by` as it was, and writes one `mutation-scope` row where it names `--closed-by` and none
+  where it does not
 
 ### Requirement: R26 A mutation row records the run's start
 WHEN `mstack verify --mutation` appends a mutation row, the system MUST write in a seventh column,
