@@ -96,6 +96,14 @@ watch is review rounds per item: if they do not drop after phase 1, intake is ce
   coordinator's): the two-lens review round, the item's own mutation run from a copy of the CLI,
   the close.
 
+- 2026-11-24 item 100 round 2 implementer (scratch `.../scratchpad/impl100r2/`): the round 1
+  panel's findings, commits ead6016 to 34776f4 (tests per requirement; two fixes: another
+  worktree's verification.tsv read only as a regular file, and the clear base and empty
+  verification hints naming --closed-by; two doc fixes). 29 of the tests lens's 38 survivors
+  killed, 5 equivalent, 4 spec-silent; the merge file split one shape per test. Report
+  `impl_mutation-closing-check_r3.md`. Next: a lone review of round 2 by a pass that did not
+  write the code.
+
 Headless runs: `run.mjs` builds a clean `env -i` env, uses the claude.ai login, and never
 passes bypassPermissions. Do not run `check.mjs` or `verify.mjs` while a batch is running
 (item 49).
