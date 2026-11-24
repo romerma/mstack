@@ -375,7 +375,7 @@ test("R2 the gate reports the check of a held item at verifying, and at no other
   });
 });
 
-test("R4 R7 a killed row of another item does not answer this item's check, and a row whose sha is in upper case or names a blob does not hold, saying its commit cannot be found", SPAWN_TEST, async () => {
+test("R4 R7 a killed row of another item does not answer this item's check, and a row whose sha is in upper case or names a blob or a tree does not hold, saying its commit cannot be found", SPAWN_TEST, async () => {
   await withCloseRepo((r) => {
     shout(r);
     killedRun(r);
@@ -385,7 +385,7 @@ test("R4 R7 a killed row of another item does not answer this item's check, and 
     editLastRow(r, (c) => ["greeting", ...c.slice(1)]);
     assert.match(checkLine(r), /has no mutation run/, "a row of item greeting");
     const blob = git(r.root, "rev-parse", "HEAD:src/greet.js");
-    for (const bad of [sha.toUpperCase(), blob]) {
+    for (const bad of [sha.toUpperCase(), blob, git(r.root, "rev-parse", "HEAD^{tree}")]) {
       editLastRow(r, (c) => [target, bad, ...c.slice(2)]);
       assert.ok(checkLine(r).includes(`its commit ${bad} cannot be found`), checkLine(r));
     }
