@@ -352,10 +352,11 @@ test("R8 a run refused the lock can remove its own staging", SPAWN_TEST, () => {
 // `rev-parse --absolute-git-dir`, and the run was refused as outside a git repository.
 
 /**
- * A `git` first on PATH, in `dir`: it answers `rev-parse --absolute-git-dir` with nothing, exit 0, the
- * first `empty` times it is asked, and counts every such ask; every other call is the real git's.
+ * A `git` first on PATH, in `dir`: it answers `rev-parse --absolute-git-dir` with nothing, exit `code`
+ * (0 unless given), the first `empty` times it is asked, and counts every such ask; every other call is
+ * the real git's.
  */
-function emptyGitDirAnswers(dir: string, empty: number): { env: NodeJS.ProcessEnv; asks: () => number } {
+function emptyGitDirAnswers(dir: string, empty: number, code = 0): { env: NodeJS.ProcessEnv; asks: () => number } {
   const real = execFileSync("sh", ["-c", "command -v git"], { encoding: "utf8" }).trim();
   const bin = join(dir, "bin");
   mkdirSync(bin, { recursive: true });
@@ -368,7 +369,7 @@ function emptyGitDirAnswers(dir: string, empty: number): { env: NodeJS.ProcessEn
     'if [ "$#" -eq 2 ] && [ "$1" = rev-parse ] && [ "$2" = --absolute-git-dir ]; then',
     `  echo ask >> '${asked}'`,
     `  read -r n < '${left}'`,
-    `  if [ "$n" -gt 0 ]; then echo "$((n - 1))" > '${left}'; exit 0; fi`,
+    `  if [ "$n" -gt 0 ]; then echo "$((n - 1))" > '${left}'; exit ${code}; fi`,
     "fi",
     `exec '${real}' "$@"`,
   ];
@@ -380,7 +381,7 @@ function emptyGitDirAnswers(dir: string, empty: number): { env: NodeJS.ProcessEn
   };
 }
 
-test("gitDirOf asks again when git exits 0 with an empty answer: after one, verify --mutation runs; when every answer is empty, it is refused as outside a git repository after three asks", SPAWN_TEST, async () => {
+test("gitDirOf asks again when git exits 0 with an empty answer: after one, verify --mutation runs; when every answer is empty, it is refused as outside a git repository after three asks; a git that fails is asked once", SPAWN_TEST, async () => {
   await withCloseRepo((r) => {
     shout(r);
     const once = emptyGitDirAnswers(join(r.scratch, "once"), 1);
@@ -397,5 +398,14 @@ test("gitDirOf asks again when git exits 0 with an empty answer: after one, veri
     assert.match(ran.all, /refused: the store is not in a git repository/);
     assert.equal(always.asks(), 3, "the asks of a git that always answers empty");
     assert.equal(existsSync(r.store.verification) && readFileSync(r.store.verification, "utf8").includes("mutation-"), false, "a refused run wrote a row");
+  });
+  // Round 3 review of item 100, non-blocking 2 (G5): a git that fails outright is not asked again.
+  await withCloseRepo((r) => {
+    shout(r);
+    const failing = emptyGitDirAnswers(join(r.scratch, "failing"), 1000, 128);
+    const ran = mstack(r.root, ["verify", "--mutation"], failing.env);
+    assert.equal(ran.code, 2, `git failing: ${ran.all}`);
+    assert.match(ran.all, /refused: the store is not in a git repository/);
+    assert.equal(failing.asks(), 1, "the asks of a git that fails");
   });
 });
