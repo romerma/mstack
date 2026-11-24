@@ -89,12 +89,14 @@ const gitDirs = new Map<string, string>();
 const GIT_DIR_ASKS = 3;
 
 /**
- * `git rev-parse --absolute-git-dir` at the store's root, asked once per root.
- * The revert and the restore run no child process (R17), so they read the
- * answer an earlier call left here: `prepareRun` in a run, `readLock` in a
- * `verify --restore`. An empty answer is never a git directory, so one from a
- * git that exited 0 is asked again, up to `GIT_DIR_ASKS` in all; a git that
- * failed is not, and either way null is what it was before.
+ * `git rev-parse --absolute-git-dir` at the store's root. A real answer is kept
+ * per root for the rest of the process; a null is not, so the next call in the
+ * same process asks again (round 3 review of item 100, non-blocking 1). The
+ * revert and the restore run no child process (R17), so they read the answer an
+ * earlier call left here: `prepareRun` in a run, `readLock` in a `verify
+ * --restore`. An empty answer is never a git directory, so one from a git that
+ * exited 0 is asked again, up to `GIT_DIR_ASKS` asks a call; a git that failed
+ * is asked once, and either way null is what it was before.
  */
 export function gitDirOf(store: Store): string | null {
   const known = gitDirs.get(store.root);
