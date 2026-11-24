@@ -40,7 +40,8 @@
   `mutation-scope` row naming each field's old and new value, and `closed_by` is left as it was.
   `verify --mutation`'s `--base` fixes name `--closed-by "<why>"` there, and so do the refusals
   of `--clear base` and of an empty `--verification`, whose fixes are whole commands decided on
-  the status the refused command found the item at. `--status done` runs the closing checks on
+  the status the refused command found the item at; an item with no verification of its own is
+  told it has none to remove, with no command. `--status done` runs the closing checks on
   the item as the command found it, before its `--clear`s, so `--status done
   --clear verification` (or `--clear size` on a size `l` item) no longer closes an item a check
   holds. `verify --mutation` now refuses while an untracked, not ignored test file is in the

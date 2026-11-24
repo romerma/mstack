@@ -495,12 +495,15 @@ it was before that command's `--clear`s.
 WHILE an item that R1 holds is at `verifying`, every fix of `mstack verify --mutation` that names
 `mstack state set <slug> --base <commit>` MUST also name `--closed-by "<why>"`, and so MUST the fix
 of `state set`'s refusal of `--clear base` (the whole command `mstack state set <slug> --base
-<commit>`) and that of its refusal of an empty `--verification` (the whole command `mstack state
-set <slug> --clear verification`), each with no `--status` and decided on the status the refused
-command found the item at, since the refusal writes nothing and the command so named runs there;
-at every other status they MUST NOT, whatever `--status` the refused command asked. (The two
-hints: the round 1 correctness review's non-blocking 7; the status found: the round 2 review's
-blocking 1.)
+<commit>`) and that of its refusal of an empty `--verification` on an item that carries a
+verification of its own (the whole command `mstack state set <slug> --clear verification`), each
+with no `--status` and decided on the status the refused command found the item at, since the
+refusal writes nothing and the command so named runs there; at every other status they MUST NOT,
+whatever `--status` the refused command asked. The refusal of an empty `--verification` on an item
+that carries none (one the store's `verify` holds) MUST name no command, since there is nothing to
+remove, and MUST say that the item has no verification of its own. (The two hints: the round 1
+correctness review's non-blocking 7; the status found: the round 2 review's blocking 1; an item
+with no verification of its own: the round 3 review's blocking 1.)
 
 #### Scenario: A base that is not a commit, at verifying and before it
 - **WHEN** `greet`, held by R1, has the base `deadbeef` and `verify --mutation` runs at
@@ -525,6 +528,13 @@ blocking 1.)
   (a reason given where it names one), exits 0, leaves `greet` at the status it was found at and
   `closed_by` as it was, and writes one `mutation-scope` row where it names `--closed-by` and none
   where it does not
+
+#### Scenario: An empty --verification on an item with no verification of its own
+- **WHEN** the store's `verify` is `sh tests/check.sh` and `greet`, with no verification of its
+  own and held by R1 through that `verify`, is found at `verifying` by `state set greet
+  --verification ""`, or by `state set greet --status in_progress --verification ""`
+- **THEN** each exits 2, names no command, says `greet has no verification of its own, so there
+  is nothing to remove`, and writes nothing
 
 ### Requirement: R26 A mutation row records the run's start
 WHEN `mstack verify --mutation` appends a mutation row, the system MUST write in a seventh column,

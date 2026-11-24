@@ -361,7 +361,9 @@ and of an empty `--verification`. Their fixes are whole commands, `mstack state 
 <commit>` and `mstack state set <ref> --clear verification`, with no `--status`: the refused
 command wrote nothing, so the fix runs on the item at the status it was found at, and it names
 `--closed-by "<why>"` when that status is `verifying`, whatever `--status` the refused command
-asked. A size is compared as it is read, so
+asked. An item with no verification of its own (one the store's `verify` holds) has none to
+remove, so an empty `--verification` there is refused with no command: `greet has no
+verification of its own, so there is nothing to remove`. A size is compared as it is read, so
 `--size m` on an item with no size is no change. An item the check does not hold is not asked,
 so the gate's fixes for a size `s` item (`--size m`, `--base`) and `gate --full`'s
 `--verification` for an item with nothing to run work as printed. And

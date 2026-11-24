@@ -955,12 +955,18 @@ function cmdState(argv: readonly string[]): number {
         // A forced spec move's reason is the `spec-size` row's, not a close note.
         if (key === "closed_by" && forcedSpecSize !== undefined) continue;
         const before = item[key];
+        // An item with no verification of its own (one the store's `verify` holds) has
+        // nothing to remove, and `--clear verification` there is a no-op that, given the
+        // hint's `--closed-by`, wrote the open item's `closed_by` (round 3 review of
+        // item 100, blocking 1): the refusal says so and names no command.
         const next = required(
           flag,
           given,
           key === "title"
             ? "an item needs a title, and it is the one field 'state set' cannot remove"
-            : `to remove a field, say so: 'mstack state set ${item.slug} --clear ${flag.slice(2)}${key === "verification" && given.trim() === "" ? reasonInHint() : ""}'`,
+            : key === "verification" && given.trim() === "" && found.verification === undefined
+              ? `${item.slug} has no verification of its own, so there is nothing to remove; nothing was written`
+              : `to remove a field, say so: 'mstack state set ${item.slug} --clear ${flag.slice(2)}${key === "verification" && given.trim() === "" ? reasonInHint() : ""}'`,
         );
         // At `verifying`, a note given with an edit of what the mutation check holds
         // the item to may be that edit's reason, which goes to decisions.tsv rather

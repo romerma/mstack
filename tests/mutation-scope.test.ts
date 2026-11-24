@@ -233,28 +233,46 @@ test("R22 a command that leaves a held item at blocked is not refused: --status 
 /** The status each found status is moved to by the refused command that passes a `--status`: a legal move. */
 const ASKED = { in_progress: "reviewing", reviewing: "verifying", verifying: "in_progress" } as const;
 
+/** How the item stands to R1: held through its own verification, held through the store's `verify` alone (it has none of its own; round 3 review, blocking 1), or not held (size s). */
+const KINDS = ["held", "held through the store's verify alone", "not held"] as const;
+type Kind = (typeof KINDS)[number];
+
 /**
  * Each shape of one hint: the item found at in_progress, reviewing or verifying, with and without a `--status`
- * in the refused command, held and not held (size s). The printed command is run as printed, `<commit>` and
+ * in the refused command, for each of `KINDS`. The printed command is run as printed, `<commit>` and
  * `"<why>"` filled in, and must do what it says and nothing more: exit 0, the field set, the status as found,
  * `closed_by` as it was, and one mutation-scope row where it names `--closed-by` and none where it does not.
+ * Where `nothing` names a kind, the refusal names no command, says `nothing.says`, and writes nothing.
  */
-function hintRunsAsPrinted(r: CloseRepo, refusedFlags: readonly string[], did: (it: Record<string, any>, main: string) => boolean): void {
+function hintRunsAsPrinted(r: CloseRepo, refusedFlags: readonly string[], did: (it: Record<string, any>, main: string) => boolean, nothing?: { readonly kind: Kind; readonly says: string }): void {
   shout(r);
   const fresh = readFileSync(r.store.state, "utf8");
   const main = git(r.root, "rev-parse", "main");
   for (const found of ["in_progress", "reviewing", "verifying"] as const) {
     for (const asked of [undefined, ASKED[found]]) {
-      for (const isHeld of [true, false]) {
-        const shape = `found at ${found}${asked === undefined ? "" : `, --status ${asked}`}, ${isHeld ? "held" : "not held"}`;
-        writeFileSync(r.store.state, fresh);
-        setItem(r, { status: found, ...(isHeld ? {} : { size: "s" }) });
+      for (const kind of KINDS) {
+        const shape = `found at ${found}${asked === undefined ? "" : `, --status ${asked}`}, ${kind}`;
+        const raw = JSON.parse(fresh) as Record<string, any>;
+        raw["items"][0]["status"] = found;
+        if (kind === "not held") raw["items"][0]["size"] = "s";
+        if (kind === "held through the store's verify alone") {
+          raw["verify"] = "sh tests/check.sh";
+          delete raw["items"][0]["verification"];
+        }
+        writeFileSync(r.store.state, `${JSON.stringify(raw, null, 2)}\n`);
+        const before = onDisk(r);
         const refused = mstack(r.root, ["state", "set", "greet", ...(asked === undefined ? [] : ["--status", asked]), ...refusedFlags]);
         assert.equal(refused.code, 2, `${shape}: ${refused.all}`);
         const command = refused.err.match(/'mstack (state set greet [^']*)'/)?.[1];
+        if (nothing?.kind === kind) {
+          assert.equal(command, undefined, `${shape}: a command to run where there is nothing to do: ${refused.err}`);
+          assert.ok(refused.err.includes(nothing.says), `${shape}: ${refused.err}`);
+          assert.equal(onDisk(r), before, `${shape}: the refused command wrote something`);
+          continue;
+        }
         assert.ok(command !== undefined, `${shape}: the hint names no command to run as printed: ${refused.err}`);
         const named = command.includes('--closed-by "<why>"');
-        assert.equal(named, found === "verifying" && isHeld, `${shape}: ${command}`);
+        assert.equal(named, found === "verifying" && kind !== "not held", `${shape}: ${command}`);
         assert.doesNotMatch(command, /--status/, shape);
         const args = command.replace('"<why>"', "\0").split(" ").map((w) => (w === "\0" ? "the reason the hint asks for" : w === "<commit>" ? main : w));
         const rows = scopeRows(r).length;
@@ -274,6 +292,11 @@ test("R25 the hint of a refused --clear base, with and without a --status, is a 
   await withCloseRepo((r) => hintRunsAsPrinted(r, ["--clear", "base"], (it, main) => it["base"] === main));
 });
 
-test("R25 the hint of a refused empty --verification, with and without a --status, is a whole command decided on the status the item was found at, and runs as printed", SPAWN_TEST, async () => {
-  await withCloseRepo((r) => hintRunsAsPrinted(r, ["--verification", ""], (it) => it["verification"] === undefined));
+test("R25 the hint of a refused empty --verification, with and without a --status, is a whole command decided on the status the item was found at, and runs as printed; an item with no verification of its own is told so, with no command", SPAWN_TEST, async () => {
+  await withCloseRepo((r) =>
+    hintRunsAsPrinted(r, ["--verification", ""], (it) => it["verification"] === undefined, {
+      kind: "held through the store's verify alone",
+      says: "greet has no verification of its own, so there is nothing to remove",
+    }),
+  );
 });
