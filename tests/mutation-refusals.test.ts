@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { hostname, tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 
@@ -10,6 +10,7 @@ import { bootTime, pidNamespace, shellWord } from "../src/mutation-lock.ts";
 import type { Item, State } from "../src/state.ts";
 import { item, sandbox, state, type Sandbox } from "./helpers.ts";
 import { SPAWN_TEST } from "./mutation-fixture.ts";
+import { mstack, shout, withCloseRepo } from "./mutation-close-fixture.ts";
 /**
  * Item 42, task 1.2: the refusals of R1, R2 and R5 that need no staging. Each
  * test asserts the message, and that nothing was written: no lock, no run
@@ -436,5 +437,26 @@ test("R13 an ignored test file, an ignored dist/greet.test.js and an untracked c
     assert.equal(refuse(box, st, it), null, "an ignored build output refused the run");
     put(root, "src/scratch.ts", "scratch\n");
     assert.equal(refuse(box, st, it), null, "an untracked code file refused the run");
+  });
+});
+
+// Round 2 review of item 100, blocking 3 (T48): git's silence about the untracked files is not an answer.
+
+test("R13 with an untracked test file and a git that fails only the listing of R13, verify --mutation exits 2 saying git could not list the untracked files, and writes no row and no lock", SPAWN_TEST, async () => {
+  await withCloseRepo((r) => {
+    shout(r);
+    put(r.root, "tests/new.test.mjs", "t\n");
+    const real = execFileSync("sh", ["-c", "command -v git"], { encoding: "utf8" }).trim();
+    const bin = join(r.scratch, "bin");
+    mkdirSync(bin);
+    // R13's listing is `git --literal-pathspecs ls-files --others ...`; the run's key lists the untracked files without the flag.
+    writeFileSync(join(bin, "git"), `#!/bin/sh\n[ "$1" = --literal-pathspecs ] && [ "$2" = ls-files ] && [ "$3" = --others ] && exit 128\nexec '${real}' "$@"\n`);
+    chmodSync(join(bin, "git"), 0o755);
+    const ran = mstack(r.root, ["verify", "--mutation"], { PATH: `${bin}:${process.env["PATH"] ?? ""}` });
+    assert.equal(ran.code, 2, ran.all);
+    assert.match(ran.all, /git could not list the untracked files/);
+    const rows = existsSync(r.store.verification) ? readFileSync(r.store.verification, "utf8") : "";
+    assert.doesNotMatch(rows, /mutation-/, "a refused run wrote a row");
+    assert.equal(existsSync(join(git(r.root, "rev-parse", "--absolute-git-dir"), "mstack-mutation.lock")), false, "a refused run left a lock");
   });
 });
