@@ -79,11 +79,12 @@ export const READ_FLAGS = constants.O_RDONLY | constants.O_NOFOLLOW | constants.
 const gitDirs = new Map<string, string>();
 
 /**
- * How many times `gitDirOf` asks while git exits 0 with nothing on stdout. Each
- * lost answer seen came alone (two in 506 loaded runs; round 2 review of item
- * 100, blocking 2), so a second ask answers it; the third is margin against two
- * in a row, which no run has shown. A git that always answers empty costs two
- * more calls before the answer of before.
+ * How many times `gitDirOf` asks while git exits 0 with nothing on stdout. Two
+ * such answers were seen in 506 loaded runs (round 2 review of item 100,
+ * blocking 2), each the only one its process logged, and none in some 40,000
+ * isolated calls: a second ask is expected to answer, and the third is margin
+ * against two in a row, which no run has shown. A git that always answers empty
+ * costs two more calls before the answer of before.
  */
 const GIT_DIR_ASKS = 3;
 
