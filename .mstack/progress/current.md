@@ -102,7 +102,9 @@ watch is review rounds per item: if they do not drop after phase 1, intake is ce
   verification hints naming --closed-by; two doc fixes). 29 of the tests lens's 38 survivors
   killed, 5 equivalent, 4 spec-silent; the merge file split one shape per test. Report
   `impl_mutation-closing-check_r3.md`. Next: a lone review of round 2 by a pass that did not
-  write the code.
+  write the code. Then the coordinator's pass (f7368ee): the five-repository R10 test split too;
+  no other mutation test over 10 s unloaded; the wt:36 failure is not the 5 s git timeout (the test
+  took 1.1 s), and the readers of a null git go to a follow-up item.
 
 Headless runs: `run.mjs` builds a clean `env -i` env, uses the claude.ai login, and never
 passes bypassPermissions. Do not run `check.mjs` or `verify.mjs` while a batch is running
