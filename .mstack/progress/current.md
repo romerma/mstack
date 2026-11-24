@@ -7,7 +7,7 @@
 > empty template below.
 
 - **Item:** 100 mutation-closing-check (resumed 2026-11-23: the user answered Y for the receipt rule)
-- **Status:** in_progress, fixing the round 2 review (5 blocking: a hint that fails as printed with --status; gitDirOf reading a lost git answer as no repository; three surviving mutants on R13, R4, R11), then review round 3
+- **Status:** in_progress, the round 2 review's fixes committed (185c7da to 546529e, report `impl_mutation-closing-check_r4.md`); next, review round 3
 - **Branch:** feat/mutation-closing-check
 - **Base:** 0edef0557b79138c2d3bc54c3c39c03f8e61a7ec
 - **Worktree:** none
@@ -105,6 +105,13 @@ watch is review rounds per item: if they do not drop after phase 1, intake is ce
   write the code. Then the coordinator's pass (f7368ee): the five-repository R10 test split too;
   no other mutation test over 10 s unloaded; the wt:36 failure is not the 5 s git timeout (the test
   took 1.1 s), and the readers of a null git go to a follow-up item.
+
+- 2026-11-24 item 100 round 3 implementer (scratch `.../scratchpad/impl100r3/`): the round 2
+  review's 5 blocking and the non-blocking the response row takes, commits 185c7da to 546529e (the
+  two hints are whole commands decided on the status found, R25 amended; gitDirOf asks up to three
+  times on an empty exit-0 answer; tests for T48, M1, M2, T60/T63, M5; the FIFO gate bounded at 30
+  s; the directory-link sentences). Report `impl_mutation-closing-check_r4.md`. Next: review round
+  3 by a pass that did not write the code; T44 and the general lost-output question are item 109.
 
 Headless runs: `run.mjs` builds a clean `env -i` env, uses the claude.ai login, and never
 passes bypassPermissions. Do not run `check.mjs` or `verify.mjs` while a batch is running
