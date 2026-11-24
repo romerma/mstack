@@ -392,7 +392,7 @@ test("R4 R7 a killed row of another item does not answer this item's check, and 
   });
 });
 
-test("R5 of two void rows the newer is named, with no more than ten of the paths that voided it, and of rows of other commands only, the newer one's command", SPAWN_TEST, async () => {
+test("R5 of two void rows the newer is named, with no more than ten of the paths that voided it, and of rows of other commands only, the newer one's command; R4 a killed run of a longer command does not answer once the verification is narrowed to its start", SPAWN_TEST, async () => {
   await withCloseRepo((r) => {
     const older = shout(r);
     killedRun(r);
@@ -410,6 +410,17 @@ test("R5 of two void rows the newer is named, with no more than ten of the paths
     const changed = mstack(r.root, ["state", "set", "greet", "--verification", "sh tests/check.sh && true", "--closed-by", "a stricter command"]);
     assert.equal(changed.code, 0, changed.all);
     assert.ok(checkLine(r).includes("ran `sh tests/check.sh && echo again`,"), checkLine(r));
+  });
+  // Round 2 review of item 100, blocking 4 (M1): R4's row is one whose command is the joined command, not one that starts with it.
+  await withCloseRepo((r) => {
+    shout(r);
+    setItem(r, { verification: "sh tests/check.sh && echo again" });
+    killedRun(r);
+    setItem(r, { status: "verifying" });
+    answered(r, "the killed run of the longer command");
+    const narrowed = mstack(r.root, ["state", "set", "greet", "--verification", "sh tests/check.sh", "--closed-by", "the echo adds nothing"]);
+    assert.equal(narrowed.code, 0, narrowed.all);
+    assert.ok(checkLine(r).includes("ran `sh tests/check.sh && echo again`, not its verification as it is now, `sh tests/check.sh`"), checkLine(r));
   });
 });
 
