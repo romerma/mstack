@@ -1545,7 +1545,7 @@
         "An item already in flight when the check lands has a stated way to close, and a forced close past the check is on the record",
         "state set --status done is refused while a mutation lock exists"
       ],
-      "status": "reviewing",
+      "status": "in_progress",
       "description": "Second half of the mutation check. Depends on item 42 (the mechanism). The round 2 spec review of item 42 worked out the rule for a receipt after a merge (its B3, rule C-prime with two companions) and measured five merge shapes; start from that table. R23 to R25 and R41 of the round 2 spec are the draft requirements.",
       "sdd": true,
       "size": "l",
@@ -1684,6 +1684,20 @@
       "description": "Under GIT_CEILING_DIRECTORIES above the store git itself finds no repository, so the lock under the git dir cannot be looked for. Nothing is written or lost, and without the variable every check sees the lock again. But the restore says 'nothing to restore: the store is not in a git repository' and exits 0, the gate prints no line, and the hook allows git commit (which git then refuses). verify --mutation in the same state exits 2. Note of 2026-11-24 (item 100, impl_mutation-closing-check_r3.md): the same reading applies to any git call that fails or does not end within GIT_TIMEOUT_MS (5 s, src/git.ts:21), because git() returns null on any throw. Callers that read null as 'no repository': refusals, prepareRun, acquireLock, restoreRun (says 'nothing to restore' and exits 0), restoreFromLock, applyRevert. Callers that read it as 'no lock': readLock (so the done refusal under a lock and the gate's lock line), the closing check (src/mutation-close.ts) and gate --full. One failure of this kind was seen once in 260 loaded test runs (verify --mutation printing the message in a fixture that is a repository); the 5 s bound was ruled out as its cause and the cause was not found.",
       "size": "s",
       "source": "item 102 implementation and review round 2 (review_mutation-test-pins_r2.md, the ceiling case), 2026-11-20"
+    },
+    {
+      "id": 109,
+      "slug": "git-answers-under-load",
+      "title": "A git call that exits 0 with its output lost reads as an empty answer, and one that fails reads as no repository or no lock",
+      "acceptance": [
+        "the closing check's 'no difference' answers do not rest on stdout alone: an exit status that says a difference exists with no path listed is read as git not answering, and the row does not hold; a test injects the lost output",
+        "when git worktree list fails, the closing check says the other worktrees' rows could not be read and the row does not hold, or the reason it may is recorded",
+        "the cause of the lost output is found or bounded: which runtime call, on which platform, at what load; and whether other parsers of git's stdout in src/ need the same care, with the list"
+      ],
+      "status": "pending",
+      "description": "Under a load of 29 to 70 on 18 cores, git rev-parse --absolute-git-dir was seen twice in 506 runs (once on node, once on bun) to exit 0 with empty stdout in under 100 ms, nothing thrown; a /bin/dash -c printf spawn lost its output the same way once. It did not reproduce in 40,000 isolated calls. Item 100 makes gitDirOf ask again on an empty exit-0 answer; everything else that parses git's stdout is as it was. The dangerous direction is a query whose empty output means 'no difference' (git diff --name-only in the closing check): lost output there would let a void receipt hold. Related, from item 108's list: git() returns null on any failure, and callers read null as 'no repository' or 'no lock'; and when git worktree list fails the closing check reads only this store's rows, so done can close past a newer survived row in another worktree (the review's T44).",
+      "size": "m",
+      "source": "item 100 round 2 review, .mstack/progress/review_mutation-closing-check_r2.md blocking 2 and the T44 finding; impl_mutation-closing-check_r3.md, 2026-11-24"
     }
   ]
 }
