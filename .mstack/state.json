@@ -1545,7 +1545,7 @@
         "An item already in flight when the check lands has a stated way to close, and a forced close past the check is on the record",
         "state set --status done is refused while a mutation lock exists"
       ],
-      "status": "in_progress",
+      "status": "reviewing",
       "description": "Second half of the mutation check. Depends on item 42 (the mechanism). The round 2 spec review of item 42 worked out the rule for a receipt after a merge (its B3, rule C-prime with two companions) and measured five merge shapes; start from that table. R23 to R25 and R41 of the round 2 spec are the draft requirements.",
       "sdd": true,
       "size": "l",
@@ -1681,7 +1681,7 @@
         "a test shows the refusal with the ceiling above the store and a real dead run behind it, and the restore succeeding once the variable is unset"
       ],
       "status": "pending",
-      "description": "Under that variable git itself finds no repository, so the lock under the git dir cannot be looked for. Nothing is written or lost, and without the variable every check sees the lock again. But the restore says 'nothing to restore: the store is not in a git repository' and exits 0, the gate prints no line, and the hook allows git commit (which git then refuses). verify --mutation in the same state exits 2.",
+      "description": "Under GIT_CEILING_DIRECTORIES above the store git itself finds no repository, so the lock under the git dir cannot be looked for. Nothing is written or lost, and without the variable every check sees the lock again. But the restore says 'nothing to restore: the store is not in a git repository' and exits 0, the gate prints no line, and the hook allows git commit (which git then refuses). verify --mutation in the same state exits 2. Note of 2026-11-24 (item 100, impl_mutation-closing-check_r3.md): the same reading applies to any git call that fails or does not end within GIT_TIMEOUT_MS (5 s, src/git.ts:21), because git() returns null on any throw. Callers that read null as 'no repository': refusals, prepareRun, acquireLock, restoreRun (says 'nothing to restore' and exits 0), restoreFromLock, applyRevert. Callers that read it as 'no lock': readLock (so the done refusal under a lock and the gate's lock line), the closing check (src/mutation-close.ts) and gate --full. One failure of this kind was seen once in 260 loaded test runs (verify --mutation printing the message in a fixture that is a repository); the 5 s bound was ruled out as its cause and the cause was not found.",
       "size": "s",
       "source": "item 102 implementation and review round 2 (review_mutation-test-pins_r2.md, the ceiling case), 2026-11-20"
     }
