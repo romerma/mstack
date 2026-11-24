@@ -52,3 +52,21 @@ test("R18 a state.json without the rule is rewritten with it true", SPAWN_TEST, 
     { rules: { one_active_item: true, require_verdict_to_close: false, require_spec_for_sdd_items: true } },
   );
 });
+
+// Round 2 review of item 100, non-blocking 4 (T60, T63): a rule that is not a boolean reads on, and is written as read.
+
+test("R19 a rule of \"yes\" or 1 reads on, so the gate holds the item, and a rewrite by state set writes it true", SPAWN_TEST, async () => {
+  for (const value of ["yes", 1]) {
+    await withCloseRepo(
+      (r) => {
+        shout(r);
+        setItem(r, { status: "verifying" });
+        assert.ok(gate(r).lines.some((l) => l.includes("has no mutation run")), `${JSON.stringify(value)}: the item is not held`);
+        const ran = mstack(r.root, ["state", "set", "greet", "--title", "Greet"]);
+        assert.equal(ran.code, 0, ran.all);
+        assert.equal(rawState(r)["rules"]["require_mutation_to_close"], true, `${JSON.stringify(value)} rewritten`);
+      },
+      { rules: { one_active_item: true, require_verdict_to_close: false, require_spec_for_sdd_items: true, require_mutation_to_close: value } },
+    );
+  }
+});
