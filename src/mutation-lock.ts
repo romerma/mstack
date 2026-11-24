@@ -79,18 +79,33 @@ export const READ_FLAGS = constants.O_RDONLY | constants.O_NOFOLLOW | constants.
 const gitDirs = new Map<string, string>();
 
 /**
+ * How many times `gitDirOf` asks while git exits 0 with nothing on stdout. Each
+ * lost answer seen came alone (two in 506 loaded runs; round 2 review of item
+ * 100, blocking 2), so a second ask answers it; the third is margin against two
+ * in a row, which no run has shown. A git that always answers empty costs two
+ * more calls before the answer of before.
+ */
+const GIT_DIR_ASKS = 3;
+
+/**
  * `git rev-parse --absolute-git-dir` at the store's root, asked once per root.
  * The revert and the restore run no child process (R17), so they read the
  * answer an earlier call left here: `prepareRun` in a run, `readLock` in a
- * `verify --restore`.
+ * `verify --restore`. An empty answer is never a git directory, so one from a
+ * git that exited 0 is asked again, up to `GIT_DIR_ASKS` in all; a git that
+ * failed is not, and either way null is what it was before.
  */
 export function gitDirOf(store: Store): string | null {
   const known = gitDirs.get(store.root);
   if (known !== undefined) return known;
-  const dir = git(store, ["rev-parse", "--absolute-git-dir"]);
-  if (dir === null || dir === "") return null;
-  gitDirs.set(store.root, dir);
-  return dir;
+  for (let ask = 0; ask < GIT_DIR_ASKS; ask++) {
+    const dir = git(store, ["rev-parse", "--absolute-git-dir"]);
+    if (dir === null) return null;
+    if (dir === "") continue;
+    gitDirs.set(store.root, dir);
+    return dir;
+  }
+  return null;
 }
 
 /** `<git dir>/mstack-mutation.lock`, the git dir being this worktree's own; null outside a repository. */

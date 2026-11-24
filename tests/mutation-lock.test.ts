@@ -13,6 +13,7 @@ import { parseState } from "../src/state.ts";
 import {
   git, gitDirOf, hold, locked, lockFileOf, put, runDirOf, setOf, SIGNAL_MS, SPAWN_TEST, staged, status, until, withRepo, withRepoAsync,
 } from "./mutation-fixture.ts";
+import { mstack, shout, withCloseRepo } from "./mutation-close-fixture.ts";
 
 /**
  * Item 42, task 2.1: staging the run, the lock, and whether the run that wrote
@@ -344,5 +345,57 @@ test("R8 a run refused the lock can remove its own staging", SPAWN_TEST, () => {
     assert.ok(existsSync(join(runDirOf(r, winner), "head")), "the winner's staging went too");
     const read = readLock(r.store);
     assert.ok(read !== null && "lock" in read && read.lock.run === winner.run);
+  });
+});
+
+// Round 2 review of item 100, blocking 2: under load git once exited 0 with nothing on stdout for
+// `rev-parse --absolute-git-dir`, and the run was refused as outside a git repository.
+
+/**
+ * A `git` first on PATH, in `dir`: it answers `rev-parse --absolute-git-dir` with nothing, exit 0, the
+ * first `empty` times it is asked, and counts every such ask; every other call is the real git's.
+ */
+function emptyGitDirAnswers(dir: string, empty: number): { env: NodeJS.ProcessEnv; asks: () => number } {
+  const real = execFileSync("sh", ["-c", "command -v git"], { encoding: "utf8" }).trim();
+  const bin = join(dir, "bin");
+  mkdirSync(bin, { recursive: true });
+  const left = join(dir, "empty-left");
+  const asked = join(dir, "asked");
+  writeFileSync(left, `${empty}\n`);
+  writeFileSync(asked, "");
+  const script = [
+    "#!/bin/sh",
+    'if [ "$#" -eq 2 ] && [ "$1" = rev-parse ] && [ "$2" = --absolute-git-dir ]; then',
+    `  echo ask >> '${asked}'`,
+    `  read -r n < '${left}'`,
+    `  if [ "$n" -gt 0 ]; then echo "$((n - 1))" > '${left}'; exit 0; fi`,
+    "fi",
+    `exec '${real}' "$@"`,
+  ];
+  writeFileSync(join(bin, "git"), `${script.join("\n")}\n`);
+  chmodSync(join(bin, "git"), 0o755);
+  return {
+    env: { PATH: `${bin}:${process.env["PATH"] ?? ""}` },
+    asks: () => readFileSync(asked, "utf8").split("\n").filter((l) => l !== "").length,
+  };
+}
+
+test("gitDirOf asks again when git exits 0 with an empty answer: after one, verify --mutation runs; when every answer is empty, it is refused as outside a git repository after three asks", SPAWN_TEST, async () => {
+  await withCloseRepo((r) => {
+    shout(r);
+    const once = emptyGitDirAnswers(join(r.scratch, "once"), 1);
+    const ran = mstack(r.root, ["verify", "--mutation"], once.env);
+    assert.equal(ran.code, 0, `one empty answer: ${ran.all}`);
+    assert.match(ran.out.trimEnd().split("\n").pop() ?? "", /^mutation-killed: /, ran.all);
+    assert.ok(once.asks() >= 2, `asked ${once.asks()} times`);
+  });
+  await withCloseRepo((r) => {
+    shout(r);
+    const always = emptyGitDirAnswers(join(r.scratch, "always"), 1000);
+    const ran = mstack(r.root, ["verify", "--mutation"], always.env);
+    assert.equal(ran.code, 2, `every answer empty: ${ran.all}`);
+    assert.match(ran.all, /refused: the store is not in a git repository/);
+    assert.equal(always.asks(), 3, "the asks of a git that always answers empty");
+    assert.equal(existsSync(r.store.verification) && readFileSync(r.store.verification, "utf8").includes("mutation-"), false, "a refused run wrote a row");
   });
 });
