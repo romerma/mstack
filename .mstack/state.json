@@ -1545,7 +1545,7 @@
         "An item already in flight when the check lands has a stated way to close, and a forced close past the check is on the record",
         "state set --status done is refused while a mutation lock exists"
       ],
-      "status": "verifying",
+      "status": "done",
       "description": "Second half of the mutation check. Depends on item 42 (the mechanism). The round 2 spec review of item 42 worked out the rule for a receipt after a merge (its B3, rule C-prime with two companions) and measured five merge shapes; start from that table. R23 to R25 and R41 of the round 2 spec are the draft requirements.",
       "sdd": true,
       "size": "l",
@@ -1555,7 +1555,8 @@
       "source": "item 42 split, user decision of 2026-11-19 (A); spec_review_mutation-check_r2.md B3",
       "seams": [
         "CLI: mstack gate and state set --status done on an item at verifying with and without a killed receipt, on the branch and on the default branch after each merge shape"
-      ]
+      ],
+      "closed_by": "five spec rounds and four code rounds; review_mutation-closing-check_r4.md APPROVED at a22afec; its own verify --mutation killed with its start recorded; fast-forwarded to main and closed there without --force; gate --full green at 91ad4e8 on its second run (the first hit item 109's lost git answer in a hook test)"
     },
     {
       "id": 101,
