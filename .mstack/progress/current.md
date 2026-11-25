@@ -7,7 +7,7 @@
 > empty template below.
 
 - **Item:** 100 mutation-closing-check (resumed 2026-11-23: the user answered Y for the receipt rule)
-- **Status:** in_progress, fixing the round 3 review (1 blocking: the empty --verification hint on an item held only through the store's verify), then a round 4 review of that change
+- **Status:** in_progress, the round 3 review's fixes committed (18199c7 to 7939b57, report `impl_mutation-closing-check_r4.md`, its "Round 3 review" section); next, a round 4 review of that change
 - **Branch:** feat/mutation-closing-check
 - **Base:** 0edef0557b79138c2d3bc54c3c39c03f8e61a7ec
 - **Worktree:** none
@@ -112,6 +112,10 @@ watch is review rounds per item: if they do not drop after phase 1, intake is ce
   times on an empty exit-0 answer; tests for T48, M1, M2, T60/T63, M5; the FIFO gate bounded at 30
   s; the directory-link sentences). Report `impl_mutation-closing-check_r4.md`. Next: review round
   3 by a pass that did not write the code; T44 and the general lost-output question are item 109.
+  Round 3 review's fixes, same pass (18199c7 to 7939b57): an empty --verification on an item with
+  no verification of its own names no command (decision row 395, R25 amended); the gitDirOf comment
+  says only a real answer is kept; a test pins one ask when git fails. The review's matrix: 302 of
+  302 printed hints do what they say. Next: a round 4 review of that change.
 
 Headless runs: `run.mjs` builds a clean `env -i` env, uses the claude.ai login, and never
 passes bypassPermissions. Do not run `check.mjs` or `verify.mjs` while a batch is running

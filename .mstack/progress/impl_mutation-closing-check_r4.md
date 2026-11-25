@@ -52,16 +52,12 @@ each hint x found at `in_progress`, `reviewing`, `verifying` x without and with 
 as printed, `<commit>` and `"<why>"` filled in. At `0a771b3` the old `--clear base` hint is not a
 command and was run as the review ran it, the rest of the refused command kept.
 
-| Hint | Found at, `--status` | At 0a771b3, held | At the fix, held (not held: the same, no `--closed-by`) |
-|---|---|---|---|
-| `--clear base` | in_progress; reviewing; their `--status` | ok | `--base <commit>`: exit 0, status as found, no row |
-| `--clear base` | verifying, none / in_progress / blocked | ok | `--base <commit> --closed-by "<why>"`: exit 0, at verifying, one `mutation-scope` row |
-| `--verification ""` | in_progress, none / reviewing; reviewing, none | ok | `--clear verification`: exit 0, no row |
-| `--verification ""` | reviewing, `--status verifying` | **G**: printed `--closed-by`, exit 0, `closed_by` written at reviewing | `--clear verification`: exit 0, at reviewing, `closed_by` unset |
-| `--verification ""` | verifying, none | ok | `--clear verification --closed-by "<why>"`: exit 0, one row |
-| `--verification ""` | verifying, `--status in_progress` / `blocked` | **D**, **H**: no `--closed-by`, exit 2 (R22) | `--clear verification --closed-by "<why>"`: exit 0, at verifying, one row |
-
-`0a771b3`: 3 of 28 bad (D, G, H). The fix, and `546529e` (`S/hints-head.out`): 28 of 28 do what
+(The per-shape table of this section was cut in round 3 for the size budget; it is `S/hints-*.out`.)
+At the fix a held item found at `verifying` gets `--closed-by "<why>"` in both hints, with or
+without a `--status`, and every other shape none. `0a771b3`: 3 of 28 bad: D and H (found at
+verifying, `--status in_progress` or `blocked`: no `--closed-by`, the printed command refused by
+R22), G (found at reviewing, `--status verifying`: `--closed-by` printed, `closed_by` written on
+the open item). The fix, and `546529e` (`S/hints-head.out`): 28 of 28 do what
 they say and nothing more (exit 0, the field set, the status as found, `closed_by` as it was, one
 row exactly where `--closed-by` is named).
 The two tests run the brief's 24 shapes (no `blocked`). Red first, on `0a771b3` with the test only:
@@ -138,25 +134,24 @@ Load (`S/load.sh 546529e 12 20`, `S/load.mjs`, `S/load-summary.txt`, logs `S/log
 **0 failed of 240**, 851 s, load 8.9 to 27.0 at a job's end. Files up to: close 148 s, wt 37 s, scope
 28 s, refusals 21 s, lock 17 s, rule 5 s; slowest node test 15.7 s (close:211); the FIFO test 4.7 s
 at most (its gate bound is 30 s), each hint test 4.2 s at most. bun prints no per-test times here.
-After the runs: no `mutation-holder` or `run-helper` process, no test process of mine; one `sleep`
-on the machine is another session's (not started by me, left alone).
+After the runs: no `mutation-holder`, `run-helper` or test process of mine.
 
 ## R to test
 
 | R | Test | Where |
 |---|---|---|
 | R1 | held at verifying; not held: no base, size s, tests or docs only, untracked code, no obligation; sizes; the store's `verify` | tests/mutation-close.test.ts:28, tests/mutation-close.test.ts:42, tests/mutation-close.test.ts:342 |
-| R2 | the gate at verifying and done; nothing at reviewing or under a lock, or after a forced close; nothing at any other status; the panel's line, then this check's | tests/mutation-close.test.ts:28, tests/mutation-close.test.ts:62, tests/mutation-forced.test.ts:166, tests/mutation-close.test.ts:365, tests/mutation-close.test.ts:461 |
+| R2 | verifying and done; none at reviewing, under a lock, after a forced close, at other statuses; panel first | tests/mutation-close.test.ts:28, tests/mutation-close.test.ts:62, tests/mutation-forced.test.ts:166, tests/mutation-close.test.ts:365, tests/mutation-close.test.ts:461 |
 | R3 | start lost after a squash, forced close allowed; base not a commit; `--base Q^`; never HEAD | tests/mutation-merge.test.ts:218, tests/mutation-merge.test.ts:233, tests/mutation-merge.test.ts:383 |
-| R4 | a killed run answers; the newest holding row decides, blocked decides nothing; another item's row answers nothing; a killed run of a longer command does not answer a narrowed verification | tests/mutation-close.test.ts:79, tests/mutation-close.test.ts:93, tests/mutation-close.test.ts:378, tests/mutation-close.test.ts:395 |
-| R5 | survived, void, blocked, another command, none; git could not answer; the newer of two void rows, ten paths at most, the newer other command | tests/mutation-close.test.ts:93, tests/mutation-close.test.ts:113, tests/mutation-close.test.ts:298, tests/mutation-close.test.ts:395 |
+| R4 | a killed run answers; the newest holding row decides, blocked nothing; another item's or a longer command's row answers nothing | tests/mutation-close.test.ts:79, tests/mutation-close.test.ts:93, tests/mutation-close.test.ts:378, tests/mutation-close.test.ts:395 |
+| R5 | survived, void, blocked, other command, none; git silent; newer void row, ten paths, newer other command | tests/mutation-close.test.ts:93, tests/mutation-close.test.ts:113, tests/mutation-close.test.ts:298, tests/mutation-close.test.ts:395 |
 | R6 | verify --mutation, the forced close, the copy commands in an mstack checkout | tests/mutation-close.test.ts:145 |
 | R7 | HEAD, 40 hex naming no commit, sha256; upper case, a blob, a tree | tests/mutation-close.test.ts:170, tests/mutation-close.test.ts:378 |
-| R8 | kept: docs, store, fast-forward, untracked; void: test, edit, staged edit, other work; git fails on diff --cached; an edit outside a store below the top | tests/mutation-close.test.ts:193, tests/mutation-close.test.ts:211, tests/mutation-close.test.ts:298, tests/mutation-close-worktrees.test.ts:157 |
+| R8 | kept: docs, store, fast-forward, untracked; void: test, edit, staged, other work; git fails; an edit outside a lower store | tests/mutation-close.test.ts:193, tests/mutation-close.test.ts:211, tests/mutation-close.test.ts:298, tests/mutation-close-worktrees.test.ts:157 |
 | R9 | six cells, on the branch and after a squash; HEAD, short, foreign, not an ancestor, S itself; a linked worktree's foreign start | tests/mutation-close.test.ts:236, tests/mutation-close.test.ts:270, tests/mutation-close-worktrees.test.ts:112 |
 | R10 | merges that keep it and files added after the run, one shape per test; a file the run saw changed; what moved after; a file it never saw | tests/mutation-merge.test.ts:277, tests/mutation-merge.test.ts:279, tests/mutation-merge.test.ts:285, tests/mutation-merge.test.ts:287, tests/mutation-merge.test.ts:293, tests/mutation-merge.test.ts:295, tests/mutation-merge.test.ts:301, tests/mutation-merge.test.ts:311, tests/mutation-merge.test.ts:323, tests/mutation-merge.test.ts:329, tests/mutation-merge.test.ts:335, tests/mutation-merge.test.ts:341, tests/mutation-merge.test.ts:343, tests/mutation-merge.test.ts:349, tests/mutation-merge.test.ts:355, tests/mutation-merge.test.ts:410, tests/mutation-merge.test.ts:412, tests/mutation-merge.test.ts:414, tests/mutation-merge.test.ts:416, tests/mutation-merge.test.ts:433, tests/mutation-merge.test.ts:80, tests/mutation-merge.test.ts:98, tests/mutation-merge.test.ts:127, tests/mutation-merge.test.ts:143, tests/mutation-merge.test.ts:173, tests/mutation-merge.test.ts:203, tests/mutation-merge.test.ts:370 |
 | R11 | assume-unchanged code; skip-worktree code, assume-unchanged test, flagged docs, on the branch and after a squash merge | tests/mutation-close.test.ts:314, tests/mutation-close.test.ts:427 |
-| R12 | a linked worktree's run; after remove; prunable; missing or a directory; foreign start; a store below the top; a FIFO or a link there, the gate bounded at 30 s | tests/mutation-close-worktrees.test.ts:36, tests/mutation-close-worktrees.test.ts:58, tests/mutation-close-worktrees.test.ts:73, tests/mutation-close-worktrees.test.ts:92, tests/mutation-close-worktrees.test.ts:112, tests/mutation-close-worktrees.test.ts:157, tests/mutation-close-worktrees.test.ts:180 |
+| R12 | a worktree's run; removed; prunable; missing or a directory; foreign start; lower store; FIFO or link, 30 s bound | tests/mutation-close-worktrees.test.ts:36, tests/mutation-close-worktrees.test.ts:58, tests/mutation-close-worktrees.test.ts:73, tests/mutation-close-worktrees.test.ts:92, tests/mutation-close-worktrees.test.ts:112, tests/mutation-close-worktrees.test.ts:157, tests/mutation-close-worktrees.test.ts:180 |
 | R13 | an untracked test refuses; ignored ones and untracked code do not; git failing R13's listing refuses, no row | tests/mutation-refusals.test.ts:404, tests/mutation-refusals.test.ts:423, tests/mutation-refusals.test.ts:445 |
 | R14 | the mutation marker; with others; today's three; a registered check | tests/mutation-forced.test.ts:55, tests/mutation-forced.test.ts:65, tests/mutation-forced.test.ts:90, tests/closing.test.ts:109 |
 | R15 | the line with this check's messages; one line per check, in order | tests/mutation-forced.test.ts:112, tests/mutation-forced.test.ts:65 |
@@ -165,11 +160,11 @@ on the machine is another session's (not started by me, left alone).
 | R18 | a rule-less state.json is rewritten true; the gate holds an item in it; `"yes"` and `1` read on | tests/mutation-rule.test.ts:44, tests/mutation-close.test.ts:327, tests/mutation-rule.test.ts:58 |
 | R19 | a rewrite keeps false, and nothing is held; `"yes"` and `1` are rewritten true | tests/mutation-rule.test.ts:28, tests/mutation-rule.test.ts:58 |
 | R20 | setup writes true | tests/mutation-rule.test.ts:14 |
-| R21 | dead, live, another host, unreadable; rule off; in_progress not refused; a linked worktree's lock; the Terms' git directory asked again on an empty answer | tests/mutation-done-lock.test.ts:67, tests/mutation-done-lock.test.ts:84, tests/mutation-done-lock.test.ts:94, tests/mutation-done-lock.test.ts:105, tests/mutation-done-lock.test.ts:116, tests/mutation-done-lock.test.ts:134, tests/mutation-lock.test.ts:383 |
+| R21 | dead, live, other host, unreadable; rule off; in_progress; a worktree's lock; the git dir asked again when empty, once on failure | tests/mutation-done-lock.test.ts:67, tests/mutation-done-lock.test.ts:84, tests/mutation-done-lock.test.ts:94, tests/mutation-done-lock.test.ts:105, tests/mutation-done-lock.test.ts:116, tests/mutation-done-lock.test.ts:134, tests/mutation-lock.test.ts:384 |
 | R22 | four edits refused; title, in_progress, done, s to m, no size to m, rule off not; two commands through blocked | tests/mutation-scope.test.ts:27, tests/mutation-scope.test.ts:42, tests/mutation-scope.test.ts:217 |
 | R23 | size; verification, its clear, base, two fields: one row each, `old -> new`, closed_by unchanged | tests/mutation-scope.test.ts:94, tests/mutation-scope.test.ts:142 |
 | R24 | done --clear verification refused; done --clear size on a size l item refused by the panel | tests/mutation-scope.test.ts:113, tests/mutation-close.test.ts:461 |
-| R25 | base not a commit; merged-in and lost-start fixes; the two older hints and the commands they name; each hint with and without a `--status`, found at in_progress, reviewing, verifying, held and not, run as printed | tests/mutation-scope.test.ts:125, tests/mutation-scope.test.ts:169, tests/mutation-scope.test.ts:195, tests/mutation-scope.test.ts:273, tests/mutation-scope.test.ts:277 |
+| R25 | base not a commit; merged-in and lost-start fixes; both older hints; each, with and without `--status`, at three statuses, held, held by the store's `verify`, not held, run as printed | tests/mutation-scope.test.ts:125, tests/mutation-scope.test.ts:169, tests/mutation-scope.test.ts:195, tests/mutation-scope.test.ts:291, tests/mutation-scope.test.ts:295 |
 | R26 | seven cells and the start; a six-column file widened; a red baseline; a passed receipt's empty start; appends under the lock | tests/mutation-run.test.ts:290, tests/mutation-run.test.ts:481, tests/mutation-run.test.ts:503, tests/mutation-run.test.ts:517, tests/verification.test.ts:595 |
 
 Each `Where`, and every other `tests/...:N` in this report, printed back at `546529e` with `bat -pp
@@ -225,3 +220,31 @@ cache) lives under my test and was not pursued. The lost answer itself was not r
 injects it. The review's own repro scripts were not rerun from its scratch; their scenarios are the
 mutants above, rerun here. Strays: run logs are written through `tee` in my scripts, and one bun
 suite run was stopped by me (TaskStop) to restart it at `546529e` after the comment commit.
+
+## Round 3 review
+
+`review_mutation-closing-check_r3.md`, from `3589273` to the code head `7939b57`. The R table above
+now cites `7939b57` (moved: scope:273 to :291, :277 to :295, lock:383 to :384); the sections before
+this one cite `546529e`.
+
+| Finding | Done | Where |
+|---|---|---|
+| B1 the empty `--verification` hint on an item with no verification of its own | no command now: `greet has no verification of its own, so there is nothing to remove; nothing was written`; there `--clear verification` is a no-op, so the review's fix would still advise one (row 395); R25 and a scenario, The-CLI, CHANGELOG; the kind in every cell of the hint test | 18199c7; scope:295 |
+| NB1 the cache | comment: only a real answer is kept, a null is asked again by the next call. The B2 section is wrong on two points: after an empty answer, later calls in the process ask again; the Stop hook goes through `gitDirOf` (`stop` -> `gateFeedback` -> `runGate`, `src/hooks.ts:291`); only PreToolUse's `lockReason` (`:456`) asks git itself | a2f2fb7 |
+| NB2 G5 | a third case in lock:384: a `git` exiting 128 for `rev-parse --absolute-git-dir` is asked once, `refused: the store is not in a git repository` | 7939b57; lock:384 |
+
+Matrix (`S/rv-hints.mjs`, the review's `hints.mjs` with my scratch as its root): at `3589273` 327
+hints, 322 did what they said, the review's 5 bad; with the fix (bun, bun off PATH) and at `7939b57`: 348
+cells, 302 hints, **302 did what they said**, 46 with no command (the review's 21 and the 25 of
+this kind), each exit 2 and nothing written (`S/matrix-*.out`). Red first, the test on `3589273`:
+`found at in_progress, held through the store's verify alone: a command to run where there is
+nothing to do`, bun and node. Mutants on `7939b57`, red on bun and node: G5 (`the asks of a git that
+fails`); P1 the review's fix (`a command to run where there is nothing to do`); P2 every empty
+`--verification` told nothing to remove (scope:295 and :195); P3 the old hint; again G1, G2, N1, N3
+(`S/mutants-r3b.md`).
+
+At `7939b57`, own copies, new empty HOMEs: bun 1247 pass, 3 skip, 0 fail [587.39s]; node 1250
+tests, 1249 pass, 1 skipped, 0 fail, 144 s; typecheck exit 0; lint-plugin PASSED; doc links 117,
+0 broken. Load (`S/load-r3.sh`): scope and lock 20 times per runtime, 12 at once, from
+`S/with space/load copy` with dash as `sh` (PATH, the runner, the fake git): 0 failed of 80, load
+10.4 to 14.3. R table refs: 98 of 98 `test(` lines (`S/refs-table.txt`). Decision row 395.
