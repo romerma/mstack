@@ -7,7 +7,7 @@
 > empty template below.
 
 - **Item:** 100 mutation-closing-check (resumed 2026-11-23: the user answered Y for the receipt rule)
-- **Status:** in_progress, the round 3 review's fixes committed (18199c7 to 7939b57, report `impl_mutation-closing-check_r4.md`, its "Round 3 review" section); next, a round 4 review of that change
+- **Status:** reviewing, round 4 (a lone review of the round 3 fix: the empty --verification refusal names no command for an item with no verification of its own); then task 3.3 at reviewing, then verifying and the close
 - **Branch:** feat/mutation-closing-check
 - **Base:** 0edef0557b79138c2d3bc54c3c39c03f8e61a7ec
 - **Worktree:** none
