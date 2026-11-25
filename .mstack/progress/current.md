@@ -6,10 +6,10 @@
 > On close: append the summary to `history.md` and reset this file to the
 > empty template below.
 
-- **Item:** 100 mutation-closing-check (resumed 2026-11-23: the user answered Y for the receipt rule)
-- **Status:** reviewing; round 4 APPROVED (0 blocking, 3 non-blocking: two to item 110, one added to item 109). Next: task 3.3, the item's own verify --mutation from a copy of the CLI outside the tree, at reviewing; then verifying and the close
-- **Branch:** feat/mutation-closing-check
-- **Base:** 0edef0557b79138c2d3bc54c3c39c03f8e61a7ec
+- **Item:** none active (100 closed 2026-11-25; the improvement program's phase 3 is closed but for 63 and 65)
+- **Status:** -
+- **Branch:** main
+- **Base:** -
 - **Worktree:** none
 
 ## Plan
@@ -140,8 +140,11 @@ Answered by the user on 2026-11-23 (rows in `decisions.tsv`, phase product):
 Standing: push `main` after closing work and check CI (user, 2026-11-17).
 
 Next, not blocked:
-0. Phase 3: 63 (its first criterion needs a live claude session, a paid run the user has not
-   authorised) and 65 (to design after item 100: see its description). 44 closed 2026-11-20; its
+0. Phase 3: item 100 closed 2026-11-25. Left: 65 (red receipt; design it now that 100 has landed:
+   see its description) and 63 (the paid probe is authorised since 2026-11-23). Then phase 4,
+   item 45 (the benchmark rerun is authorised; the release 0.3.0 is asked separately). This
+   repository is now under require_mutation_to_close: every item with a base, a size other than
+   s and a code diff needs its own verify --mutation, from a copy of the CLI when it changes src/. 44 closed 2026-11-20; its
    follow-up is 106, whose first point overlaps item 100's R26 to R28. Item 100 waits for the user
    and, being size l, needs a review round of two lens reports when it resumes. Follow-ups of 42:
    103, 107, 108 (102 and 105 closed 2026-11-20).

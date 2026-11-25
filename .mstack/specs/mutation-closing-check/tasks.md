@@ -354,7 +354,7 @@ unreachable.
   with the row's seventh cell dropped, then a new run on the branch; and `state set --status done
   --force --closed-by x` under a lock. The report's `| R | Test | Where |` table has a row for each
   of R1-R26. (covers R1-R26)
-- [ ] 3.2 Independent review at `reviewing`, by a panel of passes that did not write the code: item
+- [x] 3.2 Independent review at `reviewing`, by a panel of passes that did not write the code: item
   100 is size `l`, so the lens panel (`src/panel.ts`) holds it at `verifying` until one review
   round has two or more lens reports. `./bin/mstack fanout plan --kind review --worker correctness
   --worker tests` allocates the two paths of round 1 (`review_mutation-closing-check_correctness.md`
@@ -376,7 +376,7 @@ unreachable.
   be a lone review (`fanout plan --kind review --solo`). Done when both reports exist above the
   stub floor, the ledger row is recorded, and at `verifying` (task 3.3, step 7) `./bin/mstack gate
   --quiet` prints no line containing `lens reports`. (covers R4, R7 to R13, R21 to R26)
-- [ ] 3.3 This item's own mutation run, from a copy of the CLI outside the tree: item 42's R5
+- [x] 3.3 This item's own mutation run, from a copy of the CLI outside the tree: item 42's R5
   refuses `./bin/mstack verify --mutation` here, since the item changes `src/`. The item is at
   `reviewing` from step 1 to step 6, as item 42 was for its own run (`f5543aa` moved it to
   `verifying` after), so the new check, which the gate reports only at `verifying`, does not hold
@@ -404,7 +404,7 @@ unreachable.
   records the start), `git status --porcelain` prints nothing outside `.mstack/`, and
   `./bin/mstack gate --quiet`, at `verifying`, prints no line containing `mutation` and none
   containing `lens reports`. (covers R4, R8, R9, R13, R26)
-- [ ] 3.4 PR, merge gate and close, as `skills/ship/SKILL.md` says, under the rule this item adds.
+- [x] 3.4 PR, merge gate and close, as `skills/ship/SKILL.md` says, under the rule this item adds.
   Done when, after the merge, `./bin/mstack gate --quiet` prints no line containing `mutation`, and
   `./bin/mstack state set mutation-closing-check --status done --closed-by "PR #<n> merged as
   <sha>"`, with no `--force`, exits 0 and prints no line starting `  forced:`. If the merge was a

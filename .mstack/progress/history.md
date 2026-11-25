@@ -1743,3 +1743,43 @@ the close.
 **Filed.** Items 107 `spawn-test-timeouts` (436 tests in 19 other files start a process with no
 timeout option) and 108 `mutation-lock-under-git-ceiling` (a restore that exits 0 over a reverted
 tree when `GIT_CEILING_DIRECTORIES` hides the repository).
+
+## 2026-11-25 - item 100 mutation-closing-check closed (5 spec rounds, 4 code rounds)
+
+**What shipped.** An item with a base, a size other than s and a code diff cannot leave
+`verifying` without a killed receipt of `verify --mutation` that still holds; the gate reports it
+and `state set --status done` refuses it. A mutation row now records the start its run measured
+from (a seventh column, `start`), and the check takes the files the run saw from that row. On
+HEAD's first-parent history any code or test change since the run voids the receipt; off it (a
+merge commit, a squash, a rebase merge, a branch rewritten after the run) it holds while every file
+the run saw keeps its content, and a file added after the run is not looked at. Rows of every
+worktree's store are read. `verify --mutation` refuses while an untracked test file is in scope. A
+forced close needs a reason and keeps its marker; `done` is refused under this checkout's lock with
+the gate's own line; a change of size, base or verification at `verifying` on a held item needs a
+reason and writes a `mutation-scope` row. `rules.require_mutation_to_close` reads as on when
+absent.
+
+**The user's two answers (2026-11-23).** Y: acceptance 2 narrowed, after three spec reviews had
+each found the previous list of shapes the full rule misses incomplete. A: an upgraded store gets
+the check on. A fourth spec review then found that reconstructing what the run saw at the close
+gave a narrower set when the default branch or the base moved after the run; the fifth round made
+the run record its start, which is the one source that knows.
+
+**What the code rounds taught.** The correctness lens could not close an item without a holding
+receipt by any route but a hand edit (45 of 47 tried; the two left are in follow-ups). The tests
+lens built 92 mutants and 38 survived: the behaviour was right and the tests did not pin it. Round
+2 reproduced a failure seen once under load: `git rev-parse` exiting 0 with empty output, read as
+"not a git repository"; `gitDirOf` now asks again, and the general question is item 109. Rounds 3
+and 4 were one printed hint each, found by running every printed line in a matrix of states.
+
+**Evidence.** Round 4: 603 hint cells, every printed command doing what it says. bun 1247 pass,
+3 skip, 0 fail; node 1249 pass, 1 skip, 0 fail. Task 3.3, the item's own run on this repository
+from a copy of the CLI outside the tree: 12 files reverted, the obligations failed in 250 s,
+`mutation-killed` with its start recorded, tree restored and clean; the gate at `verifying` then
+green under the item's own rule.
+
+**Closing.** Merged into `main` by fast-forward and closed there without `--force`: the receipt
+held on the default branch. No PR was opened: the user's yes to open one covers item 60 only.
+
+**Filed.** Items 109 `git-answers-under-load` and 110 `verification-hint-followups`; item 108
+gained the callers that read a failed git as no repository or no lock.
