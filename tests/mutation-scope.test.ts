@@ -338,3 +338,32 @@ test("R25 the hint of a refused empty --verification, with and without a --statu
     }),
   );
 });
+
+// Item 65, R30: the gate's size `s` line fixes its base the way item 100's R25 does for `verify --mutation`.
+
+test("R30 size s: the gate's base fix names --closed-by at verifying on a held item and runs as printed, and at in_progress it does not", SPAWN_TEST, async () => {
+  await withCloseRepo((r) => {
+    shout(r);
+    setItem(r, { size: "s", base: "deadbeef", status: "verifying" });
+    const line = "is size s but its base deadbeef is not a commit git can find";
+    const fixOf = (): string => {
+      const ran = mstack(r.root, ["gate", "--quiet"]);
+      const at = ran.all.split("\n").findIndex((l) => l.includes(line));
+      assert.ok(at >= 0, ran.all);
+      return ran.all.split("\n").slice(at, at + 3).join("\n");
+    };
+    assert.ok(fixOf().includes(`'mstack state set greet --base <commit> --closed-by "<why>"' points it at a commit that exists`), fixOf());
+    const main = git(r.root, "rev-parse", "main");
+    const rows = scopeRows(r).length;
+    const ran = mstack(r.root, ["state", "set", "greet", "--base", main, "--closed-by", "the commit before the item's work"]);
+    assert.equal(ran.code, 0, ran.all);
+    assert.equal(item(r)["closed_by"], undefined);
+    const after = scopeRows(r);
+    assert.equal(after.length, rows + 1);
+    assert.ok((after[after.length - 1]?.why ?? "").includes("base"));
+    setItem(r, { base: "deadbeef", status: "in_progress" });
+    const early = fixOf();
+    assert.ok(early.includes("'mstack state set greet --base <commit>' points it at a commit that exists"), early);
+    assert.doesNotMatch(early, /--closed-by/);
+  });
+});

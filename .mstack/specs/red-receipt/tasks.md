@@ -71,7 +71,7 @@ defined in those two files or their imports. A new test takes `SPAWN_TEST` as it
   hold changed: it passes untouched), the node command for each file prints `# fail 0`, the
   `R27 R28 R29`, `R31` and `R32` tests of 1.2 now pass, and `rg -n 'item.size === "s"'
   src/mutation.ts` prints nothing. (covers R1, R27, R28, R29, R31, R32)
-- [ ] 1.4 The size `s` line's `--base` fixes. First, in `tests/mutation-scope.test.ts`, a test
+- [x] 1.4 The size `s` line's `--base` fixes. First, in `tests/mutation-scope.test.ts`, a test
   titled `R30 ...` (it fails on the unchanged `src/gate.ts`): a size `s` `greet` with `src/greet.js`
   committed and base `deadbeef`, at `verifying`: `gate --quiet`'s size `s` line (`is size s but its
   base deadbeef is not a commit git can find`) names `--closed-by "<why>"` in its fix; the printed

@@ -5,6 +5,7 @@ import { all as decisionsFor } from "./decisions.ts";
 import { FORGED_IMPL_FIX, FORGED_SPEC_FIX, gateProblems, NO_VERDICT_FIX, NO_VERDICT_WORDS, ONLY_FAILED_FIX, ONLY_FAILED_WORDS, SELF_CLOSED_FIX, VERIFICATION_CHECK } from "./closing.ts";
 import { defaultBranch, git, headSha } from "./git.ts";
 import { readGlossary } from "./glossary.ts";
+import { heldByR1 } from "./mutation.ts";
 import { gitDirOf, lockExistsIn, lockProblem, rescueDirectories } from "./mutation-lock.ts";
 import { runCommand } from "./run.ts";
 import { measureDiff, measureStart, resolveCommit, SMALL_MAX_FILES, SMALL_MAX_LINES } from "./size.ts";
@@ -276,7 +277,7 @@ function checkInvariants(store: Store, state: State, report: Report): void {
   } else if (active.length === 1) {
     report.ok(`one active item: ${active[0]?.slug} (${active[0]?.status})`);
     checkCurrent(store, active[0]!, report);
-    checkSmallDiff(store, active[0]!, report);
+    checkSmallDiff(store, state, active[0]!, report);
   } else {
     report.ok("no active item");
   }
@@ -292,9 +293,11 @@ function checkInvariants(store: Store, state: State, report: Report): void {
  * files. Only the active item with a `base` is measured, and only at size s;
  * everything else says nothing, so a store that does not use sizes is unchanged.
  */
-function checkSmallDiff(store: Store, item: Item, report: Report): void {
+function checkSmallDiff(store: Store, state: State, item: Item, report: Report): void {
   if (item.size !== "s" || item.base === undefined) return;
-  const fixBase = `'mstack state set ${item.slug} --base <commit>' points it at a commit that exists`;
+  // Item 65, R30: at `verifying`, on an item the closing check holds, `state set --base` needs a reason (item 100, R22), so the fixes name it there and only there, as `baseFlag` does in `src/mutation.ts`.
+  const baseFlag = item.status === "verifying" && heldByR1(store, state, item) ? `--base <commit> --closed-by "<why>"` : "--base <commit>";
+  const fixBase = `'mstack state set ${item.slug} ${baseFlag}' points it at a commit that exists`;
   const base = resolveCommit(store, item.base);
   if (base === null) {
     report.fail(`${itemLabel(item)} is size s but its base ${item.base} is not a commit git can find, so its diff cannot be measured`, fixBase);
@@ -306,7 +309,7 @@ function checkSmallDiff(store: Store, item: Item, report: Report): void {
   if (start.from === null) {
     report.fail(
       `${itemLabel(item)} is size s but its base ${base.slice(0, 8)} is not in this branch's history (a rebase rewrites it), and there is no point where the branch left ${start.branch} to measure from instead`,
-      `'mstack state set ${item.slug} --base <commit>' names the commit the item's work starts after`,
+      `'mstack state set ${item.slug} ${baseFlag}' names the commit the item's work starts after`,
     );
     return;
   }
