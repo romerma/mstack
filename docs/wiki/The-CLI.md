@@ -310,8 +310,8 @@ are read and rewritten unchanged. `--clear size` removes it. Anything else is re
 value and the three allowed ones, and nothing is written. `state show` prints the size when the
 item has one. `/mstack` picks the size at intake and passes it to `state add`, by the rule in
 `skills/router/references/size-matrix.md`, the one table of which steps each size skips or adds
-(`s` skips understand, design and the review panel; `m` adds `mstack verify --mutation`; `l`
-adds understand, design twice and a lens panel). Two sizes are checked by code: the gate holds a size-`s` item to
+(`s` skips understand, design and the review panel; every size runs `mstack verify --mutation`
+after its last commit; `l` adds understand, design twice and a lens panel). Two sizes are checked by code: the gate holds a size-`s` item to
 its diff, and a size-`l` item at `verifying` to a review round of two or more lens reports (see
 "What `mstack gate` checks" in [Gates and hooks](Gates-and-Hooks.md)). An `sdd` item cannot be
 `s`, because `s` is the small item on the direct path and `sdd` is the spec path. Both flag
@@ -348,11 +348,11 @@ mstack: base cannot be cleared
         the gate measures a size s item's diff from it, so an item without one would escape the check; set another with 'mstack state set greet-flag --base <commit>' instead
 ```
 
-At `verifying`, on an item the mutation closing check holds (a base, a size other than `s`,
+At `verifying`, on an item the mutation closing check holds (a base,
 something to run (its verification, or the store's `verify`) and code of its own, while
-`require_mutation_to_close` is on; see "The mutation receipt" in [Gates and
+`require_mutation_to_close` is on, at every size; see "The mutation receipt" in [Gates and
 hooks](Gates-and-Hooks.md#what-mstack-gate-checks)), a change of
-`--size`, `--base` or `--verification`, or the `--clear` of one, needs `--closed-by "<why>"`,
+`--base` or `--verification`, or the `--clear` of one, needs `--closed-by "<why>"`,
 since each can take the item out of the check one step before its close. The reason goes to
 `decisions.tsv` as a `mutation-scope` row naming each field with its old and new value, and not
 to `closed_by`: the item is still open. `verify --mutation`'s own `--base` fixes name
@@ -363,24 +363,32 @@ command wrote nothing, so the fix runs on the item at the status it was found at
 `--closed-by "<why>"` when that status is `verifying`, whatever `--status` the refused command
 asked. An item with no verification of its own (one the store's `verify` holds) has none to
 remove, so an empty `--verification` there is refused with no command: `greet has no
-verification of its own, so there is nothing to remove`. A size is compared as it is read, so
-`--size m` on an item with no size is no change. An item the check does not hold is not asked,
-so the gate's fixes for a size `s` item (`--size m`, `--base`) and `gate --full`'s
-`--verification` for an item with nothing to run work as printed. And
+verification of its own, so there is nothing to remove`. A size change at `verifying` needs
+none: the hold is at every size, so no size takes an item out of it, and `--size s --closed-by
+"<why>"` there is an ordinary `closed_by` note that writes no `mutation-scope` row. An item the
+check does not hold is not asked, so the gate's size `s` fixes work as printed (`--size m` asks
+nothing, and `--base` names `--closed-by` on a held item at `verifying`) and `gate --full`'s
+`--verification` for an item with nothing to run works as printed. And
 `--status done` judges the closing checks on the item as it was before the same command's
 `--clear`s, so `--status done --clear verification` does not close an item the check holds.
 From a throwaway repository, `greet` at `verifying` with code and no mutation run:
 
 ```console
-$ mstack state set greet --size s
-mstack: greet is at verifying, where the mutation check holds it, and this changes its size, which can take it out of that check; that has to be on the record
+$ mstack state set greet --base HEAD
+mstack: greet is at verifying, where the mutation check holds it, and this changes its base, which can take it out of that check; that has to be on the record
         add --closed-by "<why>"; it is written to decisions.tsv as a mutation-scope row, and closed_by is left as it is; nothing was written
-$ mstack state set greet --size s --closed-by "a rename, behaviour unchanged"
+$ mstack state set greet --size s
 1 greet (verifying)
   size: (unset) -> "s"
-  recorded: size changed at verifying, where the mutation check holds greet; the reason is written to decisions.tsv as a mutation-scope row
+$ mstack state set greet --size s --closed-by "a rename, behaviour unchanged"
+1 greet (verifying)
+  closed_by: (unset) -> "a rename, behaviour unchanged"
+$ mstack state set greet --base HEAD --closed-by "rebased onto main"
+1 greet (verifying)
+  base: "8abb269b5b9ee12bf51467fdcbe69f40a0841951" -> "328531e30d8e443d3891f6a5ced40197c4c62b0d"
+  recorded: base changed at verifying, where the mutation check holds greet; the reason is written to decisions.tsv as a mutation-scope row
 $ tail -1 .mstack/decisions.tsv | cut -f2-4
-mutation-scope	a rename, behaviour unchanged	greet at verifying: size: (unset) -> "s"
+mutation-scope	rebased onto main	greet at verifying: base: "8abb269b5b9ee12bf51467fdcbe69f40a0841951" -> "328531e30d8e443d3891f6a5ced40197c4c62b0d"
 ```
 
 ### Attaching a product fork after intake
@@ -997,7 +1005,7 @@ agent `git stash` and `git restore`. The tool prints the first two, where they a
 
 ### After the merge
 
-While `rules.require_mutation_to_close` is on, an item with a base, a size other than `s`, a
+While `rules.require_mutation_to_close` is on, an item with a base, at any size, a
 verification and a code diff closes only when the newest row of its verification that holds is
 `mutation-killed` (the `mutation` closing check, [Gates-and-Hooks](Gates-and-Hooks.md)). When a
 row holds has two cases, in the words of the acceptance as the user narrowed it:

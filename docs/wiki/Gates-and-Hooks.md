@@ -230,7 +230,7 @@ Walking the lines that carry the weight:
   file deleted and one added). More than 60 lines or more than 3 files fails; exactly 60 and
   exactly 3 pass. Tests and docs do not count, because a small fix with a thorough test is still
   small. The two limits are `SMALL_MAX_LINES` and `SMALL_MAX_FILES` in `src/size.ts`. A base git
-  cannot find fails too, with a fix that names `--base`. A diff record the check cannot read
+  cannot find fails too, with a fix that names `--base`; at `verifying`, on an item the mutation check holds, that fix also names `--closed-by "<why>"`. A diff record the check cannot read
   fails the check rather than counting as nothing.
 
   ```console
@@ -550,8 +550,8 @@ Walking the lines that carry the weight:
 - **The mutation receipt** is a closing check (`mutation`, `src/mutation-close.ts`, item 100),
   reported at `verifying` and run again at `state set --status done`, while
   `rules.require_mutation_to_close` is on (`setup` writes it `true`, and a `state.json` without it
-  reads it `true`). It holds an item with a `base`, a size other than `s`, a verification to run
-  and code of its own: an in-scope code path that differs, in the working tree or the index,
+  reads it `true`). It holds an item with a `base`, a verification to run
+  and code of its own, at every size (`skills/router/references/size-matrix.md` lists what exempts an item): an in-scope code path that differs, in the working tree or the index,
   between the item's start and the working tree. Such an item closes only on a
   `mutation-killed` row of `mstack verify --mutation` that still holds, the newest row of its
   verification that holds deciding; a survived run, rows that do not hold, blocked runs only,

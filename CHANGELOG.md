@@ -9,8 +9,8 @@
   seventh column of `verification.tsv`, `start`; an existing file's header is widened in place
   by the first row written, its rows untouched, and every receipt is now appended under the
   store's lock, as decisions are. A new closing check, `mutation` (`src/mutation-close.ts`),
-  holds an item with a base, a size other than `s`, something to run (its `verification`, or the
-  store's `verify`) and a code diff at `verifying` and at `state set --status done` until the
+  holds an item with a base, something to run (its `verification`, or the
+  store's `verify`) and a code diff, at every size, at `verifying` and at `state set --status done` until the
   newest row of its verification that holds is `mutation-killed`; on the item's branch a row
   holds while no tracked code or test path differs from the run's commit, in the working tree or
   the index, it needs a start, and a file flagged `assume-unchanged` or `skip-worktree` voids
@@ -35,7 +35,7 @@
   --status done` exits 2 and writes nothing, whatever `--force`, `--closed-by` and the rule say,
   with the gate's own line for the lock (`lockProblem`, now in `src/mutation-lock.ts`); a lock in
   a linked worktree does not refuse a close in the main checkout. At `verifying`, on an item the
-  check holds, a change of `--size`, `--base` or `--verification`, or the `--clear` of one, exits 2
+  check holds, a change of `--base` or `--verification`, or the `--clear` of one, exits 2
   without `--closed-by "<why>"`; with it, the reason is written to `decisions.tsv` as a
   `mutation-scope` row naming each field's old and new value, and `closed_by` is left as it was.
   `verify --mutation`'s `--base` fixes name `--closed-by "<why>"` there, and so do the refusals
@@ -51,13 +51,25 @@
   it killed. **Upgrading:** an existing `state.json` has no `require_mutation_to_close`, and it
   reads as on (the user's answer A); the CLI's first rewrite of the file (a `state set` or a
   `state add`) writes the key `true`, and a store that wants the check off sets it `false` by
-  hand. So an item at `verifying` with a base, a size other than `s`, something to run and code
+  hand. So an item at `verifying` with a base, something to run and code
   turns the gate red, and `state set --status done` refuses it, until a run kills or a forced
   close records why; a row written before the `start` column needs one new run; and at
-  `verifying` such an item's `--size`, `--base` and `--verification` take a `--closed-by`
-  reason. Items of size `s`, items without a base, items with nothing to run (no `verification`
+  `verifying` such an item's `--base` and `--verification` take a `--closed-by`
+  reason. Items without a base, items with nothing to run (no `verification`
   of their own in a store whose `verify` is empty) and closed items are not read: an item with
   no `verification` of its own in a store whose `verify` is set is held.
+
+- **Size `s` is held to the mutation check too** (item 65). The killed receipt of `mstack verify
+  --mutation` is now required at every size: an `s` item with a base, something to run and a code
+  diff fails the gate at `verifying`, and `state set --status done` refuses it, until a run kills
+  or a forced close records why, as an `m` or `l` item does; the size matrix's `s` column and the
+  feature and bug-fix playbooks say `s` runs `verify --mutation` after the last commit, and the
+  matrix is the one page that lists the five exemptions. `size` leaves the `mutation-scope`
+  fields: no change of it at `verifying` asks for a reason any more, since the hold does not
+  depend on it. **Upgrading:** an `s` item at `verifying` with a base and a code diff now needs a
+  run or a forced close; a `--closed-by` given with only `--size` at `verifying` is now an ordinary
+  `closed_by` note and writes no `mutation-scope` row; and the gate's size `s` `--base` fixes name
+  `--closed-by "<why>"` at `verifying` on a held item, where `state set --base` asks for it.
 
 - **A dead mutation run's way out holds in three more cases, and the hook matches `rm` and `gh`
   in any case.** When the path of the CLI that wrote the lock holds a directory, a file without
@@ -79,8 +91,8 @@
 - **The ceremony scales with the item's size, from one matrix, and the gate holds a size `l` item
   to a review panel.** `skills/router/references/size-matrix.md` is the one table of which steps
   each size gets: `s` skips understand, design and the review panel (one lone reviewer); `m`
-  designs in the session with a rejected alternative and adds `mstack verify --mutation` after the
-  last commit; `l` adds `/mstack:understand`, the design skill's two fanned-out candidates and
+  designs in the session with a rejected alternative; every size runs `mstack verify --mutation`
+  after the last commit; `l` adds `/mstack:understand`, the design skill's two fanned-out candidates and
   judge, and a panel of two or more lens reports in one round. It also carries the size rules the
   code already held (the 60-line, 3-file limit of `s`, no `sdd` at `s`, the 12 and 30 requirement
   spec limits), and the rule intake picks a size by: `l` when the change crosses several

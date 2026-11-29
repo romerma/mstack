@@ -191,7 +191,7 @@ step, and `mstack lint-plugin` fails a plugin where one of them stops linking it
   code files. It skips understand, design and the review panel: one lone reviewer judges it. The
   gate fails an active `s` item whose code diff passes either limit.
 - **`m`** is the rest. The session writes the design itself, with at least one rejected
-  alternative, and the verify step adds `mstack verify --mutation`.
+  alternative. Every size runs `mstack verify --mutation` after its last commit, `s` included.
 - **`l`** is a change that crosses several subsystems or carries more than 12 requirements. It adds
   `/mstack:understand`, the design skill's two fanned-out candidates and judge, and a review panel:
   the gate fails an `l` item at `verifying` until one review round has two or more lens reports.

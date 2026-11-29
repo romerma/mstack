@@ -108,7 +108,7 @@ defined in those two files or their imports. A new test takes `SPAWN_TEST` as it
   also' skills` prints nothing, `rg -n -i 'no base' skills/router/references/size-matrix.md` finds
   the exemption sentence, and `rg -U -i 'size\s+(\*\s+)?other\s+than' skills agents` prints
   nothing. (covers R34)
-- [ ] 2.2 The wiki and the changelog. `docs/wiki/Gates-and-Hooks.md` :553 and
+- [x] 2.2 The wiki and the changelog. `docs/wiki/Gates-and-Hooks.md` :553 and
   `docs/wiki/The-CLI.md` :351 and :1000 lose "a size other than `s`" and say the hold is at every
   size (the matrix lists the exemptions; they link to it); `docs/wiki/The-CLI.md` :313 (`m` adds
   `mstack verify --mutation`) and `docs/wiki/Skills-and-Playbooks.md` :194 say `s` runs it too;
