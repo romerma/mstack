@@ -367,3 +367,17 @@ test("R30 size s: the gate's base fix names --closed-by at verifying on a held i
     assert.doesNotMatch(early, /--closed-by/);
   });
 });
+
+test("R30 size s: the gate's base fix names no --closed-by at verifying on an item the check does not hold", SPAWN_TEST, async () => {
+  await withCloseRepo(
+    (r) => {
+      shout(r);
+      setItem(r, { size: "s", base: "deadbeef", status: "verifying" });
+      const ran = mstack(r.root, ["gate", "--quiet"]);
+      const line = ran.all.split("\n").find((l) => l.includes("is size s but its base deadbeef is not a commit git can find")) ?? "";
+      assert.ok(line.includes("'mstack state set greet --base <commit>' points it at a commit that exists"), ran.all);
+      assert.doesNotMatch(line, /--closed-by/);
+    },
+    { rules: { ...RULES, require_mutation_to_close: false } },
+  );
+});
