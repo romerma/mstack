@@ -90,7 +90,7 @@ defined in those two files or their imports. A new test takes `SPAWN_TEST` as it
 
 ## 2. The docs
 
-- [ ] 2.1 The router. In `skills/router/references/size-matrix.md`, the `mstack verify --mutation`
+- [x] 2.1 The router. In `skills/router/references/size-matrix.md`, the `mstack verify --mutation`
   row's `s` cell becomes the text the `m` and `l` cells carry (`after the last commit; with a base
   and a code diff, the close needs it killed`); the `s` paragraph gains one sentence that it runs
   `verify --mutation` after the last commit; the `m` paragraph (:29-34) says an item with a base,

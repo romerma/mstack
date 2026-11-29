@@ -31,8 +31,9 @@ Steps 1, 2, 6 and 8 change with the item's size, as the
    myself" is not a reason.
 6. `/mstack:verify` on the surface a user actually reaches. Inconclusive is not a pass, and
    verifying on the wrong surface is worse than not verifying, because it looks like proof.
-   At `m` and `l`, also `mstack verify --mutation` once the implementer's last commit is in;
-   with a base and a code diff, the close needs it killed.
+   Also `mstack verify --mutation` once the implementer's last commit is in, at every size;
+   with a base and a code diff, the close needs it killed ([size matrix](../references/size-matrix.md) says what exempts
+   an item).
 7. Rebase into small, ordered commits. Each one should build and pass on its own.
 8. `/mstack:review`, then `/mstack:ship`. At `s` one lone reviewer; at `l` a panel with two or
    more lens reports in one round.
