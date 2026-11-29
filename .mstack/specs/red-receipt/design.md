@@ -12,12 +12,16 @@ Every line was read at the cited place on `main` at `e16b871`.
 - Comments that repeat the exemption: `src/mutation.ts:393-398` ("a size other than `s`"),
   `src/mutation-close.ts:16-17`, `src/state.ts:63-66`. `src/state.ts:25` and `src/cli.ts:297` say
   the gate measures a size `s` item's diff from its `base`; that is `checkSmallDiff`
-  (`src/gate.ts:290-330`, the 60-line limit), which this item does not touch, so they stay true.
+  (`src/gate.ts:290-330`, the 60-line limit), whose limit this item does not touch, so they stay true (its `--base` fixes change, R30).
 - `MUTATION_SCOPE = ["size", "base", "verification"]` (`src/cli.ts:363`) is read at :770
   (`touchesMutationScope`, which also tests `values.size`) and :1121 (`scoped`, which compares size
   as read, an item with none reading `m`). The comment at :1111-1120 gives the reason size is in
   it: `--size s` can "take an item the mutation check holds out of it".
-- The gate's `s` lines come from `checkSmallDiff` and are independent of this check.
+- The gate's `s` lines come from `checkSmallDiff`. Their diff measurement is independent of this
+  check; their `--base` fixes are not: `src/gate.ts:297` (`fixBase`, used at :300 and :318) and
+  :309 print `mstack state set <slug> --base <commit>` with no `--closed-by`, and once `s` is held
+  R22 refuses that command at `verifying` (reproduced by the spec review at rung 4). The check's
+  own line for the same cause names `--closed-by` (`baseFlag`, `src/mutation.ts:232-236`).
 - No message of the check names a size (`rg` over `src/mutation-close.ts`, `src/mutation.ts`
   finds `"s"` only at the condition and in `parse` tag handling at `mutation.ts:518`,
   `mutation-close.ts:103`, which are unrelated), so the refusal an `s` item gets is word for word
@@ -40,12 +44,16 @@ more; `--base` and `--verification` still do.
 
 ## Shape
 
-Two edits, no new data:
+Three edits, no new data:
 
 1. `heldCodeDiff` (`src/mutation.ts`): the guard becomes `!state.rules.require_mutation_to_close
    || item.base === undefined`. The rest of the function is unchanged. `heldByR1` follows, and
    with it every reader of the hold: the gate's line, the `done` refusal, R22 and R25's hints.
-2. `MUTATION_SCOPE` (`src/cli.ts:363`) becomes `["base", "verification"]`; the size special case
+2. `checkSmallDiff` (`src/gate.ts:290`) takes `state` and, at `item.status === "verifying"` and
+   `heldByR1(store, state, item)`, adds ` --closed-by "<why>"` after `--base <commit>` in the three
+   fixes above, as `baseFlag` does (R30). `src/cli.ts:1116-1118` stops saying the gate's `--base`
+   fix for a size `s` item runs as printed without a reason.
+3. `MUTATION_SCOPE` (`src/cli.ts:363`) becomes `["base", "verification"]`; the size special case
    in `scoped` (:1121) and `values.size !== undefined` in `touchesMutationScope` (:767) go, and
    the comments at :1111-1120 and :363 lose the size. `--clear size` is still a valid clear of the
    field; it just no longer asks a reason.
@@ -66,13 +74,22 @@ Comments at `src/mutation.ts:393-398`, `src/mutation-close.ts:16-17` and `src/st
   is added.
 - **Keep `size` in `MUTATION_SCOPE`.** Rejected: a size change at `verifying` can no longer move
   an item in or out of the check, so asking a reason, and writing a `mutation-scope` row, is
-  friction with nothing behind it. Cost if wrong: a size change at `verifying` goes unrecorded; it
-  changes no check, so nothing closes that should not (decisions.tsv `design` row, pick).
+  friction with nothing behind it for `s` and `m`. Cost: a size change at `verifying` goes
+  unrecorded, and it does change one check: lowering `l` to `m` takes the item out of the
+  lens-panel check (`src/panel.ts:30`), which needed `--closed-by` and a row on a held item and
+  now needs neither. Accepted: item 44 made `state set --size` the panel's way out, with the
+  panel's printed line as its record (`src/closing.ts:282-283`); this goes back to item 44's design
+  and opens no new hole (decisions.tsv, correction row of 2026-11-29T16:38:37.976Z to the design
+  row 400). A `--closed-by` given with only `--size` at `verifying` is now an ordinary note in
+  `closed_by` of the open item and no `mutation-scope` row; the changelog's Upgrading note says so.
 - **Hold `s` only when its diff is above some size.** Rejected: `checkSmallDiff` already bounds an
   `s` diff at 60 lines in 3 files, so the receipt costs the same one run at any size, and a
   threshold is a second condition where one is being deleted.
+- **Drop the size `s` line's `--base` fix when the mutation line already gives one.** Rejected:
+  it hides a failure's fix behind another check's line, and the size `s` line fires on its own at
+  every status; naming the reason where it is needed is item 100's R25 rule, reused (R30).
 - **Re-read `done` items so the rule is retroactive.** Rejected: closing checks run on the active
-  item and at the `done` transition only (decisions.tsv, items 44, 330, 331), and the item says
+  item and at the `done` transition only (decisions.tsv:330-331), and the item says
   "closed after this lands".
 
 ## Trade-offs accepted

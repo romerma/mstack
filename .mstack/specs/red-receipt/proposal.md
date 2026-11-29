@@ -23,6 +23,8 @@ and it reuses item 100's closing check instead of adding a second receipt kind
 - Item 100's hold rule (its R1) no longer excludes size `s`: an item with a base, an obligation
   and a code diff is held at every size, and an `s` item at `verifying` or at `done` needs a
   killed receipt that holds, or a forced close with a reason.
+- The size `s` check's `--base` fixes in the gate name `--closed-by "<why>"` where the item is held
+  at `verifying`, so the fix runs as printed (R30).
 - `size` leaves the fields whose change at `verifying` needs `--closed-by` (item 100's R22, R23),
   because a size change can no longer take an item out of the check. `base` and `verification`
   stay.
@@ -36,7 +38,7 @@ item 100 answer A) covers `s` too.
 
 ## Impact
 
-- `src/mutation.ts`, `src/cli.ts` (the scope), and the comments that repeat the exemption
+- `src/mutation.ts`, `src/gate.ts` (the size `s` line's fixes), `src/cli.ts` (the scope), and the comments that repeat the exemption
   (`src/mutation-close.ts`, `src/state.ts`). No new file under `src/`.
 - Tests: `tests/mutation-close.test.ts`, `tests/mutation-scope.test.ts`.
 - Docs: `skills/router/references/size-matrix.md`, `skills/router/playbooks/feature.md`,
@@ -47,7 +49,7 @@ item 100 answer A) covers `s` too.
   costs one more run of the obligations (twice in all, baseline then reverted tree). An `s` item
   that changes `src/` runs it from a copy of the CLI outside the tree, as every item here does.
   Items already `done` are not re-read: closing checks run on the active item and at the
-  `done` transition only (decisions.tsv rows of items 44, 330, 331).
+  `done` transition only (decisions.tsv:330-331).
 
 ## Human gate
 

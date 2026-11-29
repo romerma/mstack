@@ -7,8 +7,8 @@
 
 | Acceptance bullet of item 65 | Covered by |
 |---|---|
-| 1: at every size, `gate` and `state set --status done` refuse the close of an item with a base, an obligation and a code diff while no killed receipt holds | R1, R27, R28, R29, R32, R33 |
-| 2: the size matrix and every doc that states a size's verify step say `s` runs `verify --mutation` after the last commit, and name the exempt items | R30, R31, R34 |
+| 1: at every size, `gate` and `state set --status done` refuse the close of an item with a base, an obligation and a code diff while no killed receipt holds | R1, R27, R28, R29, R30, R32, R33 |
+| 2: the size matrix and every doc that states a size's verify step say `s` runs `verify --mutation` after the last commit, and name the exempt items | R1, R31, R34 |
 | 3: a test shows the refusal and the pass for a size `s` item | R35 |
 | The design rows of 2026-11-29: `size` leaves item 100's scope, `base` and `verification` stay | R22, R23 |
 
@@ -20,8 +20,9 @@ scope; `base` and `verification` stay.
 
 ### Requirement: R1 Who is held
 WHILE the rule is on, the system MUST hold to the check exactly the items with a `base`, at least
-one obligation, and a code diff that is not empty or cannot be computed (item 100's R3), at every size: `s`,
-`m`, `l` and no size.
+one obligation, and a code diff that is not empty or cannot be computed (item 100's R3), at every
+size: `s`, `m`, `l` and no size. WHEN the rule is off, or the item has no base, no obligation or
+an empty code diff, the system MUST NOT hold it at any size.
 
 #### Scenario: Held at every size
 - **WHEN** item `greet`, with a base, `verification` `sh tests/check.sh` and `src/greet.js`
@@ -29,12 +30,12 @@ one obligation, and a code diff that is not empty or cannot be computed (item 10
   `m`, once `l` and once with no size
 - **THEN** each time `mstack gate --quiet` exits 1 with a line containing `has no mutation run`
 
-#### Scenario: Not held
+#### Scenario: Not held, at size s and at size m
 - **WHEN** the item has no base; or changed only `tests/greet.test.mjs` and `docs/greet.md`; or
   has only an untracked `src/wip.js`; or `state.json` has `"verify": ""` and the item has no
-  `verification`; or the rule is `false`; at size `s` and at size `m`
+  `verification`; or `require_mutation_to_close` is `false`; at size `s` and at size `m`
 - **THEN** `mstack gate` at `verifying` and `state set greet --status done` print no line
-  containing `mutation`, at both sizes
+  containing `mutation`, in every case at both sizes
 
 ### Requirement: R22 An edit at verifying that could take the item out of the check
 IF `state set <slug>` leaves at `verifying` an item that R1 holds as the command found it, and
@@ -49,9 +50,17 @@ names `--closed-by "<why>"`. A change of `size`, or `--clear size`, is not such 
 
 #### Scenario: A size change is not refused
 - **WHEN** `greet`, held at `verifying` with no row, gets `state set greet --size s`; or `--size
-  l`; or `--clear size`; and then an item of size `s` held at `verifying` gets `--size m`
+  l`; or `--clear size`; an item of size `s` held at `verifying` gets `--size m`; and an item of
+  size `l` held at `verifying` and with no lens report gets `--size m`
 - **THEN** each exits 0 with no `--closed-by`, the size is as asked, and `decisions.tsv` has no
-  `mutation-scope` row
+  `mutation-scope` row (lowering `l` to `m` leaves the lens-panel check by item 44's way out,
+  `src/closing.ts:282-283`, with the panel's printed line as its record)
+
+#### Scenario: A size change with a reason is an ordinary note
+- **WHEN** `state set greet --size s --closed-by "a rename, behaviour unchanged"` runs with
+  `greet` held at `verifying`
+- **THEN** it exits 0, `size` is `s`, `closed_by` is `a rename, behaviour unchanged` (an ordinary
+  note on an open item, as at any other status), and `decisions.tsv` has no `mutation-scope` row
 
 #### Scenario: What it still does not refuse
 - **WHEN** the same item gets `state set greet --title "Greet"`; or `--status in_progress --base
@@ -117,16 +126,24 @@ gate and MUST let `state set --status done` close it past this check.
 - **WHEN** `src/greet.js` is changed and committed after that run
 - **THEN** `gate --quiet` exits 1 with a line containing `mutation`, as for size `m`
 
-### Requirement: R30 What exempts an item at size s
-The system MUST NOT hold a size `s` item to the check when the rule is `false`, or the item has
-no `base`, or no obligation, or an empty code diff.
+### Requirement: R30 The size s line's base fixes name the reason
+WHILE an item that R1 holds is at `verifying`, every fix of the size `s` check of `mstack gate`
+that names `mstack state set <slug> --base <commit>` (its base git cannot find, its start lost,
+its diff not measurable) MUST also name `--closed-by "<why>"`, decided as item 100's R25 decides
+it (the status the command finds, `heldByR1`); at every other status, and for an item R1 does not
+hold, it MUST NOT.
 
-#### Scenario: Each exemption
-- **WHEN** the item of R27 is at `verifying` with no row, once with `require_mutation_to_close`
-  `false`; once with no `base`; once with no `verification` and `"verify": ""`; once with only
-  `tests/greet.test.mjs` changed since its base
-- **THEN** each time `gate --quiet` prints no line containing `mutation` and `state set greet
-  --status done` prints none
+#### Scenario: A base that is not a commit, run as printed
+- **WHEN** `greet`, size `s`, with the base `deadbeef`, `verification` `sh tests/check.sh` and
+  `src/greet.js` committed, is at `verifying`, and `gate --quiet` runs; then the printed
+  `state set greet --base <commit> --closed-by "<why>"` runs with a real commit and a reason
+- **THEN** the gate's size `s` line names `--closed-by "<why>"` in its fix, the printed command
+  exits 0 with one `mutation-scope` row naming `base`, and `closed_by` is as it was
+
+#### Scenario: Not at verifying
+- **WHEN** the same item is at `in_progress`, and `gate --quiet` runs
+- **THEN** the size `s` line's fix is `'mstack state set greet --base <commit>' points it at a
+  commit that exists`, with no `--closed-by`
 
 ### Requirement: R31 A forced close of a size s item
 WHEN `state set <slug> --status done --force --closed-by "<why>"` closes a size `s` item held by
@@ -165,19 +182,20 @@ WHILE an item is `done`, the system MUST NOT run this check on it, at any size.
   mutation row, and `gate` runs with another item active
 - **THEN** no line of the gate contains `mutation` for the done item
 
-### Requirement: R34 The docs say the same
+### Requirement: R34 The docs say that s runs it
 The system MUST say, in the size matrix's `mstack verify --mutation` row and in every playbook,
 skill and wiki page that states what a size's verify step is, that size `s` runs `mstack verify
---mutation` after the last commit, and MUST name as exempt the items with the rule off, no base,
-no obligation, no code diff, or a forced close with its reason, and no page may still describe
-the check as holding "a size other than `s`".
+--mutation` after the last commit, and no page may still describe the check as holding "a size
+other than `s`". The size matrix MUST be the page that names the five exemptions (the rule off,
+no base, no obligation, no code diff, a forced close with its reason); the playbooks and skills
+MUST link to it for them and not restate a shorter list.
 
 #### Scenario: The matrix and the sweep
-- **WHEN** `rg -U -i 'size\s+(\*\s+)?other\s+than' skills agents docs README.md GLOSSARY.md src`
-  runs, and `rg -n 'mstack verify --mutation' skills/router/references/size-matrix.md` runs
-- **THEN** the first prints nothing (CHANGELOG.md's released entries are the record of item 100 and
-  are not swept), the second's row for `s` says it runs after the last commit,
-  and `./bin/mstack lint-plugin .` exits 0
+- **WHEN** `rg -U -i 'size\s+(\*\s+)?other\s+than' skills agents docs README.md GLOSSARY.md src
+  CHANGELOG.md` runs, `rg -n 'mstack verify --mutation' skills/router/references/size-matrix.md`
+  runs, and `rg -n -i 'no base' skills/router/references/size-matrix.md` runs
+- **THEN** the first prints nothing, the second's row for `s` says it runs after the last commit,
+  the third finds the exemption sentence, and `./bin/mstack lint-plugin .` exits 0
 
 ### Requirement: R35 A test shows the refusal and the pass
 The system MUST have a test that, through the CLI in a throwaway repository, shows a size `s`
@@ -185,7 +203,8 @@ item with a base, an obligation and a code diff refused by `mstack gate` and by 
 --status done` without a receipt, and passed after a killed `verify --mutation`.
 
 #### Scenario: The test runs in both runtimes
-- **WHEN** `bun test tests/mutation-close.test.ts` and `node --disable-warning=ExperimentalWarning
-  --experimental-strip-types --test tests/mutation-close.test.ts` run
+- **WHEN** `bun test` and `node --disable-warning=ExperimentalWarning --experimental-strip-types
+  --test` run on `tests/mutation-close.test.ts` and `tests/mutation-scope.test.ts`
 - **THEN** the first ends with ` 0 fail` and the second prints `# fail 0`, and the file holds a
-  test whose title starts `R27 R28 R29 size s`
+  test whose title starts `R27 R28 R29 size s`, and `tests/mutation-scope.test.ts` holds one
+  whose title starts `R30`
