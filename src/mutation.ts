@@ -392,12 +392,12 @@ export function codeDiffAtHead(store: Store, item: Item): CodeDiff {
 
 /**
  * Item 100, R1: the code diff of an item the closing check holds, or null for
- * one it does not. Held: the rule on, a base, a size other than `s` (no size
- * included), at least one obligation, and a code diff that is not empty or
- * cannot be computed.
+ * one it does not. Held: the rule on, a base, at least one obligation, and a
+ * code diff that is not empty or cannot be computed, at every size (item 65:
+ * `s` included, no size included).
  */
 export function heldCodeDiff(store: Store, state: State, item: Item): CodeDiff | null {
-  if (!state.rules.require_mutation_to_close || item.base === undefined || item.size === "s") return null;
+  if (!state.rules.require_mutation_to_close || item.base === undefined) return null;
   if (obligations(state, item).length === 0) return null;
   const diff = codeDiffAtHead(store, item);
   return "paths" in diff && diff.paths.length === 0 ? null : diff;

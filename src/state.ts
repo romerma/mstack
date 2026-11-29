@@ -61,8 +61,8 @@ export interface State {
     /** `false` turns token recording off (marks, flushes and `mstack cost`'s flush). Absent means on. */
     record_costs: boolean;
     /**
-     * Item 100: an item with a base, a size other than `s`, an obligation and a
-     * code diff closes only on a killed mutation receipt (`src/mutation-close.ts`).
+     * Item 100: an item with a base, an obligation and a code diff, at
+     * every size, closes only on a killed mutation receipt (`src/mutation-close.ts`).
      * Absent means on, as the user answered fork 1 (A); a rewrite writes it.
      */
     require_mutation_to_close: boolean;

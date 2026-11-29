@@ -38,7 +38,7 @@ defined in those two files or their imports. A new test takes `SPAWN_TEST` as it
   tests/mutation-scope.test.ts` prints `# fail 0`; with the test edits made and `src/cli.ts` not yet
   edited, the same command fails the size cases of :42 and the `--size s` case of :94 (the red
   step; the implementer pastes it). `tests/mutation-close.test.ts` is untouched and still ` 0 fail`. (covers R22, R23)
-- [ ] 1.2 The tests of the size `s` close, written before the hold changes, in
+- [x] 1.2 The tests of the size `s` close, written before the hold changes, in
   `tests/mutation-close.test.ts`: one titled `R27 R28 R29 size s ...` for the refusal and the pass
   (a size `s` `greet` with `src/greet.js` committed holding `HELLO`: `gate --quiet` exits 1 with
   `has no mutation run`; `state set greet --status done` exits 2 with the same text in stderr and
@@ -56,7 +56,7 @@ defined in those two files or their imports. A new test takes `SPAWN_TEST` as it
   has `item.size === "s"`) prints `(fail)` for the `R27 R28 R29`, `R31` and `R32` tests and no
   other failures, the `R1` and `R33` tests passing as they would after; the implementer pastes
   that output. (covers R1, R27, R28, R29, R31, R32, R33, R35)
-- [ ] 1.3 Drop the size `s` condition from the hold. `src/mutation.ts`: `heldCodeDiff` (:399-404)
+- [x] 1.3 Drop the size `s` condition from the hold. `src/mutation.ts`: `heldCodeDiff` (:399-404)
   loses `|| item.size === "s"`; its doc comment (:393-398) says "no size included" and holds at
   every size. The comments at `src/mutation-close.ts:16-17` and `src/state.ts:63-66` drop "a size
   other than `s`". In `tests/mutation-close.test.ts` the case `["size s", ...]` of the test at :42

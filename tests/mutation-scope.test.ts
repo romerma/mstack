@@ -271,7 +271,7 @@ test("R22 a command that leaves a held item at blocked is not refused: --status 
 /** The status each found status is moved to by the refused command that passes a `--status`: a legal move. */
 const ASKED = { in_progress: "reviewing", reviewing: "verifying", verifying: "in_progress" } as const;
 
-/** How the item stands to R1: held through its own verification, held through the store's `verify` alone (it has none of its own; round 3 review, blocking 1), or not held (size s). */
+/** How the item stands to R1: held through its own verification, held through the store's `verify` alone (it has none of its own; round 3 review, blocking 1), or not held (item 65: the rule is off in the state it writes, as size `s` no longer exempts). */
 const KINDS = ["held", "held through the store's verify alone", "not held"] as const;
 type Kind = (typeof KINDS)[number];
 
@@ -292,7 +292,7 @@ function hintRunsAsPrinted(r: CloseRepo, refusedFlags: readonly string[], did: (
         const shape = `found at ${found}${asked === undefined ? "" : `, --status ${asked}`}, ${kind}`;
         const raw = JSON.parse(fresh) as Record<string, any>;
         raw["items"][0]["status"] = found;
-        if (kind === "not held") raw["items"][0]["size"] = "s";
+        if (kind === "not held") raw["rules"]["require_mutation_to_close"] = false;
         if (kind === "held through the store's verify alone") {
           raw["verify"] = "sh tests/check.sh";
           delete raw["items"][0]["verification"];

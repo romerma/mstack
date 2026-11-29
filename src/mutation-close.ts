@@ -13,8 +13,8 @@ import { cell, parse, readRecords, recordsOf } from "./tsv.ts";
 import { MUTATION_OUTCOMES, obligations } from "./verification.ts";
 
 /**
- * Item 100 (`.mstack/specs/mutation-closing-check/`): an item with a base, a size
- * other than `s`, an obligation and a code diff closes only on a killed mutation
+ * Item 100 (`.mstack/specs/mutation-closing-check/`): an item with a base, an
+ * obligation and a code diff, at every size, closes only on a killed mutation
  * receipt that still holds. A row holds when nothing the rule looks at changed
  * since its run: on HEAD's first-parent history every tracked code and test path
  * is compared with the run's commit (R8); elsewhere, after a merge or a rewrite,

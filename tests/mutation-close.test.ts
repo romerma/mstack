@@ -5,9 +5,10 @@ import { chmodSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { STATUSES } from "../src/lifecycle.ts";
+import { trackCurrent } from "./helpers.ts";
 import { commitAll, git, put, SPAWN_TEST } from "./mutation-fixture.ts";
 import {
-  answered, appendRowLike, done, editLastRow, gate, killedRun, lastRow, mstack, rawState, readyToClose, setItem, shout, storeCommit, tsvLines, withCloseRepo, type CloseRepo,
+  answered, appendRowLike, done, editLastRow, gate, killedRun, lastRow, mstack, rawState, readyToClose, RULES, setItem, shout, storeCommit, tsvLines, withCloseRepo, type CloseRepo,
 } from "./mutation-close-fixture.ts";
 
 /**
@@ -39,10 +40,9 @@ test("R1 R2 an item at verifying with a code diff and no run fails the gate and 
   });
 });
 
-test("R1 no base, size s, only tests and docs, only untracked code, or no obligation: nothing about the mutation check", SPAWN_TEST, async () => {
+test("R1 no base, only tests and docs, only untracked code, or no obligation: nothing about the mutation check", SPAWN_TEST, async () => {
   const cases: [string, (r: CloseRepo) => void][] = [
     ["no base", (r) => { shout(r); setItem(r, { base: undefined }); }],
-    ["size s", (r) => { shout(r); setItem(r, { size: "s" }); }],
     ["only tests and docs", (r) => { put(r.root, "tests/greet.test.mjs", "t\n"); put(r.root, "docs/greet.md", "d\n"); commitAll(r.root, "test and doc"); }],
     ["only untracked code", (r) => put(r.root, "src/wip.js", "wip\n")],
     ["no obligation", (r) => { shout(r); setItem(r, { verification: undefined }); }],
@@ -339,21 +339,16 @@ test("R18 a store whose rules lack the key: the gate fails with has no mutation 
 
 // Round 1 review of item 100, tests lens: blocking 1 to 4 and non-blocking 3, 4, 7 and 11; correctness lens, non-blocking 3.
 
-test("R1 an item given --size m or --size l is held and one given --size s is not, and an item with no verification of its own is held by the store's verify", SPAWN_TEST, async () => {
+test("R1 an item given --size m, --size l or --size s is held, and an item with no verification of its own is held by the store's verify", SPAWN_TEST, async () => {
   await withCloseRepo((r) => {
     shout(r);
-    for (const size of ["m", "l"]) {
+    for (const size of ["m", "l", "s"]) {
       setItem(r, { status: "in_progress" });
       const sized = mstack(r.root, ["state", "set", "greet", "--size", size]);
       assert.equal(sized.code, 0, sized.all);
       setItem(r, { status: "verifying" });
       assert.match(checkLine(r), /has no mutation run/, `size ${size}`);
     }
-    setItem(r, { status: "in_progress" });
-    const small = mstack(r.root, ["state", "set", "greet", "--size", "s"]);
-    assert.equal(small.code, 0, small.all);
-    setItem(r, { status: "verifying" });
-    assert.deepEqual(gate(r).lines, [], "size s");
     // No obligation is not held (R1's last case); the store's verify is an obligation of an item with none of its own.
     setItem(r, { size: undefined, verification: undefined });
     assert.deepEqual(gate(r).lines, [], "no verification and an empty verify");
@@ -481,5 +476,143 @@ test("R2 R24 a size l item at verifying with no lens report: the gate prints the
     assert.equal(cleared.code, 2, cleared.all);
     assert.ok(cleared.err.includes(PANEL), cleared.err);
     assert.equal(readFileSync(r.store.state, "utf8"), before, "the refused close wrote state.json");
+  });
+});
+
+// Item 65: the hold is at every size, size `s` included. Every title below says `size s`, so `-t 'size s'` selects them.
+
+/** A size `s` item with its code committed, at `verifying`, and what a close needs besides this check. */
+function smallAtVerifying(r: CloseRepo): void {
+  shout(r);
+  setItem(r, { size: "s", status: "verifying" });
+  readyToClose(r);
+}
+
+test("R27 R28 R29 size s: the gate and done refuse without a receipt, a killed run passes both, and a later commit voids it", SPAWN_TEST, async () => {
+  await withCloseRepo((r) => {
+    smallAtVerifying(r);
+    const g = gate(r);
+    assert.equal(g.code, 1, g.all);
+    assert.ok(g.lines.some((l) => l.includes("greet") && l.includes("has no mutation run")), g.all);
+    const refused = done(r);
+    assert.equal(refused.code, 2, refused.all);
+    assert.match(refused.err, /has no mutation run/);
+    assert.equal(refused.status, "verifying");
+    killedRun(r);
+    const after = gate(r);
+    assert.equal(after.code, 0, after.all);
+    assert.deepEqual(after.lines, [], after.all);
+    const closing = done(r);
+    assert.equal(closing.code, 0, closing.all);
+    assert.equal(closing.status, "done");
+  });
+  // A later commit to the code voids the receipt before done (after done the item is not read, R33).
+  await withCloseRepo((r) => {
+    smallAtVerifying(r);
+    killedRun(r);
+    assert.deepEqual(gate(r).lines, []);
+    put(r.root, "src/greet.js", "HELLO, WORLD\n");
+    commitAll(r.root, "feat: shout louder");
+    const voided = gate(r);
+    assert.equal(voided.code, 1, voided.all);
+    assert.ok(voided.lines.some((l) => l.includes("mutation")), voided.all);
+  });
+  // R28: a survived run is named by done, as at size m.
+  await withCloseRepo((r) => {
+    shout(r);
+    setItem(r, { size: "s", verification: "true" });
+    const ran = mstack(r.root, ["verify", "--mutation"]);
+    assert.equal(ran.code, 1, ran.all);
+    setItem(r, { status: "verifying" });
+    readyToClose(r);
+    const closing = done(r);
+    assert.equal(closing.code, 2, closing.all);
+    assert.match(closing.err, /survived/);
+    assert.equal(closing.status, "verifying");
+  });
+  // The same item at the other sizes is held the same way.
+  for (const size of ["m", "l", undefined]) {
+    await withCloseRepo((r) => {
+      shout(r);
+      setItem(r, { size, status: "verifying" });
+      const g = gate(r);
+      assert.ok(g.lines.some((l) => l.includes("has no mutation run")), `size ${size}: ${g.all}`);
+    });
+  }
+});
+
+test("R1 size s and size m: no base, only tests and docs, only untracked code, no obligation, the rule off: nothing about the mutation check", SPAWN_TEST, async () => {
+  const cases: [string, (r: CloseRepo) => void, boolean][] = [
+    ["no base", (r) => { shout(r); setItem(r, { base: undefined }); }, false],
+    ["only tests and docs", (r) => { put(r.root, "tests/greet.test.mjs", "t\n"); put(r.root, "docs/greet.md", "d\n"); commitAll(r.root, "test and doc"); }, false],
+    ["only untracked code", (r) => put(r.root, "src/wip.js", "wip\n"), false],
+    ["no obligation", (r) => { shout(r); setItem(r, { verification: undefined }); }, false],
+    ["the rule off", (r) => shout(r), true],
+  ];
+  for (const size of ["s", "m"]) {
+    for (const [what, make, ruleOff] of cases) {
+      await withCloseRepo(
+        (r) => {
+          make(r);
+          setItem(r, { size, status: "verifying" });
+          const g = gate(r);
+          assert.deepEqual(g.lines, [], `size ${size}, ${what}: ${g.all}`);
+          const closing = done(r);
+          assert.doesNotMatch(closing.all, /mutation/, `size ${size}, ${what}: ${closing.all}`);
+        },
+        ruleOff ? { rules: { ...RULES, require_mutation_to_close: false } } : {},
+      );
+    }
+  }
+});
+
+test("R31 size s: a forced close with a reason stores the marker, and one without a reason is refused", SPAWN_TEST, async () => {
+  await withCloseRepo((r) => {
+    smallAtVerifying(r);
+    const closing = done(r, ["--force", "--closed-by", "pure rename"]);
+    assert.equal(closing.code, 0, closing.all);
+    assert.equal(closing.status, "done");
+    assert.equal(rawState(r)["items"][0]["closed_by"], "closed without a killed mutation receipt (forced): pure rename");
+  });
+  await withCloseRepo((r) => {
+    smallAtVerifying(r);
+    const closing = done(r, ["--force"]);
+    assert.equal(closing.code, 2, closing.all);
+    assert.ok(closing.err.includes("closing without a killed mutation receipt"), closing.err);
+    assert.equal(closing.status, "verifying");
+  });
+});
+
+test("R32 size s: a store whose rules lack require_mutation_to_close holds the item as with true, and false does not", SPAWN_TEST, async () => {
+  await withCloseRepo(
+    (r) => {
+      shout(r);
+      setItem(r, { size: "s", status: "verifying" });
+      const g = gate(r);
+      assert.equal(g.code, 1, g.all);
+      assert.match(checkLine(r), /has no mutation run/);
+    },
+    { rules: { one_active_item: true, require_verdict_to_close: false, require_spec_for_sdd_items: true } },
+  );
+  await withCloseRepo(
+    (r) => {
+      shout(r);
+      setItem(r, { size: "s", status: "verifying" });
+      assert.deepEqual(gate(r).lines, []);
+    },
+    { rules: { ...RULES, require_mutation_to_close: false } },
+  );
+});
+
+test("R33 size s: an item already done is not read, with another item active", SPAWN_TEST, async () => {
+  await withCloseRepo((r) => {
+    shout(r);
+    const raw = rawState(r);
+    raw["items"][0] = { ...raw["items"][0], size: "s", status: "done", closed_by: "PR #1" };
+    raw["items"].push({ id: 2, slug: "other", title: "Another item", status: "in_progress", acceptance: ["it works"] });
+    writeFileSync(r.store.state, `${JSON.stringify(raw, null, 2)}\n`);
+    trackCurrent(r.box, "other");
+    const g = gate(r);
+    assert.deepEqual(g.lines, [], g.all);
   });
 });
