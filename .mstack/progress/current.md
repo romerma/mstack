@@ -139,6 +139,18 @@ Answered by the user on 2026-11-23 (rows in `decisions.tsv`, phase product):
 
 Standing: push `main` after closing work and check CI (user, 2026-11-17).
 
+Parked fork, asked 2026-11-29: item 65 `red-receipt` (size m, seams set). Its one fork is in
+`decision_required` (`./bin/mstack state show 65`): the red receipt as item 100's killed
+mutation receipt extended to size s (recommended), or a new check for a failed `gate --full` row
+before the passing one. Facts found: receipts are written only by `gate --full`
+(`src/gate.ts:763`), which runs at any active status; of the 11 items with rows in this store,
+2 have any failed row at all; the s exemption is one condition, `item.size === "s"` in `heldCodeDiff`
+(`src/mutation.ts:400`); both routes run `obligations(state, item)`. The absent-rule default
+follows item 100's answer A (precedent, no second fork). On the answer:
+`./bin/mstack decide --phase intake --decision "1) <answer>" --why .. --evidence "<their words>" --result "<chosen>" --resolves red-receipt`,
+then `./bin/mstack state set red-receipt --status specifying` (an answered fork keeps the spec
+path, item 75's answer) and the spec path.
+
 Next, not blocked:
 0. Phase 3: item 100 closed 2026-11-25. Left: 65 (red receipt; design it now that 100 has landed:
    see its description) and 63 (the paid probe is authorised since 2026-11-23). Then phase 4,
