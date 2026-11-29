@@ -962,7 +962,7 @@
         "the size matrix, and every playbook, skill and wiki page that states a size's verify step, say that size s runs `verify --mutation` after the last commit, and name the items the receipt exempts: the rule off, no base, no obligation, no code diff, and a forced close with its reason",
         "a test shows the refusal and the pass for a size s item"
       ],
-      "status": "spec_ready",
+      "status": "in_progress",
       "description": "A proposal of the 2026-11-16 report, not of its sources. Commit order does not prove a test failed. verification.tsv already records outcome and tree, so the gate can require, for an item with a test-first step, a failed row of the test command that predates the passing one. Belongs with items 41 and 42; a PreToolUse guard was rejected because mstack hooks nudge and do not block, and its own author documents the Bash bypass. Note of 2026-11-20: item 42's mutation-killed receipt already says the tests fail without the change, for the sizes that run it (m and l by the matrix of item 44). Whether the red receipt is then the s-tier check only, or a mutation-killed row counts as one at any tier, depends on how item 100 (the closing check on that receipt, parked on the user) lands. Design this after item 100.",
       "size": "m",
       "decision_required": "1) Should the red receipt be the killed receipt of `verify --mutation` that item 100 already checks, extended to size s, instead of a new check for a failed `gate --full` row before the passing one? Recommended: yes, because it proves the stronger thing (the item's own code reverted makes its tests fail, where a failed row proves only that something failed), it can be produced by anyone after the last commit where a failed row is lost once the fix is written, it costs the same one run of the obligations, and it reuses item 100's closing check instead of adding a second receipt kind. Yes rewords acceptance 1 and gives the size matrix's s row a verify --mutation step.",
@@ -971,7 +971,8 @@
       "seams": [
         "CLI: `mstack gate` exit code and the closing line it prints for the active item",
         "CLI: `mstack state set <slug> --status done` exit code and stderr"
-      ]
+      ],
+      "base": "9dc08dc0d220a6aa0b97bb7675ed1af191c48809"
     },
     {
       "id": 66,
