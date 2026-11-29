@@ -972,7 +972,8 @@
       "seams": [
         "CLI: `mstack gate` exit code and the closing line it prints for the active item",
         "CLI: `mstack state set <slug> --status done` exit code and stderr"
-      ]
+      ],
+      "sdd": true
     },
     {
       "id": 66,
