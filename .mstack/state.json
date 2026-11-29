@@ -958,19 +958,20 @@
       "slug": "red-receipt",
       "title": "Nothing proves the test failed before the change: verification.tsv records only the green run",
       "acceptance": [
-        "for an item closed after this lands, mstack gate refuses the close when verification.tsv has no failed row of the item's test command before the passing row",
-        "the rule scales with the size tier and names which items are exempt",
-        "a test shows the refusal and the pass"
+        "for an item closed after this lands, at every size, `mstack gate` and `mstack state set <slug> --status done` refuse the close of an item with a base, an obligation and a code diff while no killed `verify --mutation` receipt holds for it: the size s exemption of item 100's check is gone",
+        "the size matrix, and every playbook, skill and wiki page that states a size's verify step, say that size s runs `verify --mutation` after the last commit, and name the items the receipt exempts: the rule off, no base, no obligation, no code diff, and a forced close with its reason",
+        "a test shows the refusal and the pass for a size s item"
       ],
-      "status": "pending",
+      "status": "specifying",
       "description": "A proposal of the 2026-11-16 report, not of its sources. Commit order does not prove a test failed. verification.tsv already records outcome and tree, so the gate can require, for an item with a test-first step, a failed row of the test command that predates the passing one. Belongs with items 41 and 42; a PreToolUse guard was rejected because mstack hooks nudge and do not block, and its own author documents the Bash bypass. Note of 2026-11-20: item 42's mutation-killed receipt already says the tests fail without the change, for the sizes that run it (m and l by the matrix of item 44). Whether the red receipt is then the s-tier check only, or a mutation-killed row counts as one at any tier, depends on how item 100 (the closing check on that receipt, parked on the user) lands. Design this after item 100.",
+      "size": "m",
+      "decision_required": "1) Should the red receipt be the killed receipt of `verify --mutation` that item 100 already checks, extended to size s, instead of a new check for a failed `gate --full` row before the passing one? Recommended: yes, because it proves the stronger thing (the item's own code reverted makes its tests fail, where a failed row proves only that something failed), it can be produced by anyone after the last commit where a failed row is lost once the fix is written, it costs the same one run of the obligations, and it reuses item 100's closing check instead of adding a second receipt kind. Yes rewords acceptance 1 and gives the size matrix's s row a verify --mutation step.",
+      "decision_resolved": "2026-11-29T16:19:05.297Z",
       "source": "reports/Mejoras mstack con skills Pocock.md, 2026-11-16",
       "seams": [
         "CLI: `mstack gate` exit code and the closing line it prints for the active item",
         "CLI: `mstack state set <slug> --status done` exit code and stderr"
-      ],
-      "size": "m",
-      "decision_required": "1) Should the red receipt be the killed receipt of `verify --mutation` that item 100 already checks, extended to size s, instead of a new check for a failed `gate --full` row before the passing one? Recommended: yes, because it proves the stronger thing (the item's own code reverted makes its tests fail, where a failed row proves only that something failed), it can be produced by anyone after the last commit where a failed row is lost once the fix is written, it costs the same one run of the obligations, and it reuses item 100's closing check instead of adding a second receipt kind. Yes rewords acceptance 1 and gives the size matrix's s row a verify --mutation step."
+      ]
     },
     {
       "id": 66,

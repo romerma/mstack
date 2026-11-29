@@ -6,8 +6,8 @@
 > On close: append the summary to `history.md` and reset this file to the
 > empty template below.
 
-- **Item:** none active (100 closed 2026-11-25; the improvement program's phase 3 is closed but for 63 and 65)
-- **Status:** -
+- **Item:** 65 red-receipt (size m, spec path; fork answered 2026-11-29: yes to 1)
+- **Status:** specifying
 - **Branch:** main
 - **Base:** -
 - **Worktree:** none
@@ -139,7 +139,18 @@ Answered by the user on 2026-11-23 (rows in `decisions.tsv`, phase product):
 
 Standing: push `main` after closing work and check CI (user, 2026-11-17).
 
-Parked fork, asked 2026-11-29: item 65 `red-receipt` (size m, seams set). Its one fork is in
+Item 65 in flight, 2026-11-29. Fork answered (yes to 1, row with --resolves); acceptance
+reworded; design rows: criteria, pick (drop `item.size === "s"` from `heldCodeDiff`, size leaves
+`MUTATION_SCOPE`), rejected (a failed-row check; a separate `require_red_to_close`).
+Playbook steps: 1 understand `skip: size m` (read mutation.ts, verification.ts, gate.ts, cli.ts
+R22); 2 design done (rows); 3 throughput: blocking = the spec and its approval; workstreams =
+code+tests and docs, disjoint files but sharing CHANGELOG.md and decisions.tsv; shared state =
+state.json and decisions.tsv, serialized; one implementer, the code is about five lines; 4
+test-first brief; 5 implementer (Sonnet); 6 verify, then `verify --mutation` from a copy of the
+CLI (the item changes src/); 7 rebase; 8 review (lone or panel at m), ship.
+Next: spec-author (Sonnet) writes `.mstack/specs/red-receipt/`, then a spec-reviewer (Opus).
+
+Was parked, asked 2026-11-29: item 65 `red-receipt` (size m, seams set). Its one fork is in
 `decision_required` (`./bin/mstack state show 65`): the red receipt as item 100's killed
 mutation receipt extended to size s (recommended), or a new check for a failed `gate --full` row
 before the passing one. Facts found: receipts are written only by `gate --full`
