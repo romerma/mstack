@@ -27,7 +27,7 @@ like the other sizes (the `m` paragraph says what that run does to the close).
 
 **m** is everything that is neither `l` nor `s`. The session reads the code the change touches and
 writes the design itself: the criteria first, then the shape it picked and at least one alternative
-it rejected, in a decision row or the spec's `design.md`. It adds `mstack verify --mutation` once
+it rejected, in a decision row or the spec's `design.md`. It runs `mstack verify --mutation` once
 the implementer's last commit is in: the command reverts the item's code in the working tree and
 runs the verification on it. A `mutation-survived` or `mutation-blocked` result is a finding the
 review answers, and while `require_mutation_to_close` is on, an item with a base, an obligation

@@ -1,6 +1,6 @@
 # Feature
 
-Steps 1, 2, 6 and 8 change with the item's size, as the
+Steps 1, 2 and 8 change with the item's size, as the
 [size matrix](../references/size-matrix.md) sets out; the rest hold at every size.
 
 1. `/mstack:understand` over the subsystems this touches, at size `l`. At `s` and `m`,

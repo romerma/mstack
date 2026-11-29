@@ -6,7 +6,7 @@ Be scientific. Every shipped line traces to runtime evidence. Belt-and-suspender
 help" is a hypothesis, not a fix, and it does not ship. When evidence refutes a hypothesis,
 revert what it motivated.
 
-Steps 2, 4, 6 and 8 change with the item's size, as the
+Steps 2, 4 and 8 change with the item's size, as the
 [size matrix](../references/size-matrix.md) sets out; the rest hold at every size.
 
 1. **Build the loop first**, on the surface where the bug happens: one command that goes red
