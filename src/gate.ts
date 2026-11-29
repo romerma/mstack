@@ -295,12 +295,19 @@ function checkInvariants(store: Store, state: State, report: Report): void {
  */
 function checkSmallDiff(store: Store, state: State, item: Item, report: Report): void {
   if (item.size !== "s" || item.base === undefined) return;
-  // Item 65, R30: at `verifying`, on an item the closing check holds, `state set --base` needs a reason (item 100, R22), so the fixes name it there and only there, as `baseFlag` does in `src/mutation.ts`.
-  const baseFlag = item.status === "verifying" && heldByR1(store, state, item) ? `--base <commit> --closed-by "<why>"` : "--base <commit>";
-  const fixBase = `'mstack state set ${item.slug} ${baseFlag}' points it at a commit that exists`;
+  // Item 65, R30: at `verifying`, on an item the closing check holds, `state set
+  // --base` needs a reason (item 100, R22), so each `--base` fix names it there
+  // and only there. As `baseFlag` in `src/mutation.ts` does, it is asked only when
+  // a fix is printed: an item within its limits costs the gate no extra git calls.
+  let reasoned: boolean | undefined;
+  const baseFlag = (): string => {
+    reasoned ??= item.status === "verifying" && heldByR1(store, state, item);
+    return reasoned ? `--base <commit> --closed-by "<why>"` : "--base <commit>";
+  };
+  const fixBase = (): string => `'mstack state set ${item.slug} ${baseFlag()}' points it at a commit that exists`;
   const base = resolveCommit(store, item.base);
   if (base === null) {
-    report.fail(`${itemLabel(item)} is size s but its base ${item.base} is not a commit git can find, so its diff cannot be measured`, fixBase);
+    report.fail(`${itemLabel(item)} is size s but its base ${item.base} is not a commit git can find, so its diff cannot be measured`, fixBase());
     return;
   }
   // `measureStart` says why it picked the commit; the line says it too, so a
@@ -309,7 +316,7 @@ function checkSmallDiff(store: Store, state: State, item: Item, report: Report):
   if (start.from === null) {
     report.fail(
       `${itemLabel(item)} is size s but its base ${base.slice(0, 8)} is not in this branch's history (a rebase rewrites it), and there is no point where the branch left ${start.branch} to measure from instead`,
-      `'mstack state set ${item.slug} ${baseFlag}' names the commit the item's work starts after`,
+      `'mstack state set ${item.slug} ${baseFlag()}' names the commit the item's work starts after`,
     );
     return;
   }
@@ -318,7 +325,7 @@ function checkSmallDiff(store: Store, state: State, item: Item, report: Report):
     : `${start.from.slice(0, 8)} (where this branch left ${start.branch}; base ${base.slice(0, 8)} ${start.why === "older" ? "is older" : "is not in this branch's history"})`;
   const size = measureDiff(store, start.from);
   if (size === null) {
-    report.fail(`${itemLabel(item)} is size s but git could not measure its diff from ${from}`, fixBase);
+    report.fail(`${itemLabel(item)} is size s but git could not measure its diff from ${from}`, fixBase());
     return;
   }
   const plural = (n: number, word: string): string => `${n} ${word}${n === 1 ? "" : "s"}`;
