@@ -16,7 +16,7 @@ defined in those two files or their imports. A new test takes `SPAWN_TEST` as it
 
 ## 1. The scope, the red tests, the hold, the gate's fixes
 
-- [ ] 1.1 Take `size` out of the scope, with size `s` still exempt. In `src/cli.ts`:
+- [x] 1.1 Take `size` out of the scope, with size `s` still exempt. In `src/cli.ts`:
   `MUTATION_SCOPE` (:363) becomes `["base", "verification"]`, its doc comment reduced to
   `verification` as a `--clear` name; `touchesMutationScope` (:767) loses `values.size !==
   undefined`; `scoped` (:1121) is `MUTATION_SCOPE.filter((field) => item[field] !== found[field])`;

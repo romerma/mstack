@@ -24,10 +24,10 @@ function held(r: CloseRepo): void {
   setItem(r, { status: "verifying" });
 }
 
-test("R22 --size s, --base HEAD, --verification true and --clear verification at verifying are each refused without --closed-by and change nothing", SPAWN_TEST, async () => {
+test("R22 --base HEAD, --verification true and --clear verification at verifying are each refused without --closed-by and change nothing", SPAWN_TEST, async () => {
   await withCloseRepo((r) => {
     held(r);
-    const edits: [string[], string][] = [[["--size", "s"], "size"], [["--base", "HEAD"], "base"], [["--verification", "true"], "verification"], [["--clear", "verification"], "verification"]];
+    const edits: [string[], string][] = [[["--base", "HEAD"], "base"], [["--verification", "true"], "verification"], [["--clear", "verification"], "verification"]];
     for (const [args, field] of edits) {
       const before = onDisk(r);
       const edit = mstack(r.root, ["state", "set", "greet", ...args]);
@@ -39,7 +39,7 @@ test("R22 --size s, --base HEAD, --verification true and --clear verification at
   });
 });
 
-test("R22 a title, a move to in_progress with --base, a done with --size after a killed run, --size m on a size s item, and any edit with the rule off are not refused", SPAWN_TEST, async () => {
+test("R22 a title, a move to in_progress with --base, a done with --size after a killed run, any --size or --clear size at verifying, --size m on a size s or size l item, and any edit with the rule off are not refused", SPAWN_TEST, async () => {
   await withCloseRepo((r) => {
     held(r);
     const title = mstack(r.root, ["state", "set", "greet", "--title", "Greet"]);
@@ -71,6 +71,32 @@ test("R22 a title, a move to in_progress with --base, a done with --size after a
     assert.equal(up.code, 0, up.all);
     assert.deepEqual(scopeRows(r), []);
   });
+  // Item 65, R22: size is not in the scope, so no change of it at verifying asks for a reason, whatever it takes the item to or from.
+  await withCloseRepo((r) => {
+    held(r);
+    for (const args of [["--size", "l"], ["--size", "s"], ["--clear", "size"]]) {
+      const edit = mstack(r.root, ["state", "set", "greet", ...args]);
+      assert.equal(edit.code, 0, `${args.join(" ")}: ${edit.all}`);
+      assert.deepEqual(scopeRows(r), [], args.join(" "));
+    }
+  });
+  await withCloseRepo((r) => {
+    held(r);
+    setItem(r, { size: "l" });
+    const down = mstack(r.root, ["state", "set", "greet", "--size", "m"]);
+    assert.equal(down.code, 0, down.all);
+    assert.equal(item(r)["size"], "m");
+    assert.deepEqual(scopeRows(r), []);
+  });
+  // N2: a --closed-by given with only --size at verifying is an ordinary closed_by note, and writes no row.
+  await withCloseRepo((r) => {
+    held(r);
+    const noted = mstack(r.root, ["state", "set", "greet", "--size", "s", "--closed-by", "a rename, behaviour unchanged"]);
+    assert.equal(noted.code, 0, noted.all);
+    assert.equal(item(r)["closed_by"], "a rename, behaviour unchanged");
+    assert.equal(item(r)["status"], "verifying");
+    assert.deepEqual(scopeRows(r), []);
+  });
   await withCloseRepo(
     (r) => {
       held(r);
@@ -91,22 +117,31 @@ test("R22 a title, a move to in_progress with --base, a done with --size after a
   );
 });
 
-test("R23 --size s with --closed-by writes one mutation-scope row naming size and leaves closed_by as it was", SPAWN_TEST, async () => {
+test("R23 --base HEAD with --closed-by writes one mutation-scope row naming base and leaves closed_by as it was; --size s with --verification true names verification and not size", SPAWN_TEST, async () => {
   await withCloseRepo((r) => {
     held(r);
     setItem(r, { closed_by: "a note from before" });
     const rows = decisionRows(r.store).length;
-    const edit = mstack(r.root, ["state", "set", "greet", "--size", "s", "--closed-by", "a rename, behaviour unchanged"]);
+    const edit = mstack(r.root, ["state", "set", "greet", "--base", "HEAD", "--closed-by", "rebased onto main"]);
     assert.equal(edit.code, 0, edit.all);
-    assert.equal(item(r)["size"], "s");
     assert.equal(item(r)["closed_by"], "a note from before");
     const after = decisionRows(r.store);
     assert.equal(after.length, rows + 1, "one row, and only one");
     const last = after[after.length - 1];
     assert.equal(last?.phase, "mutation-scope");
-    assert.equal(last?.decision, "a rename, behaviour unchanged");
+    assert.equal(last?.decision, "rebased onto main");
     assert.equal(last?.item, "greet");
-    assert.ok((last?.why ?? "").includes("size") && (last?.why ?? "").includes('"s"'), last?.why);
+    assert.ok((last?.why ?? "").includes("base"), last?.why);
+  });
+  await withCloseRepo((r) => {
+    held(r);
+    const edit = mstack(r.root, ["state", "set", "greet", "--size", "s", "--verification", "true", "--closed-by", "swap the check"]);
+    assert.equal(edit.code, 0, edit.all);
+    assert.equal(item(r)["size"], "s");
+    const rows = scopeRows(r);
+    assert.equal(rows.length, 1);
+    assert.ok((rows[0]?.why ?? "").includes("verification"), rows[0]?.why);
+    assert.ok(!(rows[0]?.why ?? "").includes("size"), rows[0]?.why);
   });
 });
 
@@ -148,7 +183,7 @@ test("R23 --verification, --clear verification and --base with --closed-by each 
       [["--verification", "sh tests/check.sh && true"], ['verification: "sh tests/check.sh" -> "sh tests/check.sh && true"'], () => {}],
       [["--clear", "verification"], ['verification: "sh tests/check.sh && true" -> (unset)'], () => setItem(r, { verification: "sh tests/check.sh" })],
       [["--base", main], [`base: "${r.base}" -> "${main}"`], () => {}],
-      [["--size", "s", "--verification", "true"], ['size: (unset) -> "s"', 'verification: "sh tests/check.sh" -> "true"'], () => {}],
+      [["--size", "s", "--verification", "true"], ['verification: "sh tests/check.sh" -> "true"'], () => {}],
     ];
     for (const [args, whys, then] of edits) {
       const what = args.join(" ");
@@ -161,6 +196,9 @@ test("R23 --verification, --clear verification and --base with --closed-by each 
       const last = after[after.length - 1];
       assert.deepEqual([last?.phase, last?.decision, last?.item], ["mutation-scope", `the reason for ${what}`, "greet"], what);
       for (const why of whys) assert.ok((last?.why ?? "").includes(why), `${what}: ${last?.why}`);
+      // Item 65: size is not a scope field, so a row never names it, though the printed change lines still do.
+      assert.ok(!(last?.why ?? "").includes("size"), `${what}: ${last?.why}`);
+      if (args.includes("--size")) assert.ok(edit.out.includes('size: (unset) -> "s"'), `${what}: ${edit.out}`);
       then();
     }
   });
@@ -214,14 +252,14 @@ test("R25 the refusals of --clear base and of an empty --verification name --clo
   });
 });
 
-test("R22 a command that leaves a held item at blocked is not refused: --status blocked --size s, then --status verifying, takes it out of the check in two commands, with no row", SPAWN_TEST, async () => {
+test("R22 a command that leaves a held item at blocked is not refused: --status blocked --clear verification, then --status verifying, takes it out of the check in two commands, with no row", SPAWN_TEST, async () => {
   await withCloseRepo((r) => {
     held(r);
-    const out = mstack(r.root, ["state", "set", "greet", "--status", "blocked", "--size", "s"]);
+    const out = mstack(r.root, ["state", "set", "greet", "--status", "blocked", "--clear", "verification"]);
     assert.equal(out.code, 0, out.all);
     const back = mstack(r.root, ["state", "set", "greet", "--status", "verifying"]);
     assert.equal(back.code, 0, back.all);
-    assert.deepEqual([item(r)["status"], item(r)["size"]], ["verifying", "s"]);
+    assert.deepEqual([item(r)["status"], item(r)["verification"]], ["verifying", undefined]);
     assert.deepEqual(scopeRows(r), []);
     assert.deepEqual(gate(r).lines, []);
   });

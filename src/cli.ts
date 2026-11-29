@@ -359,8 +359,8 @@ const FORCED_MARKERS: readonly string[] = [
 /** The marker `closed_by` starts with, or undefined for an ordinary note. */
 const markerOf = (note: string | undefined): string | undefined => FORCED_MARKERS.find((m) => (note ?? "").startsWith(m));
 
-/** The fields of an item the mutation check's hold depends on, other than the code (item 100, R1 and R22); `size` and `verification` are also the names `--clear` takes. */
-const MUTATION_SCOPE = ["size", "base", "verification"] as const;
+/** The fields of an item the mutation check's hold depends on, other than the code (item 100, R1 and R22; item 65 takes `size` out, R22); `verification` is also a name `--clear` takes. */
+const MUTATION_SCOPE = ["base", "verification"] as const;
 
 /** A value of `MUTATION_SCOPE` as a mutation-scope row says it: in full, quoted, or `(unset)`. */
 const scopeValue = (value: string | undefined): string => (value === undefined ? "(unset)" : JSON.stringify(value));
@@ -764,7 +764,6 @@ function cmdState(argv: readonly string[]): number {
       let heldNote: { readonly next: string; readonly at: number } | undefined;
       /** Does the command name a field R22 reads, by a value or a clear? */
       const touchesMutationScope =
-        values.size !== undefined ||
         values.base !== undefined ||
         values.verification !== undefined ||
         MUTATION_SCOPE.some((field) => clears.includes(field));
@@ -1108,17 +1107,17 @@ function cmdState(argv: readonly string[]): number {
         }
       }
 
-      // Item 100, R22 and R23. At `verifying`, a change of the size, the base or the
-      // verification can take an item the mutation check holds out of it (`--size
-      // s`, a base after its code, `--clear verification`), one step before a close
-      // that would then not be held to a receipt. Such an edit needs a reason, and
-      // the reason goes to decisions.tsv, not to `closed_by`: the item is still
-      // open. An item the check does not hold as the command found it is not
-      // asked, so the gate's own fixes for one (`--size m` and `--base` for a size
-      // s item, `gate --full`'s `--verification`) run as printed.
-      // A size is compared as it is read: an item with no size reads as `m` wherever
-      // size is consulted, so `--size m` on one changes nothing the check reads.
-      const scoped = MUTATION_SCOPE.filter((field) => (field === "size" ? (item.size ?? "m") !== (found.size ?? "m") : item[field] !== found[field]));
+      // Item 100, R22 and R23. At `verifying`, a change of the base or the
+      // verification can take an item the mutation check holds out of it (a base
+      // after its code, `--clear verification`), one step before a close that would
+      // then not be held to a receipt. Such an edit needs a reason, and the reason
+      // goes to decisions.tsv, not to `closed_by`: the item is still open. An item
+      // the check does not hold as the command found it is not asked, so the gate's
+      // own fixes for one (the size `s` line's `--size m` runs as printed, and its
+      // `--base` fix does at any status but `verifying`, where it names the reason;
+      // `gate --full`'s `--verification`) work. A size change cannot take an item
+      // out of the check (item 65: the hold is at every size), so size is not read.
+      const scoped = MUTATION_SCOPE.filter((field) => item[field] !== found[field]);
       if (item.status === "verifying" && scoped.length > 0 && heldByR1(store, state, found)) {
         if (values["closed-by"] === undefined) {
           throw new UserError(
