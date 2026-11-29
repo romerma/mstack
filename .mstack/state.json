@@ -962,7 +962,7 @@
         "the size matrix, and every playbook, skill and wiki page that states a size's verify step, say that size s runs `verify --mutation` after the last commit, and name the items the receipt exempts: the rule off, no base, no obligation, no code diff, and a forced close with its reason",
         "a test shows the refusal and the pass for a size s item"
       ],
-      "status": "reviewing",
+      "status": "done",
       "description": "A proposal of the 2026-11-16 report, not of its sources. Commit order does not prove a test failed. verification.tsv already records outcome and tree, so the gate can require, for an item with a test-first step, a failed row of the test command that predates the passing one. Belongs with items 41 and 42; a PreToolUse guard was rejected because mstack hooks nudge and do not block, and its own author documents the Bash bypass. Note of 2026-11-20: item 42's mutation-killed receipt already says the tests fail without the change, for the sizes that run it (m and l by the matrix of item 44). Whether the red receipt is then the s-tier check only, or a mutation-killed row counts as one at any tier, depends on how item 100 (the closing check on that receipt, parked on the user) lands. Design this after item 100.",
       "sdd": true,
       "size": "m",
@@ -973,7 +973,8 @@
       "seams": [
         "CLI: `mstack gate` exit code and the closing line it prints for the active item",
         "CLI: `mstack state set <slug> --status done` exit code and stderr"
-      ]
+      ],
+      "closed_by": "lone review round 2 test-verified at 6a9a383; gate --full passed at 8c16f4e; verify --mutation mutation-killed at 8c16f4e"
     },
     {
       "id": 66,

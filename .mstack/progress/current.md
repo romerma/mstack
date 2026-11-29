@@ -6,8 +6,8 @@
 > On close: append the summary to `history.md` and reset this file to the
 > empty template below.
 
-- **Item:** 65 red-receipt (size m, spec path; fork answered 2026-11-29: yes to 1)
-- **Status:** specifying
+- **Item:** none active (65 closed 2026-11-29; phase 3 is closed but for 63)
+- **Status:** -
 - **Branch:** main
 - **Base:** -
 - **Worktree:** none
@@ -139,35 +139,13 @@ Answered by the user on 2026-11-23 (rows in `decisions.tsv`, phase product):
 
 Standing: push `main` after closing work and check CI (user, 2026-11-17).
 
-Item 65 in flight, 2026-11-29. Fork answered (yes to 1, row with --resolves); acceptance
-reworded; design rows: criteria, pick (drop `item.size === "s"` from `heldCodeDiff`, size leaves
-`MUTATION_SCOPE`), rejected (a failed-row check; a separate `require_red_to_close`).
-Playbook steps: 1 understand `skip: size m` (read mutation.ts, verification.ts, gate.ts, cli.ts
-R22); 2 design done (rows); 3 throughput: blocking = the spec and its approval; workstreams =
-code+tests and docs, disjoint files but sharing CHANGELOG.md and decisions.tsv; shared state =
-state.json and decisions.tsv, serialized; one implementer, the code is about five lines; 4
-test-first brief; 5 implementer (Sonnet); 6 verify, then `verify --mutation` from a copy of the
-CLI (the item changes src/); 7 rebase; 8 review (lone or panel at m), ship.
-Next: spec-author (Sonnet) writes `.mstack/specs/red-receipt/`, then a spec-reviewer (Opus).
-
-Was parked, asked 2026-11-29: item 65 `red-receipt` (size m, seams set). Its one fork is in
-`decision_required` (`./bin/mstack state show 65`): the red receipt as item 100's killed
-mutation receipt extended to size s (recommended), or a new check for a failed `gate --full` row
-before the passing one. Facts found: receipts are written only by `gate --full`
-(`src/gate.ts:763`), which runs at any active status; of the 11 items with rows in this store,
-2 have any failed row at all; the s exemption is one condition, `item.size === "s"` in `heldCodeDiff`
-(`src/mutation.ts:400`); both routes run `obligations(state, item)`. The absent-rule default
-follows item 100's answer A (precedent, no second fork). On the answer:
-`./bin/mstack decide --phase intake --decision "1) <answer>" --why .. --evidence "<their words>" --result "<chosen>" --resolves red-receipt`,
-then `./bin/mstack state set red-receipt --status specifying` (an answered fork keeps the spec
-path, item 75's answer) and the spec path.
-
 Next, not blocked:
-0. Phase 3: item 100 closed 2026-11-25. Left: 65 (red receipt; design it now that 100 has landed:
-   see its description) and 63 (the paid probe is authorised since 2026-11-23). Then phase 4,
-   item 45 (the benchmark rerun is authorised; the release 0.3.0 is asked separately). This
-   repository is now under require_mutation_to_close: every item with a base, a size other than
-   s and a code diff needs its own verify --mutation, from a copy of the CLI when it changes src/. 44 closed 2026-11-20; its
+0. Phase 3: items 100 (2026-11-25) and 65 (2026-11-29) closed. Left: 63 (the paid probe is
+   authorised since 2026-11-23). Then phase 4, item 45 (the benchmark rerun is authorised; the
+   release 0.3.0 is asked separately). This repository is under require_mutation_to_close, and
+   since item 65 at every size: every item with a base, an obligation and a code diff needs its
+   own verify --mutation killed, from a copy of the CLI when it changes src/. An item sent to the
+   spec path by a fork needs `state set <slug> --sdd` by hand until item 111 lands. 44 closed 2026-11-20; its
    follow-up is 106, whose first point overlaps item 100's R26 to R28. Item 100 waits for the user
    and, being size l, needs a review round of two lens reports when it resumes. Follow-ups of 42:
    103, 107, 108 (102 and 105 closed 2026-11-20).

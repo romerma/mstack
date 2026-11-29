@@ -135,18 +135,18 @@ defined in those two files or their imports. A new test takes `SPAWN_TEST` as it
 
 ## 3. Verification and close
 
-- [ ] 3.1 Both runtimes, whole suite and R34's sweep as written: `bun run test`, `bun run
+- [x] 3.1 Both runtimes, whole suite and R34's sweep as written: `bun run test`, `bun run
   typecheck`, `./bin/mstack lint-plugin .`, `rg -U -i 'size\s+(\*\s+)?other\s+than' skills agents
   docs README.md GLOSSARY.md src CHANGELOG.md` (prints nothing); each command exits 0 (the `rg`
   exits 1 with no output) and `bun run test` ends ` 0 fail` for bun and `# fail 0` for node. Record
   R-to-test in the implementation report (`.mstack/progress/impl_red-receipt.md`, a `| R | Test |
   Where |` table with a row per requirement R1, R22, R23, R27 to R35; R34 maps to the sweep and
   the two `rg` commands of 2.1, R35 to the tests of 1.2).
-- [ ] 3.2 Independent review by a pass that did not write the code (a lone reviewer; size `m`).
-- [ ] 3.3 `./bin/mstack verify --mutation` for this item, run from a copy of the CLI outside the
+- [x] 3.2 Independent review by a pass that did not write the code (a lone reviewer; size `m`).
+- [x] 3.3 `./bin/mstack verify --mutation` for this item, run from a copy of the CLI outside the
   tree because the item changes `src/` (CONTRIBUTING.md; `git worktree add --detach
   "${TMPDIR:-/tmp}/mstack-cli" HEAD` and `"${TMPDIR:-/tmp}/mstack-cli/bin/mstack" verify
   --mutation` with the checkout as the working directory, `docs/wiki/The-CLI.md:972-978`), from a
   session not started with `--plugin-dir .`, last and alone after the last commit. It must print
   `mutation-killed`, which this item's own close reads.
-- [ ] 3.4 PR, merge gate, and close with `./bin/mstack state set red-receipt --status done`.
+- [x] 3.4 PR, merge gate, and close with `./bin/mstack state set red-receipt --status done`.

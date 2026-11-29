@@ -1783,3 +1783,43 @@ held on the default branch. No PR was opened: the user's yes to open one covers 
 
 **Filed.** Items 109 `git-answers-under-load` and 110 `verification-hint-followups`; item 108
 gained the callers that read a failed git as no repository or no lock.
+
+## 2026-11-29 - item 65 red-receipt closed (2 spec rounds, 2 code rounds)
+
+**What shipped.** The proof that an item's tests fail without its change is the killed receipt of
+`verify --mutation`, at every size: item 100's closing check no longer exempts size `s`
+(`heldCodeDiff`, `src/mutation.ts`). An item with a base, an obligation and a code diff closes
+only on a `mutation-killed` run that still holds, or a forced close with its reason. `size` left the
+`mutation-scope` fields, since a size change can no longer take an item out of the check; base and
+verification still ask `--closed-by` at `verifying`. The gate's size `s` `--base` fixes name
+`--closed-by` on a held item at `verifying`, asked only when a fix is printed. The size matrix,
+the feature and bug-fix playbooks, the wiki and the Unreleased CHANGELOG (item 100's and item
+44's entries amended, since no release carries them) say so.
+
+**The user's answer (2026-11-29).** Yes to 1: the red receipt is the mutation receipt extended to
+`s`, not a new check for a failed `gate --full` row before the passing one. It proves the item's own
+code is what the tests notice, it can be produced after the last commit, and it costs the same one
+run of the obligations. This store's receipts showed why a failed-row check would be hollow: of
+the 11 items with rows, 2 had any failed row at all.
+
+**What the rounds taught.** The spec review found at rung 4 that holding `s` made the size `s`
+line print a `--base` fix that R22 refuses (exit 2), the class item 100's R25 rules out; R30 now
+covers it. It also found a design row of mine false: lowering `l` to `m` at `verifying` does
+leave a check (the lens panel); recorded as a trade-off, item 44's way out. The code review's
+first blocking finding was my miss: the item took the spec path through its fork without `sdd`, so
+the gate read its table against A ids; answered by `state set --sdd`, and the route's gap is
+item 111.
+
+**Evidence.** `gate --full` at 8c16f4e: bun 1255 pass, 0 fail; node 1257 pass, 0 fail; typecheck
+and lint-plugin clean; receipt `passed`. `verify --mutation` from a detached copy of the CLI: 5
+code files reverted, the obligations failed in 595 s (the item's R32 size `s` test among them),
+`mutation-killed` with its start recorded, tree restored and clean. Lone review round 2
+`test-verified` at 6a9a383 (round 1 `verifier-failed` at 55e65df, both answered).
+
+**Closing.** Step 7 skipped: the implementer's commits were already one per task. No PR: the
+user's yes to open one covers item 60 only, as with item 100. `main` fast-forwarded to 8c16f4e and
+the item closed there without `--force`. Sessions ran as plain `claude`: no cost rows.
+
+**Filed.** Item 111 `spec-path-without-sdd`. Seen again: item 19 (the reviewer's row stopped
+satisfying `ledger check` at the commit that recorded it; the close itself reads approvals at any
+sha).
