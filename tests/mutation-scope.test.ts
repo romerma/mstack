@@ -1,6 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync, writeFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { delimiter, join } from "node:path";
 
 import { all as decisionRows } from "../src/decisions.ts";
 import { git, SPAWN_TEST } from "./mutation-fixture.ts";
@@ -74,9 +76,10 @@ test("R22 a title, a move to in_progress with --base, a done with --size after a
   // Item 65, R22: size is not in the scope, so no change of it at verifying asks for a reason, whatever it takes the item to or from.
   await withCloseRepo((r) => {
     held(r);
-    for (const args of [["--size", "l"], ["--size", "s"], ["--clear", "size"]]) {
+    for (const [args, size] of [[["--size", "l"], "l"], [["--size", "s"], "s"], [["--clear", "size"], undefined]] as const) {
       const edit = mstack(r.root, ["state", "set", "greet", ...args]);
       assert.equal(edit.code, 0, `${args.join(" ")}: ${edit.all}`);
+      assert.equal(item(r)["size"], size, `${args.join(" ")}: the size is not as asked`);
       assert.deepEqual(scopeRows(r), [], args.join(" "));
     }
   });
@@ -380,4 +383,67 @@ test("R30 size s: the gate's base fix names no --closed-by at verifying on an it
     },
     { rules: { ...RULES, require_mutation_to_close: false } },
   );
+});
+
+/** The gate's size `s` failure line for `greet`, fix included (`line -> fix`), or "" when it prints none. */
+const sizeLine = (r: CloseRepo, env: NodeJS.ProcessEnv = {}): string => mstack(r.root, ["gate", "--quiet"], env).all.split("\n").find((l) => l.includes("is size s but")) ?? "";
+
+/** The command a `[fail]` line prints between quotes, with `<commit>` and `"<why>"` filled in, as a person would run it. */
+function printed(line: string, commit: string): string[] {
+  const command = line.match(/'mstack (state set greet [^']*)'/)?.[1] ?? "";
+  return command.replace('"<why>"', "\0").split(" ").map((w) => (w === "\0" ? "the reason the fix asks for" : w === "<commit>" ? commit : w));
+}
+
+test("R30 size s: a lost start, and a diff git cannot measure, name --closed-by at verifying on a held item and run as printed, and do not at in_progress", SPAWN_TEST, async () => {
+  const LOST = "there is no point where the branch left main to measure from instead";
+  const prepare = (r: CloseRepo): void => {
+    shout(r);
+    // On main itself the branch has no commits of its own, and the item's base is not in its history: a start nothing replaces.
+    git(r.root, "switch", "-q", "main");
+    git(r.root, "merge", "-q", "--squash", "feat/greet");
+    git(r.root, "commit", "-q", "-m", "feat: shout (#1)");
+    setItem(r, { size: "s" });
+  };
+  await withCloseRepo((r) => {
+    prepare(r);
+    const main = git(r.root, "rev-parse", "HEAD");
+    setItem(r, { status: "in_progress" });
+    const early = sizeLine(r);
+    assert.ok(early.includes(LOST), early);
+    assert.ok(early.includes("'mstack state set greet --base <commit>' names the commit the item's work starts after"), early);
+    assert.doesNotMatch(early, /--closed-by/);
+    setItem(r, { status: "verifying" });
+    const line = sizeLine(r);
+    assert.ok(line.includes(LOST), line);
+    assert.ok(line.includes(`'mstack state set greet --base <commit> --closed-by "<why>"' names the commit the item's work starts after`), line);
+    const rows = scopeRows(r).length;
+    const ran = mstack(r.root, printed(line, main));
+    assert.equal(ran.code, 0, ran.all);
+    assert.equal(scopeRows(r).length, rows + 1);
+    assert.equal(item(r)["closed_by"], undefined);
+  });
+  // The diff git cannot measure: a numstat record that does not parse, through a stand-in `git` first on PATH.
+  await withCloseRepo((r) => {
+    shout(r);
+    setItem(r, { size: "s" });
+    const bin = join(r.scratch, "bin");
+    mkdirSync(bin, { recursive: true });
+    const real = execFileSync("sh", ["-c", "command -v git"], { encoding: "utf8" }).trim();
+    writeFileSync(join(bin, "git"), `#!/bin/sh\nfor arg in "$@"; do\n  if [ "$arg" = "--numstat" ]; then printf '0\\t0\\t\\000a\\000b\\000'; exit 0; fi\ndone\nexec '${real}' "$@"\n`, { mode: 0o755 });
+    const env = { PATH: `${bin}${delimiter}${process.env["PATH"] ?? ""}` };
+    const main = git(r.root, "rev-parse", "main");
+    setItem(r, { status: "in_progress" });
+    const early = sizeLine(r, env);
+    assert.ok(early.includes("git could not measure its diff"), early);
+    assert.ok(early.includes("'mstack state set greet --base <commit>' points it at a commit that exists"), early);
+    assert.doesNotMatch(early, /--closed-by/);
+    setItem(r, { status: "verifying" });
+    const line = sizeLine(r, env);
+    assert.ok(line.includes("git could not measure its diff"), line);
+    assert.ok(line.includes(`'mstack state set greet --base <commit> --closed-by "<why>"' points it at a commit that exists`), line);
+    const rows = scopeRows(r).length;
+    const ran = mstack(r.root, printed(line, main), env);
+    assert.equal(ran.code, 0, ran.all);
+    assert.equal(scopeRows(r).length, rows + 1);
+  });
 });

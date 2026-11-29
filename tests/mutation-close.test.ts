@@ -5,7 +5,7 @@ import { chmodSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { STATUSES } from "../src/lifecycle.ts";
-import { trackCurrent } from "./helpers.ts";
+import { recordClosingVerdict, trackCurrent } from "./helpers.ts";
 import { commitAll, git, put, SPAWN_TEST } from "./mutation-fixture.ts";
 import {
   answered, appendRowLike, done, editLastRow, gate, killedRun, lastRow, mstack, rawState, readyToClose, RULES, setItem, shout, storeCommit, tsvLines, withCloseRepo, type CloseRepo,
@@ -604,15 +604,23 @@ test("R32 size s: a store whose rules lack require_mutation_to_close holds the i
   );
 });
 
-test("R33 size s: an item already done is not read, with another item active", SPAWN_TEST, async () => {
-  await withCloseRepo((r) => {
-    shout(r);
-    const raw = rawState(r);
-    raw["items"][0] = { ...raw["items"][0], size: "s", status: "done", closed_by: "PR #1" };
-    raw["items"].push({ id: 2, slug: "other", title: "Another item", status: "in_progress", acceptance: ["it works"] });
-    writeFileSync(r.store.state, `${JSON.stringify(raw, null, 2)}\n`);
-    trackCurrent(r.box, "other");
-    const g = gate(r);
-    assert.deepEqual(g.lines, [], g.all);
-  });
+test("R33 size s: an item already done is not read, with another item active and the verdict rule on, so the closed-items audit runs", SPAWN_TEST, async () => {
+  await withCloseRepo(
+    (r) => {
+      shout(r);
+      const raw = rawState(r);
+      raw["items"][0] = { ...raw["items"][0], size: "s", status: "done", closed_by: "PR #1" };
+      raw["items"].push({ id: 2, slug: "other", title: "Another item", status: "in_progress", acceptance: ["it works"] });
+      writeFileSync(r.store.state, `${JSON.stringify(raw, null, 2)}\n`);
+      trackCurrent(r.box, "other");
+      // Without a verdict the audit of closed items fails on `greet`, which shows it reads the done item at all.
+      const audited = gate(r);
+      assert.equal(audited.code, 1, audited.all);
+      assert.match(audited.all, /greet/);
+      recordClosingVerdict(r.box, "greet", git(r.root, "rev-parse", "HEAD"));
+      const g = gate(r);
+      assert.deepEqual(g.lines, [], g.all);
+    },
+    { rules: { ...RULES, require_verdict_to_close: true } },
+  );
 });
