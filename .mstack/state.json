@@ -964,6 +964,7 @@
       ],
       "status": "reviewing",
       "description": "A proposal of the 2026-11-16 report, not of its sources. Commit order does not prove a test failed. verification.tsv already records outcome and tree, so the gate can require, for an item with a test-first step, a failed row of the test command that predates the passing one. Belongs with items 41 and 42; a PreToolUse guard was rejected because mstack hooks nudge and do not block, and its own author documents the Bash bypass. Note of 2026-11-20: item 42's mutation-killed receipt already says the tests fail without the change, for the sizes that run it (m and l by the matrix of item 44). Whether the red receipt is then the s-tier check only, or a mutation-killed row counts as one at any tier, depends on how item 100 (the closing check on that receipt, parked on the user) lands. Design this after item 100.",
+      "sdd": true,
       "size": "m",
       "base": "9dc08dc0d220a6aa0b97bb7675ed1af191c48809",
       "decision_required": "1) Should the red receipt be the killed receipt of `verify --mutation` that item 100 already checks, extended to size s, instead of a new check for a failed `gate --full` row before the passing one? Recommended: yes, because it proves the stronger thing (the item's own code reverted makes its tests fail, where a failed row proves only that something failed), it can be produced by anyone after the last commit where a failed row is lost once the fix is written, it costs the same one run of the obligations, and it reuses item 100's closing check instead of adding a second receipt kind. Yes rewords acceptance 1 and gives the size matrix's s row a verify --mutation step.",
@@ -972,8 +973,7 @@
       "seams": [
         "CLI: `mstack gate` exit code and the closing line it prints for the active item",
         "CLI: `mstack state set <slug> --status done` exit code and stderr"
-      ],
-      "sdd": true
+      ]
     },
     {
       "id": 66,
@@ -1723,6 +1723,23 @@
       "description": "The round 4 review approved with no blocking finding. The refusal for an empty --verification on an item with no verification of its own is true but does not say that the item runs the store's verify. Two shapes the code handles correctly have no test: the reviewer's mutant Q3 (given === '' instead of given.trim() === '') brings back round 3's blocking finding for --verification ' ', and Q2 brings back the do-nothing --clear verification hint for an item with nothing to run; both survive both suites.",
       "size": "s",
       "source": "item 100 review round 4, .mstack/progress/review_mutation-closing-check_r4.md non-blocking 1 and 2, 2026-11-25"
+    },
+    {
+      "id": 111,
+      "slug": "spec-path-without-sdd",
+      "title": "An item sent to the spec path by its fork never carries sdd, so the spec checks read it as a direct-path item",
+      "acceptance": [
+        "an item moved to specifying is read by the spec checks (the four artifacts, the spec size cap, the requirement-to-test table against the spec's R ids) whether or not --sdd was given",
+        "a test shows a fork-routed item past specifying refused without its spec, and its table read against R ids"
+      ],
+      "status": "pending",
+      "description": "Item 65 (2026-11-29) took the spec path through an answered fork, as intake.md:59 says (state set --status specifying, no --sdd), and reached reviewing with sdd unset. The checks that key on the flag then read it as direct path: src/rcheck.ts:62 reads acceptance ids A1..An unless item.sdd === true (the gate failed 15 lines on a table keyed to the spec's R ids), and src/gate.ts:425 holds only items with sdd === true to the four spec artifacts, so a fork-routed item past specifying with no spec would pass. Fixed for item 65 by state set --sdd at reviewing. Shown by: rg -n 'sdd' src/rcheck.ts src/gate.ts; ./bin/mstack state show red-receipt history in decisions.tsv (round 1 response row).",
+      "size": "s",
+      "source": "item 65 round 1 review, .mstack/progress/review_red-receipt.md blocking 1, 2026-11-29",
+      "seams": [
+        "CLI: `mstack state set <slug> --status specifying` stdout and the item it writes",
+        "CLI: `mstack gate` exit code and the spec lines it prints"
+      ]
     }
   ]
 }
