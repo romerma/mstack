@@ -23,8 +23,8 @@ change with the size link this file and say only their own step; this is the one
 an active `s` item whose code diff passes either limit: the fix is `mstack state set <slug> --size
 m`, not code squeezed to fit. It skips understand, design, the built-in review skills and the
 panel: the implementer's decision rows are the design record, and one reviewer (`mstack fanout
-plan --kind review --solo`) judges the diff. It runs `mstack verify --mutation` once the implementer's last commit is
-in, like the other sizes (the `m` paragraph says what that run does to the close).
+plan --kind review --solo`) judges the diff. It runs `mstack verify --mutation` once the
+implementer's last commit is in, like the other sizes (the `m` paragraph says what that run does to the close).
 
 **m** is everything that is neither `l` nor `s`. The session reads the code the change touches and
 writes the design itself: the criteria first, then the shape it picked and at least one alternative

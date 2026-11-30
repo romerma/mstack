@@ -197,7 +197,8 @@ step, and `mstack lint-plugin` fails a plugin where one of them stops linking it
   reviewer checks their findings.
 - **`l`** is a change that crosses several subsystems or carries more than 12 requirements. It adds
   `/mstack:understand`, the design skill's two fanned-out candidates and judge, and a review
-  panel: the gate fails an `l` item at `verifying` until one review round has two or more lens reports.
+  panel: the gate fails an `l` item at `verifying` until one review round has two or more lens
+  reports.
 
 At every size, implementation is delegated to `mstack:implementer` and reviewed by a pass that did
 not write it.
