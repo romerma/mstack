@@ -1764,6 +1764,23 @@
         "agents/orchestrator.md as read by a headless claude -p run with the plugin loaded",
         "CLI: mstack cost, the orchestrator and reviewer rows"
       ]
+    },
+    {
+      "id": 113,
+      "slug": "builtin-review-followups",
+      "title": "Follow-ups from item 63: an item raised from s to m after its first review never gets the built-in review skills, and two doc sentences overstate when they run",
+      "acceptance": [
+        "skills/review/SKILL.md step 3 runs the built-in review skills once per item, before its first review round at m or l, so an item reviewed at s and then raised to m gets them",
+        "docs/wiki/Skills-and-Playbooks.md's m bullet says the skills run before the first review round, and CHANGELOG's item 63 entry says a missing origin/HEAD writes a skip note",
+        "docs/wiki/The-CLI.md around line 317 is rewrapped with no stub line"
+      ],
+      "status": "pending",
+      "size": "s",
+      "source": "item 63 round 2 review, .mstack/progress/review_review-lenses-by-size_r2.md, 2026-11-30",
+      "seams": [
+        "skills/review/SKILL.md as read by a headless claude -p run with the plugin loaded",
+        "CLI: mstack lint-plugin exit code and stdout"
+      ]
     }
   ]
 }
