@@ -76,3 +76,4 @@ gate -> PASSED - 0 failures, 1 warning
 ```
 
 Follow-up: commit e7d6043 rewrapped four lines over 100 columns (review skill step 4, size-matrix s paragraph, wiki l bullet, The-CLI size summary), words unchanged; lint-plugin PASSED, doc links 0 broken.
+Follow-up 2: commit 7a75fff rewrapped one more line the first pass left (size-matrix s paragraph); only the table row remains over 100.
