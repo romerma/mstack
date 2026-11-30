@@ -188,12 +188,15 @@ and bug-fix playbooks and the design, review and implement skills link it and sa
 step, and `mstack lint-plugin` fails a plugin where one of them stops linking it.
 
 - **`s`** is a change on the direct path expected to fit in 60 changed lines of code in at most 3
-  code files. It skips understand, design and the review panel: one lone reviewer judges it. The
+  code files. It skips understand, design, the review panel and the built-in review skills: one lone reviewer judges it. The
   gate fails an active `s` item whose code diff passes either limit.
 - **`m`** is the rest. The session writes the design itself, with at least one rejected
-  alternative. Every size runs `mstack verify --mutation` after its last commit, `s` included.
+  alternative. Every size runs `mstack verify --mutation` after its last commit, `s` included. From `m`,
+  the review session first runs the built-in `/code-review`, `/simplify` and `/security-review`
+  (the last only with an `origin/HEAD`), and a reviewer checks their findings.
 - **`l`** is a change that crosses several subsystems or carries more than 12 requirements. It adds
-  `/mstack:understand`, the design skill's two fanned-out candidates and judge, and a review panel:
+  `/mstack:understand`, the design skill's two fanned-out candidates and judge, the same three
+  built-in review skills before the panel, and a review panel:
   the gate fails an `l` item at `verifying` until one review round has two or more lens reports.
 
 At every size, implementation is delegated to `mstack:implementer` and reviewed by a pass that did

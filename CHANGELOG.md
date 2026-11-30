@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **At sizes m and l the review runs the built-in `/code-review`, `/simplify` and `/security-review`** (item 63). The session invokes them before launching any reviewer, and each skill's findings go verbatim into a reviewer's brief, which answers each one as holds or does not; a held `/simplify` finding goes to the implementer's response round. At size s nothing changes: none of them runs. `/security-review` runs only when `origin/HEAD` resolves, otherwise the review notes the skip. No agent's tools change.
 - **An item cannot close without a killed mutation receipt** (item 100). A new rule,
   `rules.require_mutation_to_close`, is written `true` by `mstack setup`, and a `state.json`
   without it reads it `true`; the first rewrite of the file writes the key with the value it
