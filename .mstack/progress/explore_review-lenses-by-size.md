@@ -80,3 +80,48 @@ Not settled here: the interactive session this probe was run from lists `simplif
 `security-review` among its skills but no bare `code-review` (it lists plugin skills named
 `<plugin>:code-review`); the headless runs above list it. Evidence rung 5 for the headless surface
 only.
+
+## Verification runs, after the change (acceptance 2 and 3)
+
+Same wrapper. `plugin-before` is `git archive 0135e9a` (main); `plugin-after` is `git archive
+37a1a43` (this branch after the implementer). Project `probe63/sproj`: the bench template with a
+size `s` item `cleaning-fee` (base 6423e15, in_progress) whose branch adds `CLEANING_FEE_CENTS =
+2500` after any discount, tests updated, suite green, `origin/HEAD` set. `mproj` is the same with
+`state set cleaning-fee --size m`. Each run is a fresh copy; the whole prompt is `/mstack:review`.
+Costs are `mstack cost cleaning-fee` in the copy after the run.
+
+| Run | Plugin | Size | Skill calls by the session | main cache_write / cache_read | reviewer cache_write / cache_read | USD |
+|---|---|---|---|---|---|---|
+| sb1 | before | s | none | 17,330 / 114,936 | 20,905 / 103,167 | 0.4473 |
+| sb2 | before | s | none | 17,549 / 115,035 | 25,656 / 166,993 | 0.5328 |
+| sa1 | after | s | none | 18,668 / 170,179 (7 messages) | 14,333 / 103,727 | 0.4430 |
+| sa2 | after | s | none | 17,967 / 116,827 | 23,996 / 123,795 | 0.5200 |
+| m1 | after | m | code-review, simplify, security-review | 44,484 / 482,547 | 23,253 / 235,146 | 1.5846 |
+
+Size s: before 0.4473 and 0.5328 (mean 0.4901), after 0.4430 and 0.5200 (mean 0.4815). The
+reviewer's rows vary with what it explores, in both arms. The part that does not vary is the
+session reading the longer review skill: sa2 and sb2 both took 5 messages, and sa2's main
+cache_write is 418 tokens more. Neither after-run called Skill; each launched one
+`mstack:reviewer`, as before. n=2 per arm.
+
+m1, the session's calls in order (stream excerpt):
+
+```
+TOOL Skill {"skill": "code-review", "args": "medium"}
+TOOL Skill {"skill": "simplify", "args": "Report findings only. Stop before applying any fix; do not edit any file."}
+TOOL Skill {"skill": "security-review"}
+TOOL Agent  4 x Explore (simplify: reuse, simplification, efficiency, altitude), 1 x Explore (security)
+TOOL Agent {"subagent_type": "mstack:reviewer", "description": "Lone review of cleaning-fee", ...}
+```
+
+The reviewer's brief carried "=== /code-review findings (verbatim) ===" (5), "=== /security-review
+findings ===" (none, with its reason quoted) and "=== /simplify findings (verbatim, findings only;
+nothing was applied) ===", and said "Each finding is a CANDIDATE. Answer every one in your report,
+one by one ... A finding outside `git diff 6423e15...HEAD` is out of scope". Its report has a
+section "Candidate findings, answered one by one" with a line per finding: code-review 1 HOLDS
+(reproduced `-$24.50` live), 2 HOLDS but OUT OF SCOPE (lines unchanged by the diff), 3 OUT OF SCOPE,
+4 and 5 HOLD; the simplify reuse finding DOES NOT HOLD, with why. Its verdict, CHANGES_REQUESTED,
+went to the ledger as `verifier-failed` by `reviewer`. `git status` in m1 after the run: only
+`.mstack/` files changed; `/simplify` applied nothing.
+
+Rung 5 for both acceptance bullets, on the headless surface.
