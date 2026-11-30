@@ -29,7 +29,26 @@ The reviewer did not write the code. If that is not true, stop: fetch someone wh
    so the review after a round-1 panel is round 2. From round 3 it needs `--justify "<why>"`,
    which also writes the `review-r<N>` decision row the gate asks for. Pass the path it prints
    to the lone reviewer in the brief.
-3. Launch them in parallel, each with the full diff and a distinct lens. Give different lenses to
+3. At `m` and `l`, before launching any reviewer, invoke Claude Code's built-in `/code-review`,
+   `/simplify` and `/security-review` with the Skill tool from your own session. They start at
+   `m`; at `s` none runs, and the lone reviewer covers correctness, security and cleanup itself.
+   Your session has the Agent tool, so they fan out as written; the mstack agents declare no
+   Skill, and adding it would grow every launch at every size.
+   - `/security-review` only when `git rev-parse --verify -q origin/HEAD` succeeds, since it
+     fails at its first command without it; otherwise write a one-line skip note, and the
+     security lens is the reviewer's own.
+   - Tell `/simplify` to stop before it applies any fix: keep only its findings.
+   - Put each skill's findings verbatim in a reviewer's brief: `/code-review` to the correctness
+     lens, `/security-review` to the security lens, `/simplify` to the design lens (the
+     correctness lens when none is launched); all three to the lone reviewer of an `m` item
+     without a panel.
+   - The brief says each handed finding is a candidate the reviewer answers in its report, one
+     by one: it holds (with `file:line` and its evidence) or it does not (with why). A finding
+     outside `git diff <base>...HEAD` is out of scope: the three read the branch against
+     `origin/HEAD`.
+   - A held `/simplify` finding goes to the implementer's response round like any other
+     (review owns refactoring).
+4. Launch them in parallel, each with the full diff and a distinct lens. Give different lenses to
    different **models** where you can: models differ in blind spots, and agreement across models
    is signal in a way agreement across two runs of one model is not. `reviewer` runs on Opus
    and `implementer` on Sonnet, so the panel differs from the code's author by default, but
@@ -40,19 +59,19 @@ The reviewer did not write the code. If that is not true, stop: fetch someone wh
    - `design`, only when the diff adds or changes a module's interface or moves a seam: the
      reviewer reads the deep-module vocabulary and judges the diff with its tests
    Skip a lens that has nothing to review, and note that you skipped it.
-4. When they return, `mstack fanout check --kind review --worker ...` with the same workers as
+5. When they return, `mstack fanout check --kind review --worker ...` with the same workers as
    the plan, minus any lens you skipped. It names the ones that did not write a report. A reply
    is not evidence; act on the file or re-run the worker.
-5. `mstack:reviewer` runs the verification itself. The implementer's pasted output is not a
+6. `mstack:reviewer` runs the verification itself. The implementer's pasted output is not a
    substitute; the whole value of a second pass is that it does not inherit the first pass's
    assumptions.
-6. Quote each acceptance bullet and answer it **individually** with evidence. An aggregate
+7. Quote each acceptance bullet and answer it **individually** with evidence. An aggregate
    "all criteria met" is not a review.
-7. `mstack ledger check <slug>` at the current head SHA. A verdict against an older SHA does
+8. `mstack ledger check <slug>` at the current head SHA. A verdict against an older SHA does
    not carry over.
-8. Synthesize into one verdict: `APPROVED` or `CHANGES_REQUESTED`, then the findings ordered by
+9. Synthesize into one verdict: `APPROVED` or `CHANGES_REQUESTED`, then the findings ordered by
    severity, each with a `file:line`. A finding without a location is a feeling.
-9. One ledger row per review round, typed by the pass that formed the verdict it carries:
+10. One ledger row per review round, typed by the pass that formed the verdict it carries:
    - A lone `mstack:reviewer` records its own row (`--verifier reviewer`) before returning.
      Confirm the row exists with `mstack ledger check <slug>`. If no row exists, the
      reviewer did not finish its contract: re-run the reviewer, and do not type the row on

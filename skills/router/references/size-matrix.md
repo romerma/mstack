@@ -15,12 +15,13 @@ change with the size link this file and say only their own step; this is the one
 | Code diff | at most 60 changed lines in 3 code files | no limit | no limit |
 | `mstack verify --mutation` | after the last commit; with a base and a code diff, the close needs it killed | after the last commit; with a base and a code diff, the close needs it killed | after the last commit; with a base and a code diff, the close needs it killed |
 | `/mstack:verify` | yes | yes | yes |
+| Built-in `/code-review`, `/simplify`, `/security-review` | skip | the session invokes them before the review, as the review skill says | the session invokes them before the review, as the review skill says |
 | Review by a pass that did not write it | one lone reviewer | a lone reviewer, or a panel | a panel: two or more lens reports in one round |
 
 **s** is a request on the direct path (no `sdd`, no fork) whose code change you expect to fit in
 60 changed lines in at most 3 code files; tests, docs and the store do not count. The gate fails
 an active `s` item whose code diff passes either limit: the fix is `mstack state set <slug> --size
-m`, not code squeezed to fit. It skips understand, design and the panel: the implementer's
+m`, not code squeezed to fit. It skips understand, design, the built-in review skills and the panel: the implementer's
 decision rows are the design record, and one reviewer (`mstack fanout plan --kind review --solo`)
 judges the diff. It runs `mstack verify --mutation` once the implementer's last commit is in,
 like the other sizes (the `m` paragraph says what that run does to the close).
