@@ -1823,3 +1823,58 @@ the item closed there without `--force`. Sessions ran as plain `claude`: no cost
 **Filed.** Item 111 `spec-path-without-sdd`. Seen again: item 19 (the reviewer's row stopped
 satisfying `ledger check` at the commit that recorded it; the close itself reads approvals at any
 sha).
+
+## 2026-11-30 - item 63 review-lenses-by-size closed (size m, direct path, 2 review rounds)
+
+**What changed.** At sizes `m` and `l`, step 3 of the review skill has the session invoke Claude
+Code's built-in `/code-review`, `/simplify` and `/security-review` through the Skill tool before
+an item's first review round. `/simplify` is stopped before it applies anything. Each skill's
+findings go verbatim into a reviewer's brief, and the reviewer answers each one: holds, does not
+hold, or out of scope. `/security-review` runs only when `origin/HEAD` resolves. A skill the Skill
+tool refuses, or one that fails, gets a skip note, and its lens falls back to the reviewer's own.
+At `s` none of them runs. No agent's tools change. The size matrix has a row for it; the wiki
+and the CHANGELOG say so.
+
+**The probe (acceptance 1).** Nine headless runs, 2.28 USD, recorded in
+`explore_review-lenses-by-size.md`. The session's Skill tool accepts all three skills.
+`/security-review` fails at its first command without `origin/HEAD`. No mstack agent declares
+Skill. Declaring it works, at two costs:
+- it adds 4458 prompt tokens to every launch, at every size;
+- in a subagent, `/security-review` and `/simplify` lose their fan-out.
+That decided the design: the session invokes the skills, not the agents.
+
+**Verification (acceptance 2 and 3).** Each review ran with the plugin at `main` and at the
+branch, n=2 per arm:
+
+| Run | Plugin | Cost (USD) | Skill calls |
+|---|---|---|---|
+| Size `s`, before | `main` | 0.4473 and 0.5328 | none |
+| Size `s`, after | branch | 0.4430 and 0.5200 | none |
+| Size `m` (m1) | branch | 1.58 | `code-review`, `simplify`, `security-review` |
+
+- The longer skill costs a size `s` session about 418 tokens of cache write, ten times less than
+  the spread inside one arm.
+- In m1, the reviewer answered every handed finding.
+
+**What the session found.** This interactive session refused `code-review` with: "Skill
+code-review is disabled for model invocation in skillOverrides settings". The cause is the user's
+`~/.claude/settings.json`. The headless runs load project settings only, so they could not show
+it. The refusal rule in step 3 comes from this. Under that setting, this item's own review ran
+`/security-review` (no findings) and `/simplify` (22 findings, stopped before applying), not
+`/code-review`.
+
+**Rounds.**
+- Round 1 was APPROVED at a4500bb, with 9 non-blocking findings. Eight were taken. The ninth, the
+  orchestrator's path, became item 112. The response also added the rule that step 3 runs before
+  the first round only.
+- Round 2 was APPROVED at 4e3f5ea, with 3 non-blocking findings, which became item 113.
+
+**Closing.**
+- `verify --mutation` refused: no code changed since the base, the empty-diff exemption.
+- `gate --full` at cd3d314 passed on its second run. The first failed on bun's 5 s timeout in
+  `tests/provenance.test.ts:157`, item 107's case; 79e948f had passed with the same tree outside
+  the store.
+- My miss: I tried `in_progress -> verifying` directly. The transitions go through `reviewing`.
+- The implementer's report lacked the R table until the close asked for it.
+
+**Filed.** Item 112 `orchestrator-skips-builtin-review` and item 113 `builtin-review-followups`.

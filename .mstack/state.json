@@ -932,7 +932,7 @@
         "the review skill names each lens, the tier it starts at, and what is skipped below it",
         "a small item's review costs no more than it does today, shown with mstack cost"
       ],
-      "status": "in_progress",
+      "status": "done",
       "description": "Invoke, do not copy. Depends on item 44 (size tiers): a small item gets test first and the verify gate only; the extra lenses and /simplify (the home of the refactor that left the test-first loop) start at medium. /security-review needs an origin remote, and it is unconfirmed that a plugin can fire it through the Skill tool; mstack agents declare tools without Skill today.",
       "size": "m",
       "base": "0135e9ab8186ae6429eccf3804bb82ceeeae9b3f",
@@ -941,7 +941,8 @@
         "skills/review/SKILL.md and references/size-matrix.md as read by a headless claude -p run with the plugin loaded: the Skill calls the coordinator makes, by item size",
         "CLI: mstack cost, the reviewer and main rows of a size s review before and after the change",
         "CLI: mstack lint-plugin exit code and stdout"
-      ]
+      ],
+      "closed_by": "lone review round 2 test-verified at 4e3f5ea; gate --full passed at cd3d314 (a first run there failed on a 5 s bun timeout in tests/provenance.test.ts:157, item 107); verify --mutation refused, no code changed since the base"
     },
     {
       "id": 64,

@@ -6,10 +6,10 @@
 > On close: append the summary to `history.md` and reset this file to the
 > empty template below.
 
-- **Item:** 63 review-lenses-by-size (size m, direct path)
-- **Status:** in_progress; implemented and verified, review next
-- **Branch:** feat/review-lenses-by-size
-- **Base:** 0135e9a
+- **Item:** none active (63 closed 2026-11-30; phase 3 is closed)
+- **Status:** -
+- **Branch:** main
+- **Base:** -
 - **Worktree:** none
 
 ## Plan
@@ -117,16 +117,6 @@ watch is review rounds per item: if they do not drop after phase 1, intake is ce
   says only a real answer is kept; a test pins one ask when git fails. The review's matrix: 302 of
   302 printed hints do what they say. Next: a round 4 review of that change.
 
-- 2026-11-30 item 63: probe (9 headless runs, 2.28 USD) in `explore_review-lenses-by-size.md`:
-  a plugin skill can invoke /code-review, /simplify and /security-review through the session's
-  Skill tool (the last needs origin/HEAD); no mstack agent declares Skill, and declaring it adds
-  4458 prompt tokens to every launch. Design rows 2026-11-30T17:33Z (the session invokes them at m
-  and l, findings verbatim to a reviewer brief). Implementer commits d7bc79c, 18d0d65, 37a1a43
-  (report `impl_review-lenses-by-size.md`). Verified with the plugin before and after: size s
-  review 0.4901 vs 0.4815 USD mean (n=2), no Skill call; size m review calls all three and the
-  reviewer answers each finding. Next: the item's own review at m under its own rule (the three
-  skills from this session, then a lone reviewer), then verify --mutation, close.
-
 Headless runs: `run.mjs` builds a clean `env -i` env, uses the claude.ai login, and never
 passes bypassPermissions. Do not run `check.mjs` or `verify.mjs` while a batch is running
 (item 49).
@@ -150,9 +140,11 @@ Answered by the user on 2026-11-23 (rows in `decisions.tsv`, phase product):
 Standing: push `main` after closing work and check CI (user, 2026-11-17).
 
 Next, not blocked:
-0. Phase 3: items 100 (2026-11-25) and 65 (2026-11-29) closed. Left: 63 (the paid probe is
-   authorised since 2026-11-23). Then phase 4, item 45 (the benchmark rerun is authorised; the
-   release 0.3.0 is asked separately). This repository is under require_mutation_to_close, and
+0. Phase 3 is closed: items 100 (2026-11-25), 65 (2026-11-29) and 63 (2026-11-30). Next is phase
+   4, item 45 (the benchmark rerun is authorised; the release 0.3.0 is asked separately). Item 99's
+   backup must land before 45 reruns, and it waits on the user to name the folder. Follow-ups of 63:
+   112 and 113. At m and l the review now runs the built-in review skills from the session (review
+   step 3); here `code-review` is off in the user's skillOverrides, so it is skipped with a note. This repository is under require_mutation_to_close, and
    since item 65 at every size: every item with a base, an obligation and a code diff needs its
    own verify --mutation killed, from a copy of the CLI when it changes src/. An item sent to the
    spec path by a fork needs `state set <slug> --sdd` by hand until item 111 lands. 44 closed 2026-11-20; its
