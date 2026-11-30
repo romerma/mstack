@@ -77,3 +77,13 @@ gate -> PASSED - 0 failures, 1 warning
 
 Follow-up: commit e7d6043 rewrapped four lines over 100 columns (review skill step 4, size-matrix s paragraph, wiki l bullet, The-CLI size summary), words unchanged; lint-plugin PASSED, doc links 0 broken.
 Follow-up 2: commit 7a75fff rewrapped one more line the first pass left (size-matrix s paragraph); only the table row remains over 100.
+
+## R to test
+
+| R | Test | Where |
+|---|---|---|
+| A1 | the coordinator's probe runs R1 to R6b in .mstack/progress/explore_review-lenses-by-size.md | n/a: prose only, verified by headless runs with the plugin loaded, no test file |
+| A2 | lint-plugin plus the size m headless run m1 in the same report | n/a: prose only, verified by headless runs with the plugin loaded, no test file |
+| A3 | the before and after size s runs sb1, sb2, sa1, sa2 with mstack cost, same report | n/a: prose only, verified by headless runs with the plugin loaded, no test file |
+
+Round 3 gate: FAILED - 1 failure, 1 warning (the one failure: verification has not run at the new HEAD, a new commit voids earlier runs; it needs the coordinator's verify, not a content fix)
