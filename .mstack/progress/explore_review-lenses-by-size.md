@@ -76,10 +76,16 @@ The bodies the skills injected, first lines:
    diff. Stopped before that phase (R3), its output is a list of findings with `file` and `line`.
 4. All three read the branch against `origin/HEAD` first; none takes the item's base.
 
-Not settled here: the interactive session this probe was run from lists `simplify` and
-`security-review` among its skills but no bare `code-review` (it lists plugin skills named
-`<plugin>:code-review`); the headless runs above list it. Evidence rung 5 for the headless surface
-only.
+Interactive session (this one, the coordinator's, 2026-11-30, after the change): its skill list
+shows `simplify` and `security-review` but no bare `code-review`, and the Skill tool refused it:
+
+```
+Skill code-review is disabled for model invocation in skillOverrides settings
+```
+
+The user's `~/.claude/settings.json` has `"skillOverrides": {"code-review": "off", ...}`. The
+headless runs pass `--setting-sources project`, so they never load it. A user setting can turn a
+built-in skill off; step 3 of the review skill now says such a refusal gets the skip note (5e92a15).
 
 ## Verification runs, after the change (acceptance 2 and 3)
 
