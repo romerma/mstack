@@ -43,3 +43,13 @@ None found by rg. The review skill's step-3 sentence that at s the lone reviewer
 ## Deviations
 
 None. A first overlapping `bun run test` was started twice by mistake; the stray was killed and the suite rerun once cleanly (results above).
+
+## Round 2 (before review)
+
+Commit 5e92a15: step 3 of the review skill gets a bullet (a skill the Skill tool refuses gets the one-line skip note, quoting the refusal, and its lens is the reviewer's own); the changelog and the wiki say "when the Skill tool runs/allows them"; the wiki `s` bullet and the size-matrix `s` paragraph line are rewrapped, words unchanged. No code or tests changed, suite not rerun.
+
+```
+lint-plugin -> PASSED - 0 failures, 0 warnings
+check-doc-links -> 117 relative links checked, 0 broken
+gate -> PASSED - 0 failures, 1 warning
+```
