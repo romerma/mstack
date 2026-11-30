@@ -30,27 +30,28 @@ The reviewer did not write the code. If that is not true, stop: fetch someone wh
    which also writes the `review-r<N>` decision row the gate asks for. Pass the path it prints
    to the lone reviewer in the brief.
 3. At `m` and `l`, before launching any reviewer, invoke Claude Code's built-in `/code-review`,
-   `/simplify` and `/security-review` with the Skill tool from your own session. They start at
-   `m`; at `s` none runs, and the lone reviewer covers correctness, security and cleanup itself.
-   Your session has the Agent tool, so they fan out as written; the mstack agents declare no
-   Skill, and adding it would grow every launch at every size.
+   `/simplify` and `/security-review` with the Skill tool from your own session, before an item's
+   first review round only: a later round reviews the response to findings they already raised.
+   They start at `m`; at `s` none runs, and the lone reviewer covers correctness, security and
+   cleanup itself.
    - `/security-review` only when `git rev-parse --verify -q origin/HEAD` succeeds, since it
      fails at its first command without it; otherwise write a one-line skip note, and the
      security lens is the reviewer's own.
-   - A skill the Skill tool refuses (a user's `skillOverrides` can turn one off) gets the same
-     one-line skip note, quoting the refusal, and its lens is the reviewer's own.
-   - Tell `/simplify` to stop before it applies any fix: keep only its findings.
+   - A skill the Skill tool refuses (a user's `skillOverrides` can turn one off), or that fails,
+     gets the same one-line skip note, quoting why, and its lens is the reviewer's own.
+   - Tell `/simplify` to stop before it applies any fix: keep only its findings. Then
+     `git status --porcelain` shows nothing outside `.mstack/`; if it does, stop and say so.
    - Put each skill's findings verbatim in a reviewer's brief: `/code-review` to the correctness
-     lens, `/security-review` to the security lens, `/simplify` to the design lens (the
-     correctness lens when none is launched); all three to the lone reviewer of an `m` item
-     without a panel.
+     lens, `/security-review` to the security lens, `/simplify` to the design lens. A finding
+     whose lens is not launched goes to the correctness lens, and every finding goes to a lone
+     reviewer.
    - The brief says each handed finding is a candidate the reviewer answers in its report, one
      by one: it holds (with `file:line` and its evidence) or it does not (with why). A finding
      outside `git diff <base>...HEAD` is out of scope: the three read the branch against
      `origin/HEAD`.
    - A held `/simplify` finding goes to the implementer's response round like any other
      (review owns refactoring).
-4. Launch them in parallel, each with the full diff and a distinct lens. Give different lenses to
+4. Launch the reviewers in parallel, each with the full diff and a distinct lens. Give different lenses to
    different **models** where you can: models differ in blind spots, and agreement across models
    is signal in a way agreement across two runs of one model is not. `reviewer` runs on Opus
    and `implementer` on Sonnet, so the panel differs from the code's author by default, but

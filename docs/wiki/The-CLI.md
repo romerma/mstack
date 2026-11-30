@@ -310,8 +310,9 @@ are read and rewritten unchanged. `--clear size` removes it. Anything else is re
 value and the three allowed ones, and nothing is written. `state show` prints the size when the
 item has one. `/mstack` picks the size at intake and passes it to `state add`, by the rule in
 `skills/router/references/size-matrix.md`, the one table of which steps each size skips or adds
-(`s` skips understand, design and the review panel; every size runs `mstack verify --mutation`
-after its last commit; `l` adds understand, design twice and a lens panel). Two sizes are checked by code: the gate holds a size-`s` item to
+(`s` skips understand, design, the built-in review skills and the review panel; every size runs
+`mstack verify --mutation` after its last commit; `m` and `l` run the built-in review skills; `l`
+adds understand, design twice and a lens panel). Two sizes are checked by code: the gate holds a size-`s` item to
 its diff, and a size-`l` item at `verifying` to a review round of two or more lens reports (see
 "What `mstack gate` checks" in [Gates and hooks](Gates-and-Hooks.md)). An `sdd` item cannot be
 `s`, because `s` is the small item on the direct path and `sdd` is the spec path. Both flag
