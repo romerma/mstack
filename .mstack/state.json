@@ -935,13 +935,13 @@
       "status": "in_progress",
       "description": "Invoke, do not copy. Depends on item 44 (size tiers): a small item gets test first and the verify gate only; the extra lenses and /simplify (the home of the refactor that left the test-first loop) start at medium. /security-review needs an origin remote, and it is unconfirmed that a plugin can fire it through the Skill tool; mstack agents declare tools without Skill today.",
       "size": "m",
+      "base": "0135e9ab8186ae6429eccf3804bb82ceeeae9b3f",
       "source": "reports/Mejoras mstack con skills Pocock.md, 2026-11-16",
       "seams": [
         "skills/review/SKILL.md and references/size-matrix.md as read by a headless claude -p run with the plugin loaded: the Skill calls the coordinator makes, by item size",
         "CLI: mstack cost, the reviewer and main rows of a size s review before and after the change",
         "CLI: mstack lint-plugin exit code and stdout"
-      ],
-      "base": "0135e9ab8186ae6429eccf3804bb82ceeeae9b3f"
+      ]
     },
     {
       "id": 64,
@@ -1747,6 +1747,22 @@
       "seams": [
         "CLI: `mstack state set <slug> --status specifying` stdout and the item it writes",
         "CLI: `mstack gate` exit code and the spec lines it prints"
+      ]
+    },
+    {
+      "id": 112,
+      "slug": "orchestrator-skips-builtin-review",
+      "title": "An item the orchestrator drives skips the review skill's step 3: it has no Skill tool and dispatches the reviewer itself",
+      "acceptance": [
+        "an m or l item driven by mstack:orchestrator gets the built-in review skills' findings in its reviewer's brief, or a skip note that says why, as skills/review/SKILL.md step 3 says",
+        "a size s item driven by it costs no more than today, shown with mstack cost"
+      ],
+      "status": "pending",
+      "size": "s",
+      "source": "item 63 round 1 review, .mstack/progress/review_review-lenses-by-size.md finding 8, 2026-11-30",
+      "seams": [
+        "agents/orchestrator.md as read by a headless claude -p run with the plugin loaded",
+        "CLI: mstack cost, the orchestrator and reviewer rows"
       ]
     }
   ]
