@@ -37,6 +37,8 @@ The reviewer did not write the code. If that is not true, stop: fetch someone wh
    - `/security-review` only when `git rev-parse --verify -q origin/HEAD` succeeds, since it
      fails at its first command without it; otherwise write a one-line skip note, and the
      security lens is the reviewer's own.
+   - A skill the Skill tool refuses (a user's `skillOverrides` can turn one off) gets the same
+     one-line skip note, quoting the refusal, and its lens is the reviewer's own.
    - Tell `/simplify` to stop before it applies any fix: keep only its findings.
    - Put each skill's findings verbatim in a reviewer's brief: `/code-review` to the correctness
      lens, `/security-review` to the security lens, `/simplify` to the design lens (the

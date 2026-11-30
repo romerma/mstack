@@ -21,9 +21,9 @@ change with the size link this file and say only their own step; this is the one
 **s** is a request on the direct path (no `sdd`, no fork) whose code change you expect to fit in
 60 changed lines in at most 3 code files; tests, docs and the store do not count. The gate fails
 an active `s` item whose code diff passes either limit: the fix is `mstack state set <slug> --size
-m`, not code squeezed to fit. It skips understand, design, the built-in review skills and the panel: the implementer's
-decision rows are the design record, and one reviewer (`mstack fanout plan --kind review --solo`)
-judges the diff. It runs `mstack verify --mutation` once the implementer's last commit is in,
+m`, not code squeezed to fit. It skips understand, design, the built-in review skills and the
+panel: the implementer's decision rows are the design record, and one reviewer (`mstack fanout
+plan --kind review --solo`) judges the diff. It runs `mstack verify --mutation` once the implementer's last commit is in,
 like the other sizes (the `m` paragraph says what that run does to the close).
 
 **m** is everything that is neither `l` nor `s`. The session reads the code the change touches and
