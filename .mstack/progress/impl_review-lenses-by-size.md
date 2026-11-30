@@ -53,3 +53,24 @@ lint-plugin -> PASSED - 0 failures, 0 warnings
 check-doc-links -> 117 relative links checked, 0 broken
 gate -> PASSED - 0 failures, 1 warning
 ```
+
+## Round 3 (review round 1 response)
+
+Commit 41a2f16. `wc -w skills/review/SKILL.md`: 1077 before this round, 1085 after.
+
+- 1: step 3, after the /simplify stop: `git status --porcelain` must show nothing outside `.mstack/`, else stop and say so.
+- 2: routing rewritten: a finding whose lens is not launched goes to the correctness lens; every finding goes to a lone reviewer.
+- 3: origin/HEAD bullet kept; refusal bullet widened to "refuses, or that fails", skip note quoting why.
+- 4: "same three built-in review skills before the panel" dropped from the l bullet of the wiki, rewrapped.
+- 5: "Launch the reviewers in parallel".
+- 6: only the Agent tool / Skill rationale sentence cut; bullets stay.
+- 7: The-CLI.md size summary names the built-in review skills (s skips, m and l run).
+- 8: not mine (item 112).
+- 9: CHANGELOG entry rewrapped, no comma splice, the reviewer answers; wiki m bullet lines under the width and the condition moved after the object; size-matrix.md:26 rewrapped.
+- New: step 3 runs before an item's first review round only (one clause); CHANGELOG says "Before an item's first review round".
+
+```
+lint-plugin -> PASSED - 0 failures, 0 warnings
+check-doc-links -> 117 relative links checked, 0 broken
+gate -> PASSED - 0 failures, 1 warning
+```
