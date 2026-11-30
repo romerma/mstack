@@ -74,3 +74,5 @@ lint-plugin -> PASSED - 0 failures, 0 warnings
 check-doc-links -> 117 relative links checked, 0 broken
 gate -> PASSED - 0 failures, 1 warning
 ```
+
+Follow-up: commit e7d6043 rewrapped four lines over 100 columns (review skill step 4, size-matrix s paragraph, wiki l bullet, The-CLI size summary), words unchanged; lint-plugin PASSED, doc links 0 broken.
