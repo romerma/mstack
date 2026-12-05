@@ -670,7 +670,7 @@
         "The mstack arm reruns on the pilot tasks and the before-and-after table of hidden-test passes, regressions and tokens is in the README with real numbers",
         "CHANGELOG, plugin.json and package.json carry 0.3.0 (marketplace.json carries no version, decision row of 2026-12-05), history.md has the entry, and the tag is pushed"
       ],
-      "status": "in_progress",
+      "status": "reviewing",
       "size": "s",
       "base": "e19e39cf07f5c7e989d2b982c6f4bcf09debde7d"
     },

@@ -10,7 +10,7 @@
 - **Status:** in_progress; the mstack-after batch finished 2026-12-05 15:17Z (26.89 USD, 16/16
   solved, 0 regressions; cost per run flat: easy 1.51 vs 1.49, hard 2.21 vs 2.13). By the
   streams (scratchpad/bench45/split.py, rows of results.tsv only): the Sonnet implementer saved
-  on Opus, but the reviewer's cache reads grew 56% and are all Opus (22 launches against 18; T2
+  on Opus, but the reviewer's cache reads grew 56% and are all Opus (23 launches against 18; T2
   r1 took 4 rounds on findings beyond the issue) and the main session's grew 24%. No plain drift
   control: the user chose to finish the phase (2026-12-05); the README states the drift.
 - **Branch:** docs/benchmark-rerun-and-release
