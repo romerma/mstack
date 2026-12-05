@@ -19,9 +19,10 @@ merge gate (`mstack merge-gate`). Skills ask; these enforce. The code is in
 | `Stop` | the main agent ends its turn | runs the fast gate, quiet, and returns the failures as feedback rather than a block |
 | `SessionEnd` | a session ends | writes the session's token use to `.mstack/costs.tsv`; silent, fails open |
 
-Two facts shape every handler: a hook blocks either with exit code 2 or with a JSON
-`permissionDecision` of `deny` (which is how `PreToolUse` denies, and it exits 0), and a hook
-that times out renders no decision, so a gate must never depend on being slow. That is why the `Stop`
+Two facts shape every handler. A hook blocks with exit code 2 or with a JSON decision:
+`permissionDecision: "deny"` for `PreToolUse` (which is how mstack denies, and it exits 0), or
+`decision: "block"` for `Stop`, which mstack's `Stop` hook avoids on purpose. And a hook that
+times out renders no decision, so a gate must never depend on being slow. That is why the `Stop`
 hook runs only the fast gate, never a test suite.
 
 ### What PreToolUse denies
