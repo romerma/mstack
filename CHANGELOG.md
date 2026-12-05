@@ -3,17 +3,20 @@
 ## 0.3.0
 
 This release adds an intake step before the playbook, test-first work for the implementer, size
-tiers that scale the ceremony of an item, and a mutation check with a red receipt that an item
-needs to close. Roles run on set models and review rounds have a budget; at sizes m and l the
+tiers that scale the ceremony of an item, and a mutation check whose killed mutation receipt an
+item needs to close. Roles run on set models and review rounds have a budget; at sizes m and l the
 review also runs the built-in `/code-review`, `/simplify` and `/security-review`. A rerun of the
 benchmark found quality held (16/16 solved, 0 regressions) and the overhead against plain not cut.
+The repository's 201 commits were rewritten to imperative subjects, so every SHA changed: re-clone
+or reset an old clone.
 
 - **A benchmark rerun on this workflow found quality held and the overhead not cut** (item 45).
-  `mstack-after` solved 16/16 tasks with 0 regressions, as plain and `mstack-before` did.
+  `mstack-after` solved 16/16 runs with 0 regressions, as plain and `mstack-before` did.
   Cost per run is flat (easy $1.51 against $1.49, hard $2.21 against $2.13), tokens rose (easy
   1.79 M against 1.33 M, hard 3.15 M against 2.98 M) and turns fell on the easy tier (11.8
-  against 15.2). Plain costs $0.24 and $0.45 per run. The implementer's move to Sonnet saved
-  cost, and the reviewer's cache reads on Opus took it back. Two runs per easy task and one per
+  against 15.2) and rose on the hard one (15.8 against 15.0). Plain costs $0.24 and $0.45 per run. The implementer's move to Sonnet saved
+  cost, and the Opus cache reads of the reviewer (up 56%) and the main session (up 24%) took it
+  back. Two runs per easy task and one per
   hard task make a few percent noise, and the claude version drifted between the batches. The
   table is in the README under Benchmark.
 
