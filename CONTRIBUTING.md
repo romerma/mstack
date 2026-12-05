@@ -43,8 +43,7 @@ this repository drew a false conclusion from a reviewer subagent that was runnin
   repository's store, but that check ships with the code being missed, so a copy installed
   before it existed still says nothing — the habit is the only guard against those.
 - **There is no build step.** `src/` is what ships and what runs. Do not add a bundler, a
-  `dist/`, or a compile script; the reasoning, with measurements, is in the README under
-  Runtime.
+  `dist/`, or a compile script; the reasoning, with measurements, is under [Runtime](#runtime) below.
 - **The CLI uses `node:` builtins only.** A new runtime dependency changes the plugin's
   install story for every user, so it is a decision to argue for in the PR description, not
   a habit. `devDependencies` for tooling are fine.
@@ -77,3 +76,42 @@ subject of 72 characters or fewer, one change per commit, no AI attribution and 
 
 Product forks and their answers live in `.mstack/decisions.tsv`, one row per decision.
 If your PR reverses one, add the row that supersedes it and say why.
+
+## Runtime
+
+There is **no build step and no committed artifact**. The TypeScript in `src/` is what runs, so
+the file you review is the file that executes.
+
+`bin/mstack` is a small `sh` launcher. Claude Code ships as a native binary and hands plugins no
+runtime, so it resolves against whatever is already on the machine: `bun` runs `.ts` natively,
+and `node` strips types from 22.6 onward.
+
+Running source directly is normally the slow choice. It is not here, because the launcher sets
+`NODE_COMPILE_CACHE`, pointed at `${CLAUDE_PLUGIN_DATA}` so it survives plugin updates. Measured
+on an M-series Mac, on the post-edit hook, which is the hottest path in the plugin:
+
+| | |
+|---|---|
+| bun, `src/cli.ts` | 21.7 ms |
+| node, `src/cli.ts`, cold | 48.0 ms |
+| node, `src/cli.ts`, cached | **23.8 ms** |
+| node, pre-bundled `dist/cli.js` | 21.5 ms |
+
+Two milliseconds is not worth a build artifact in version control. A committed bundle cannot be
+reviewed, drifts from its source, and puts a diff in every commit that nobody reads. The cache
+invalidates itself when the source changes, and it costs 180 KB in a directory Claude Code
+already manages.
+
+The CLI uses only `node:` builtins with zero dependencies, so both runtimes execute it
+identically, and CI runs the tests under both plus the node branch of the launcher, so the
+fallback cannot rot. The 22.6 floor is a measured claim, not an inherited one: the full suite
+runs green on 22.6.0 (`PATH=~/.nvm/versions/node/v22.6.0/bin:$PATH npm run test:node`, which
+carries both flags) and CI keeps a job pinned there. `--experimental-strip-types` is a silent
+no-op on versions where stripping is already the default, so passing it always widens support
+rather than narrowing it, and `--disable-warning=ExperimentalWarning` goes with it because on
+22.6 the stripper writes to stderr on every invocation — which, on the post-edit hook, means on
+every edit.
+
+No lockfile is committed, deliberately: Claude Code auto-installs plugin dependencies when it
+finds a `package.json` **and** a lockfile together, and there is nothing here for a user to
+install.
