@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, symlinkSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -27,18 +27,46 @@ test("--check exits 0 when the committed images are what the script draws", () =
   assert.equal(r.code, 0, r.out);
 });
 
-test("--check exits 1 and names the file when a committed image differs by one byte", () => {
+test("--check exits 1 and names the file when any committed image differs by one byte", () => {
   const dir = mkdtempSync(join(tmpdir(), "mstack-images-"));
   try {
     assert.equal(draw("--dir", dir).code, 0);
     assert.equal(draw("--check", "--dir", dir).code, 0);
+    for (const name of imageNames()) {
+      const path = join(dir, name);
+      const good = readFileSync(path, "utf8");
+      writeFileSync(path, good.replace("<rect", "<rect  "));
+      const r = draw("--check", "--dir", dir);
+      assert.equal(r.code, 1, `${name}: ${r.out}`);
+      assert.match(r.out, new RegExp(`differs: .*${name.replace(".", "\\.")}`));
+      writeFileSync(path, good);
+    }
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("--check and the write mode run, and exit 1 on a differing image, when the script is reached through a symlink", () => {
+  const base = mkdtempSync(join(tmpdir(), "mstack-images-"));
+  try {
+    const link = join(base, "linked-scripts");
+    symlinkSync(join(ROOT, "scripts"), link);
+    const dir = join(base, "images");
+    mkdirSync(dir);
+    const run = (...args: string[]): { out: string; code: number } => {
+      const r = spawnSync(process.execPath, [join(link, "draw-images.mjs"), ...args], { encoding: "utf8", timeout: 30_000 });
+      return { out: `${r.stdout ?? ""}${r.stderr ?? ""}`, code: r.status ?? 1 };
+    };
+    assert.match(run("--dir", dir).out, /wrote \d+ images/);
+    assert.equal(readdirSync(dir).length, imageNames().length);
+    assert.equal(run("--check", "--dir", dir).code, 0);
     const path = join(dir, "flow.svg");
-    writeFileSync(path, readFileSync(path, "utf8").replace("pending", "pendinG"));
-    const r = draw("--check", "--dir", dir);
+    writeFileSync(path, readFileSync(path, "utf8").replace("<rect", "<rect  "));
+    const r = run("--check", "--dir", dir);
     assert.equal(r.code, 1, r.out);
     assert.match(r.out, /differs: .*flow\.svg/);
   } finally {
-    rmSync(dir, { recursive: true, force: true });
+    rmSync(base, { recursive: true, force: true });
   }
 });
 
@@ -115,36 +143,43 @@ test("a stray SVG in the images directory makes --check exit 1", () => {
   }
 });
 
-test("every drawn text sits on a rect of its own tone, and every fill is a palette hex colour", () => {
+test("every drawn text sits inside a rect of its own tone, and every fill is a palette hex colour with no opacity", () => {
   const p = palette();
   const inkOf = new Map(Object.values(p.tones).map((t) => [t.fill.toLowerCase(), t.ink.toLowerCase()]));
+  const num = (tag: string, attr: string): number => Number(new RegExp(`\\b${attr}="(-?[0-9.]+)"`).exec(tag)?.[1] ?? Number.NaN);
   for (const name of imageNames()) {
     const text = readFileSync(join(IMAGES_DIR, name), "utf8");
+    assert.doesNotMatch(text, /opacity/, `${name}: an opacity attribute can hide a label`);
     // `none` is allowed on a path (an arrow has no fill) and nowhere else; no named colour, no short hex
     for (const m of text.matchAll(/<(\w+)\b[^>]*?\b(?:fill|stroke)="([^"]*)"/g)) {
       const [, tag, value] = m;
       const ok = /^#[0-9a-f]{6}$/i.test(value!) || (value === "none" && tag === "path");
       assert.ok(ok, `${name}: <${tag}> uses ${value}`);
     }
-    let under: string | undefined;
+    let under: { fill: string; x: number; y: number; w: number; h: number } | undefined;
     let texts = 0;
-    for (const m of text.matchAll(/<(rect|text)\b[^>]*?\bfill="([^"]*)"/g)) {
-      const fill = m[2]!.toLowerCase();
+    for (const m of text.matchAll(/<(rect|text)\b[^>]*>/g)) {
+      const tag = m[0];
+      const fill = /\bfill="([^"]*)"/.exec(tag)?.[1]?.toLowerCase() ?? "";
       if (m[1] === "rect") {
         assert.ok(inkOf.has(fill), `${name}: a rect is filled ${fill}, which is no palette fill`);
-        under = fill;
+        under = { fill, x: num(tag, "x"), y: num(tag, "y"), w: num(tag, "width"), h: num(tag, "height") };
+        assert.ok(under.w > 0 && under.h > 0, `${name}: a rect of ${under.w} by ${under.h}`);
       } else {
         texts += 1;
         assert.notEqual(under, undefined, `${name}: a text with no rect before it`);
-        assert.equal(fill, inkOf.get(under!), `${name}: a text in ${fill} sits on a ${under} rect`);
+        assert.equal(fill, inkOf.get(under!.fill), `${name}: a text in ${fill} sits on a ${under!.fill} rect`);
+        const [x, y] = [num(tag, "x"), num(tag, "y")];
+        assert.ok(x >= under!.x && x <= under!.x + under!.w && y >= under!.y && y <= under!.y + under!.h, `${name}: a text at ${x},${y} is outside its rect`);
       }
     }
     assert.ok(texts > 0, `${name}: no text drawn`);
   }
 });
 
-test("flow.svg names every status of src/lifecycle.ts", () => {
+test("flow.svg draws every status of src/lifecycle.ts as the bold title of a box, or as the lead of a rule line", () => {
   const text = readFileSync(join(IMAGES_DIR, "flow.svg"), "utf8");
-  const words = [...text.matchAll(/>([^<]+)</g)].map((m) => m[1]!).join(" ");
-  for (const status of STATUSES) assert.match(words, new RegExp(`(^|[^a-z_])${status}([^a-z_]|$)`), `${status} is not in flow.svg`);
+  const titles = [...text.matchAll(/<text\b[^>]*font-weight="700"[^>]*>([^<]+)</g)].map((m) => m[1]!);
+  const leads = [...text.matchAll(/<text\b(?![^>]*font-weight)[^>]*>([a-z_]+):[^<]*</g)].map((m) => m[1]!);
+  for (const status of STATUSES) assert.ok(titles.includes(status) || leads.includes(status), `${status} is not a box title or a rule line in flow.svg`);
 });

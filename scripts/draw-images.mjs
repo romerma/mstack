@@ -10,7 +10,7 @@
 // The images must read on GitHub's light and dark themes with no media query, so the canvas is
 // transparent, every text sits on a filled shape whose fill gives it 4.5:1 contrast, and the one
 // line colour is a mid grey that shows against white and against #0d1117 (3:1 or better).
-import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -319,6 +319,6 @@ function main(argv) {
   return 0;
 }
 
-if (process.argv[1] !== undefined && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (process.argv[1] !== undefined && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))) {
   process.exit(main(process.argv.slice(2)));
 }
