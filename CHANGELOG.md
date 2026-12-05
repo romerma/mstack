@@ -7,18 +7,19 @@ tiers that scale the ceremony of an item, and a mutation check whose killed muta
 item needs to close. Roles run on set models and review rounds have a budget; at sizes m and l the
 review also runs the built-in `/code-review`, `/simplify` and `/security-review`. A rerun of the
 benchmark found quality held (16/16 solved, 0 regressions) and the overhead against plain not cut.
-The repository's 201 commits were rewritten to imperative subjects, so every SHA changed: re-clone
-or reset an old clone.
+The repository's first 201 commits were rewritten to imperative subjects, so every SHA changed:
+re-clone, or reset an old clone and run `git fetch --tags --force`, as the v0.1.0 to v0.2.1 tags
+moved too.
 
 - **A benchmark rerun on this workflow found quality held and the overhead not cut** (item 45).
   `mstack-after` solved 16/16 runs with 0 regressions, as plain and `mstack-before` did.
   Cost per run is flat (easy $1.51 against $1.49, hard $2.21 against $2.13), tokens rose (easy
   1.79 M against 1.33 M, hard 3.15 M against 2.98 M) and turns fell on the easy tier (11.8
   against 15.2) and rose on the hard one (15.8 against 15.0). Plain costs $0.24 and $0.45 per
-  run. The implementer's move to Sonnet saved cost, and the Opus cache reads of the reviewer (up
-  56%) and the main session (up 24%) took it back. Two runs per easy task and one per hard task
-  make a few percent noise, and the claude version drifted between the batches. The table is in
-  the README under Benchmark.
+  run. The implementer's move to Sonnet saved cost, and the cache reads of the reviewer (up 56%,
+  all on Opus now) and of the main session (up 24%) took it back; the spec-reviewer also moved
+  from Sonnet to Opus. Two runs per easy task and one per hard task make a few percent noise, and
+  the claude version drifted between the batches. The table is in the README under Benchmark.
 
 - **At sizes m and l the review runs the built-in `/code-review`, `/simplify` and
   `/security-review`** (item 63). Before an item's first review round, and when the Skill tool
