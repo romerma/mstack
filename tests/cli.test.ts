@@ -341,7 +341,7 @@ test("--status and --closed-by keep working exactly as before", () => {
   }
 });
 
-/** The `--clear` fields, as `mstack state set --help` lists them. */
+/** Six of the fields `mstack state set --help` lists as clearable; `size` and `seams` are tested in item-size-base.test.ts and seams.test.ts. */
 const CLEARABLE: readonly (readonly [string, string, unknown])[] = [
   ["description", "description", "a description to remove"],
   ["source", "source", "issue #4"],
@@ -351,7 +351,7 @@ const CLEARABLE: readonly (readonly [string, string, unknown])[] = [
   ["closed-by", "closed_by", "a note for the next reader"],
 ];
 
-test("every field the wiki says is clearable clears, and clearing it again says so", () => {
+test("every field in CLEARABLE clears, and clearing it again says so", () => {
   const sb = sandbox();
   try {
     for (const [flag, key, value] of CLEARABLE) {
