@@ -38,8 +38,8 @@ Use it when something is broken, wrong or slow. Every shipped line traces to run
 3. Write the failing test first. If it passes on unmodified code, you have not found the bug.
 4. `/mstack:design`, only if the fix crosses a function boundary.
 5. Delegate the fix to `mstack:implementer`, so a different pass reviews the diff.
-6. Verify on the same surface as step 1, and run `mstack verify --mutation` (it undoes the
-   change and checks that the tests fail).
+6. Verify on the same surface as step 1, and run `mstack verify --mutation` (it puts the
+   code back as it was, keeps the new tests, and checks that they fail).
 7. Commit so the failing repro lands before the fix in history.
 8. `/mstack:review`, then `/mstack:ship`.
 

@@ -229,8 +229,8 @@ mstack: greet-flag cannot close: its only verdicts are from the pass that wrote 
 ```
 
 The reviewer, at `reviewing`, runs the verification itself with `gate --full`, then
-`verify --mutation`: it undoes the item's change, runs the tests, and puts the change back.
-The tests must fail without the change; here they do, with a `TypeError`.
+`verify --mutation`: it puts the item's code back as it was, keeps the new tests, runs them,
+and restores the code. The tests must fail on the old code; here they do, with a `TypeError`.
 
 ```console
 $ mstack gate --full
