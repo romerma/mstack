@@ -98,5 +98,5 @@ rerun on the new claude version.
 
 | R | Test | Where |
 |---|---|---|
-| A1 | n/a: no code change; the table is checked against `cd sandbox/bench && bun summary.mjs` and the wall/cost computation pasted above | README.md:469 |
-| A2 | n/a: no code change; `rg -n '"version"' package.json .claude-plugin/plugin.json` shows 0.3.0 and the CHANGELOG heading is `## 0.3.0`; history.md and the tag are the coordinator's | CHANGELOG.md:3, package.json:3, .claude-plugin/plugin.json:5 |
+| A1 | n/a: no code change; checked by running `cd sandbox/bench && bun summary.mjs` | n/a: documentation only, table at README.md:469 matches the pasted summary.mjs output |
+| A2 | n/a: no code change; checked by `rg -n '"version"' package.json .claude-plugin/plugin.json` | n/a: version strings only (package.json:3, .claude-plugin/plugin.json:5, CHANGELOG.md:3); history.md and the tag are the coordinator's |
