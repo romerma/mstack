@@ -246,3 +246,4 @@ red-receipt	55e65dffbdb93bc8436b6f0a9ad93e92e1d3e5eb	verifier-failed	.mstack/pro
 red-receipt	6a9a383fa6e8f66e3ef56c16133186e3924e6311	test-verified	.mstack/progress/review_red-receipt_r2.md	reviewer	2026-11-29T18:13:28.452Z
 review-lenses-by-size	a4500bb49fd24fc3bbc22e46ee4d3ebd6e4d1331	test-verified	.mstack/progress/review_review-lenses-by-size.md	reviewer	2026-11-30T18:30:12.275Z
 review-lenses-by-size	4e3f5eaec3c703da6edc669c2e6e35e60a318a6a	test-verified	.mstack/progress/review_review-lenses-by-size_r2.md	reviewer	2026-11-30T18:37:20.188Z
+benchmark-rerun-and-release	77fffea758cc94fa68d2fec2829494186ed54b57	verifier-failed	.mstack/progress/review_benchmark-rerun-and-release.md	reviewer	2026-12-05T16:23:03.383Z
