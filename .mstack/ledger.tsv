@@ -249,3 +249,4 @@ review-lenses-by-size	4e3f5eaec3c703da6edc669c2e6e35e60a318a6a	test-verified	.ms
 benchmark-rerun-and-release	77fffea758cc94fa68d2fec2829494186ed54b57	verifier-failed	.mstack/progress/review_benchmark-rerun-and-release.md	reviewer	2026-12-05T16:23:03.383Z
 benchmark-rerun-and-release	a48314937362c84079db0fc7d05a56091b3eb77b	verifier-failed	.mstack/progress/review_benchmark-rerun-and-release_r2.md	reviewer	2026-12-05T16:31:44.836Z
 benchmark-rerun-and-release	9d1494f7200cc3dfe39ea2cd13cd8ab93581630b	test-verified	.mstack/progress/review_benchmark-rerun-and-release_r3.md	reviewer	2026-12-05T16:34:40.171Z
+docs-rewrite	af88dc27624cc99d8c926c68e5c2a85ad11a5dab	verifier-failed	.mstack/progress/review_docs-rewrite_reader.md (CHANGES_REQUESTED, 3 blocking) and .mstack/progress/review_docs-rewrite_facts.md (CHANGES_REQUESTED, 5 blocking): panel round 1, reader on Sonnet, facts on Opus	review panel	2026-12-05T21:29:35.947Z

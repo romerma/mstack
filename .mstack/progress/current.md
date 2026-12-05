@@ -7,23 +7,17 @@
 > empty template below.
 
 - **Item:** 114 docs-rewrite (size m, feature playbook, direct path)
-- **Status:** in_progress. The implementer finished (report impl_docs-rewrite.md, HEAD 5a6fe7c):
-  README 172 lines, total 1,450, six SVGs, all slices committed, nothing pushed. Its own
-  `ledger record --verifier implementer` was denied by the permission classifier; the
-  coordinator did not record it on its behalf (told the user). SVGs rendered on white and on
-  #0d1117 with headless Chrome: readable; two glitches (enforcement.svg arrow crosses the
-  "Gates" pill, flow.svg CHANGES_REQUESTED pill sits on the loop arrow). Review step 3 done:
-  /security-review no findings, /simplify 4 lenses, findings only, /code-review skipped (off in
-  the user's skillOverrides). Their findings are saved verbatim in the session scratchpad
-  `rev114/security-review.md` and `rev114/simplify.md`; if the scratchpad is gone, re-run them.
-  `gate --full` at 5a6fe7c FAILED on the verification, run while five agents loaded the
-  machine and with no failing test named in its output. Next: re-run the verification terms
-  one by one to find the failure (or a flake, like CI's R16 async on 2026-12-05), then
-  `verify --mutation` (scripts/ is not the CLI's source, so the checkout can run it), then the
-  panel: `fanout plan --kind review --worker reader --worker facts`, reader on Sonnet, facts
-  on Opus, the simplify and security findings to the facts lens. Publishing the live wiki is
-  asked of the user first. To file after this item: the flaky `tests/run-async.test.ts:163`
-  (R16 async, oldest-node job, passed on rerun).
+- **Status:** in_progress, round 2. Round 1 (HEAD af88dc2): `gate --full` passed unloaded (the
+  earlier red ran under load); `verify --mutation` from a worktree copy killed (5 draw-images
+  tests fail without the script; the checkout refuses since scripts/ is in the running tree).
+  Panel: reader (Sonnet) and facts (Opus) both CHANGES_REQUESTED, 3 and 5 blocking; ledger row
+  verifier-failed at af88dc2 (--verifier "review panel"); the response row lists what is taken.
+  Next: `mstack:implementer` round 2 on both reports, then a round 2 review (lone or panel), then
+  reviewing -> verifying -> done, then ask the user before publishing the live wiki. Built-in
+  review findings: scratchpad `rev114/simplify.md` and `rev114/security-review.md`. To file
+  after this item: the flaky `tests/run-async.test.ts:163` (R16 async, passed on rerun). This
+  session loaded the marketplace plugin, so the Stop hook runs the cached 0.3.0 CLI and warns;
+  `./bin/mstack gate` is green.
 - **Branch:** docs/rewrite-readme-and-wiki
 - **Base:** ccbd575
 - **Worktree:** none
