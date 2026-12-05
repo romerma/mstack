@@ -111,7 +111,7 @@ function walkthrough(root: string, leaveOut: { report?: boolean; gateFull?: bool
   step("git add the store", git("add", "-A"), 0);
   step("git commit the store", git("commit", "-q", "-m", "chore: add the mstack store"), 0);
 
-  // "Add it and open it"
+  // "Add the item and open it"
   step(
     "state add",
     mstack(
@@ -126,7 +126,7 @@ function walkthrough(root: string, leaveOut: { report?: boolean; gateFull?: bool
   const open = step("state set in_progress", mstack("state", "set", "greet-flag", "--status", "in_progress"), 0);
   assert.match(open.out, /base: \(unset\) -> "[0-9a-f]{40}"/);
 
-  // "The gate holds you to the checkpoint discipline"
+  // "The gate holds you to the checkpoint"
   const red = step("gate with current.md untouched", mstack("gate"), 1);
   assert.match(red.out, /\[fail\] {2}1 greet-flag \(in_progress\) is active but progress\/current\.md is not/);
   // the page: change `- **Item:** _none_` and replace the italic line under `## Next step`, the rest of the template stays
@@ -156,7 +156,7 @@ function walkthrough(root: string, leaveOut: { report?: boolean; gateFull?: bool
   assert.match(shortcut.out, /mstack: in_progress -> done is not a legal transition/);
   step("state set reviewing", mstack("state", "set", "greet-flag", "--status", "reviewing"), 0);
 
-  // "The close is audited": with the implementer's row alone the close is refused, and --force does not get past it
+  // "The close needs someone else's verdict": with the implementer's row alone the close is refused, and --force does not get past it
   const author = step("forced close on the author's row alone", mstack("state", "set", "greet-flag", "--status", "done", "--force", "--closed-by", "demo walkthrough"), 2);
   assert.match(author.out, /mstack: greet-flag cannot close: its only verdicts are from the pass that wrote the code \(only implementer\)/);
   // then the reviewer runs gate --full at reviewing, where it is green, and records its row
@@ -193,7 +193,7 @@ function walkthrough(root: string, leaveOut: { report?: boolean; gateFull?: bool
   assert.match(gate.out, /\[ok\] {4}1 closed item\(s\) carry a ledger verdict/);
   assert.match(gate.out, /PASSED - 0 failures, 1 warning/);
 
-  // "What a new commit does to that verdict"
+  // "A new commit voids the verdict"
   step("git add the close", git("add", "-A"), 0);
   step("git commit the close", git("commit", "-q", "-m", "chore: close greet-flag"), 0);
   writeFileSync(join(root, "README.md"), "# demo\n");

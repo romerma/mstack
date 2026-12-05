@@ -341,7 +341,7 @@ test("--status and --closed-by keep working exactly as before", () => {
   }
 });
 
-/** The six `--clear` takes, exactly as `docs/wiki/The-CLI.md` promises them. */
+/** The `--clear` fields, as `mstack state set --help` lists them. */
 const CLEARABLE: readonly (readonly [string, string, unknown])[] = [
   ["description", "description", "a description to remove"],
   ["source", "source", "issue #4"],
@@ -555,12 +555,11 @@ test("hook stop keeps its JSON on stdout and the gate's failures on stderr", () 
 
 /**
  * Characterization, not endorsement: this pins what `--full` does **today** so
- * the scoping in `docs/wiki/The-CLI.md` is executable rather than prose.
+ * the scoping of `--quiet` is executable rather than prose.
  *
  * `--quiet` governs the gate's own lines. The verify command runs with its
- * stdio inherited, so its output reaches stdout whatever the flag says, and the
- * page's "nothing else on stdout" promise is therefore about the fast gate
- * only. Anything that wires `--full` to a hook — where stdout is the structured
+ * stdio inherited, so its output reaches stdout whatever the flag says, and
+ * `--quiet`'s "nothing else on stdout" is therefore about the fast gate only. Anything that wires `--full` to a hook — where stdout is the structured
  * channel — has to change this deliberately, and this test is what makes that
  * a decision instead of an accident.
  */

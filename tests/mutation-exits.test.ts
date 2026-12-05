@@ -460,7 +460,7 @@ test("A4 under a lock the hook denies git's options given with a space and the p
 });
 
 test("A6 an obligation that runs a script the revert removed through an interpreter is killed wherever the interpreter does not exit 126 or 127", SPAWN_TEST, async () => {
-  // What docs/wiki/The-CLI.md says of it: node exits 1 for a script that is not there, and dash 2.
+  // What the interpreters do: node exits 1 for a script that is not there, and dash 2.
   const interpreters: [string, string, string, string][] = [["node", "scripts/check.js", "process.exit(0);\n", "exit 1"]];
   if (existsSync("/bin/dash")) interpreters.push(["/bin/dash", "scripts/check.sh", "exit 0\n", "exit 2"]);
   for (const [interpreter, script, body, exit] of interpreters) {
