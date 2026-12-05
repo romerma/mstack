@@ -36,8 +36,8 @@
 <text x="915" y="87.9" font-size="14" font-weight="700" fill="#0b2545" text-anchor="middle">SessionEnd</text>
 <text x="915" y="104.4" font-size="12" fill="#0b2545" text-anchor="middle">writes token use</text>
 <text x="915" y="120.4" font-size="12" fill="#0b2545" text-anchor="middle">to costs.tsv</text>
-<rect x="20" y="178" width="330" height="26" rx="8" fill="#1f2937"/>
-<text x="185" y="194.4" font-size="12" fill="#ffffff" text-anchor="middle">Gates: commands that check the store</text>
+<rect x="280" y="178" width="330" height="26" rx="8" fill="#1f2937"/>
+<text x="445" y="194.4" font-size="12" fill="#ffffff" text-anchor="middle">Gates: commands that check the store</text>
 <rect x="20" y="214" width="230" height="96" rx="8" fill="#fde9b8"/>
 <text x="135" y="241.9" font-size="14" font-weight="700" fill="#4a2c00" text-anchor="middle">mstack gate</text>
 <text x="135" y="258.4" font-size="12" fill="#4a2c00" text-anchor="middle">fast: store, state and</text>
