@@ -1878,3 +1878,34 @@ it. The refusal rule in step 3 comes from this. Under that setting, this item's 
 - The implementer's report lacked the R table until the close asked for it.
 
 **Filed.** Item 112 `orchestrator-skips-builtin-review` and item 113 `builtin-review-followups`.
+
+## 2026-12-05 - item 45 benchmark-rerun-and-release closed (size s, direct path, 3 review rounds)
+
+**What changed.** The mstack-after arm reran the baseline shape (easy T1-T6 x 2 reps, hard H1-H4
+x 1 rep, budget 8 per run) for 26.89 USD. The README has a Benchmark section with the table, and
+0.3.0 is released: CHANGELOG, `plugin.json` and `package.json` carry it, and tag v0.3.0 is pushed.
+
+**Results.**
+- Quality held: 16/16 runs solved, 0 regressions, in both mstack arms.
+- The overhead was not cut. Tokens went up a third on easy and 6% on hard.
+- By the streams, the Sonnet implementer saved Opus spend, but the reviewer (cache reads up 56%,
+  all on Opus now) and the main session (up 24%) took it back.
+- No plain drift control ran: the user chose to finish the phase.
+
+**Rounds.**
+- Round 1, CHANGES_REQUESTED: the CHANGELOG blamed the reviewer alone, and "16/16 tasks" should
+  be runs.
+- Round 2, CHANGES_REQUESTED: the 56% was called an Opus figure (on Opus alone it is +99%).
+- Round 3, APPROVED and test-verified at 9d1494f, justified because the tag cannot be edited after
+  it is pushed.
+
+**Closing.**
+- `gate --full` passed at 263f97f.
+- `verify --mutation` refused in the checkout, since the revert touches the running CLI's
+  `plugin.json` and `package.json`. Run from a worktree copy, it survived: no test reads the
+  version string. Closed with `--force` and the reason.
+- The implementer's R table first had file paths in the Where cells, which turned the gate red;
+  77fffea fixed it with `n/a:` cells.
+
+**Not filed yet.** Reviewer findings beyond the issue inflate rounds at size s, and the main
+session is the largest cost. Both are candidates for the next phase.

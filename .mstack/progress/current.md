@@ -6,24 +6,13 @@
 > On close: append the summary to `history.md` and reset this file to the
 > empty template below.
 
-- **Item:** 45 benchmark-rerun-and-release (size s, direct path)
-- **Status:** in_progress; the mstack-after batch finished 2026-12-05 15:17Z (26.89 USD, 16/16
-  solved, 0 regressions; cost per run flat: easy 1.51 vs 1.49, hard 2.21 vs 2.13). By the
-  streams (scratchpad/bench45/split.py, rows of results.tsv only): the Sonnet implementer saved
-  on Opus, but the reviewer's cache reads grew 56% and are all Opus (23 launches against 18; T2
-  r1 took 4 rounds on findings beyond the issue) and the main session's grew 24%. No plain drift
-  control: the user chose to finish the phase (2026-12-05); the README states the drift.
-- **Branch:** docs/benchmark-rerun-and-release
-- **Base:** e19e39c
+- **Item:** none active. Item 45 closed 2026-12-05 and 0.3.0 is released (tag v0.3.0 pushed).
+- **Status:** phase 4 is closed. Next is a new item the user asked for on 2026-12-05: rewrite the
+  README and the wiki from scratch, short and easy to read, with generated images, always
+  explaining the playbooks and agents with good examples. It needs intake first.
+- **Branch:** main
+- **Base:** none
 - **Worktree:** none
-
-Item 45 in flight. `verify.mjs` and `check.mjs` passed before the batch. The batch script is
-`scratchpad/bench45/batch.sh` (session scratchpad): mstack-after, T1-T6 x 2 reps and H1-H4 x
-1 rep, budget 8 per run, stopping once the arm passes 30 USD. Every run archives the checkout's
-HEAD, so nothing is committed until it ends (version e19e39c). claude 2.1.337 here against
-2.1.316-319 in the baseline, same model (claude-opus-5-5); a plain rerun as a drift control is
-next if the spend allows. Then the README table and CHANGELOG by an implementer, a lone review,
-and the release 0.3.0 asked of the user before any tag.
 
 ## Plan
 
@@ -153,9 +142,10 @@ Answered by the user on 2026-11-23 (rows in `decisions.tsv`, phase product):
 Standing: push `main` after closing work and check CI (user, 2026-11-17).
 
 Next, not blocked:
-0. Phase 3 is closed: items 100 (2026-11-25), 65 (2026-11-29) and 63 (2026-11-30). Next is phase
-   4, item 45 (the benchmark rerun is authorised; the release 0.3.0 is asked separately). Item 99
-   no longer holds 45 back: on 2026-12-05 the user chose no backup at all (decision row). Follow-ups of 63:
+0. Phases 3 and 4 are closed: items 100, 65, 63, and 45 (2026-12-05, release 0.3.0). Next is
+   the docs rewrite above, filed through intake. Not filed yet, from item 45's benchmark: reviewer
+   findings beyond the issue inflate rounds at size s, and the main session is the largest cost.
+   Follow-ups of 63:
    112 and 113. At m and l the review now runs the built-in review skills from the session (review
    step 3); here `code-review` is off in the user's skillOverrides, so it is skipped with a note. This repository is under require_mutation_to_close, and
    since item 65 at every size: every item with a base, an obligation and a code diff needs its
