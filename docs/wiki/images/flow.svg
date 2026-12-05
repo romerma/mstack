@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 924 296" width="924" height="296" role="img" aria-label="A work item's statuses: pending, in_progress, reviewing, verifying, done, with the spec path through specifying and spec_ready" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+<defs><marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8b949e"/></marker></defs>
+<rect x="17.5" y="11" width="93" height="22" rx="8" fill="#1f2937"/>
+<text x="64" y="25.4" font-size="12" fill="#ffffff" text-anchor="middle">direct path</text>
+<rect x="18.5" y="161" width="79" height="22" rx="8" fill="#1f2937"/>
+<text x="58" y="175.4" font-size="12" fill="#ffffff" text-anchor="middle">spec path</text>
+<rect x="20" y="50" width="160" height="78" rx="8" fill="#e5e7eb"/>
+<text x="100" y="84.9" font-size="14" font-weight="700" fill="#111827" text-anchor="middle">pending</text>
+<text x="100" y="101.4" font-size="12" fill="#111827" text-anchor="middle">filed at intake</text>
+<rect x="204" y="50" width="160" height="78" rx="8" fill="#cdeedb"/>
+<text x="284" y="76.9" font-size="14" font-weight="700" fill="#0b3d20" text-anchor="middle">in_progress</text>
+<text x="284" y="93.4" font-size="12" fill="#0b3d20" text-anchor="middle">implementer builds,</text>
+<text x="284" y="109.4" font-size="12" fill="#0b3d20" text-anchor="middle">tests first</text>
+<rect x="388" y="50" width="160" height="78" rx="8" fill="#fde9b8"/>
+<text x="468" y="76.9" font-size="14" font-weight="700" fill="#4a2c00" text-anchor="middle">reviewing</text>
+<text x="468" y="93.4" font-size="12" fill="#4a2c00" text-anchor="middle">reviewer judges;</text>
+<text x="468" y="109.4" font-size="12" fill="#4a2c00" text-anchor="middle">not the author</text>
+<rect x="572" y="50" width="160" height="78" rx="8" fill="#cfe3ff"/>
+<text x="652" y="76.9" font-size="14" font-weight="700" fill="#0b2545" text-anchor="middle">verifying</text>
+<text x="652" y="93.4" font-size="12" fill="#0b2545" text-anchor="middle">the close is audited</text>
+<text x="652" y="109.4" font-size="12" fill="#0b2545" text-anchor="middle">by code</text>
+<rect x="756" y="50" width="160" height="78" rx="8" fill="#e5e7eb"/>
+<text x="836" y="84.9" font-size="14" font-weight="700" fill="#111827" text-anchor="middle">done</text>
+<text x="836" y="101.4" font-size="12" fill="#111827" text-anchor="middle">terminal</text>
+<path d="M180 89 L204 89" fill="none" stroke="#8b949e" stroke-width="2" marker-end="url(#head)"/>
+<path d="M364 89 L388 89" fill="none" stroke="#8b949e" stroke-width="2" marker-end="url(#head)"/>
+<path d="M548 89 L572 89" fill="none" stroke="#8b949e" stroke-width="2" marker-end="url(#head)"/>
+<path d="M732 89 L756 89" fill="none" stroke="#8b949e" stroke-width="2" marker-end="url(#head)"/>
+<rect x="20" y="200" width="160" height="78" rx="8" fill="#e3d9fb"/>
+<text x="100" y="226.9" font-size="14" font-weight="700" fill="#2e1065" text-anchor="middle">specifying</text>
+<text x="100" y="243.4" font-size="12" fill="#2e1065" text-anchor="middle">spec-author writes</text>
+<text x="100" y="259.4" font-size="12" fill="#2e1065" text-anchor="middle">the spec</text>
+<rect x="204" y="200" width="160" height="78" rx="8" fill="#e3d9fb"/>
+<text x="284" y="226.9" font-size="14" font-weight="700" fill="#2e1065" text-anchor="middle">spec_ready</text>
+<text x="284" y="243.4" font-size="12" fill="#2e1065" text-anchor="middle">spec-reviewer</text>
+<text x="284" y="259.4" font-size="12" fill="#2e1065" text-anchor="middle">approved it</text>
+<path d="M100 128 L100 200" fill="none" stroke="#8b949e" stroke-width="2" marker-end="url(#head)"/>
+<path d="M180 239 L204 239" fill="none" stroke="#8b949e" stroke-width="2" marker-end="url(#head)"/>
+<path d="M284 200 L284 128" fill="none" stroke="#8b949e" stroke-width="2" marker-end="url(#head)"/>
+<path d="M468 50 C 468 6, 284 6, 284 50" fill="none" stroke="#8b949e" stroke-width="2" marker-end="url(#head)"/>
+<rect x="308.5" y="2" width="135" height="22" rx="8" fill="#e5e7eb"/>
+<text x="376" y="16.4" font-size="12" fill="#111827" text-anchor="middle">CHANGES_REQUESTED</text>
+<rect x="388" y="200" width="528" height="36" rx="8" fill="#e5e7eb"/>
+<text x="652" y="221.4" font-size="12" fill="#111827" text-anchor="middle">blocked: from any step except done and cancelled</text>
+<rect x="388" y="242" width="528" height="36" rx="8" fill="#e5e7eb"/>
+<text x="652" y="263.4" font-size="12" fill="#111827" text-anchor="middle">cancelled: can only go back to pending</text>
+</svg>

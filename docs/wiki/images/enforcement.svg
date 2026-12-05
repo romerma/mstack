@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1010 326" width="1010" height="326" role="img" aria-label="Where the hooks fire in a session and where the gates run" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+<defs><marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8b949e"/></marker></defs>
+<rect x="20" y="16" width="330" height="26" rx="8" fill="#1f2937"/>
+<text x="185" y="32.4" font-size="12" fill="#ffffff" text-anchor="middle">Hooks: they fire on Claude Code's events</text>
+<rect x="20" y="52" width="150" height="96" rx="8" fill="#cfe3ff"/>
+<text x="95" y="79.9" font-size="14" font-weight="700" fill="#0b2545" text-anchor="middle">SessionStart</text>
+<text x="95" y="96.4" font-size="12" fill="#0b2545" text-anchor="middle">shows the active</text>
+<text x="95" y="112.4" font-size="12" fill="#0b2545" text-anchor="middle">item and the last</text>
+<text x="95" y="128.4" font-size="12" fill="#0b2545" text-anchor="middle">checkpoint</text>
+<path d="M170 100 L184 100" fill="none" stroke="#8b949e" stroke-width="2" marker-end="url(#head)"/>
+<rect x="184" y="52" width="150" height="96" rx="8" fill="#cfe3ff"/>
+<text x="259" y="79.9" font-size="14" font-weight="700" fill="#0b2545" text-anchor="middle">PreToolUse</text>
+<text x="259" y="96.4" font-size="12" fill="#0b2545" text-anchor="middle">before Bash:</text>
+<text x="259" y="112.4" font-size="12" fill="#0b2545" text-anchor="middle">denies force push</text>
+<text x="259" y="128.4" font-size="12" fill="#0b2545" text-anchor="middle">and reset --hard</text>
+<path d="M334 100 L348 100" fill="none" stroke="#8b949e" stroke-width="2" marker-end="url(#head)"/>
+<rect x="348" y="52" width="150" height="96" rx="8" fill="#cfe3ff"/>
+<text x="423" y="79.9" font-size="14" font-weight="700" fill="#0b2545" text-anchor="middle">PostToolUse</text>
+<text x="423" y="96.4" font-size="12" fill="#0b2545" text-anchor="middle">after Edit or</text>
+<text x="423" y="112.4" font-size="12" fill="#0b2545" text-anchor="middle">Write: re-checks</text>
+<text x="423" y="128.4" font-size="12" fill="#0b2545" text-anchor="middle">state.json</text>
+<path d="M498 100 L512 100" fill="none" stroke="#8b949e" stroke-width="2" marker-end="url(#head)"/>
+<rect x="512" y="52" width="150" height="96" rx="8" fill="#cfe3ff"/>
+<text x="587" y="79.9" font-size="14" font-weight="700" fill="#0b2545" text-anchor="middle">SubagentStop</text>
+<text x="587" y="96.4" font-size="12" fill="#0b2545" text-anchor="middle">checks the agent</text>
+<text x="587" y="112.4" font-size="12" fill="#0b2545" text-anchor="middle">left its report</text>
+<text x="587" y="128.4" font-size="12" fill="#0b2545" text-anchor="middle">file on disk</text>
+<path d="M662 100 L676 100" fill="none" stroke="#8b949e" stroke-width="2" marker-end="url(#head)"/>
+<rect x="676" y="52" width="150" height="96" rx="8" fill="#cfe3ff"/>
+<text x="751" y="79.9" font-size="14" font-weight="700" fill="#0b2545" text-anchor="middle">Stop</text>
+<text x="751" y="96.4" font-size="12" fill="#0b2545" text-anchor="middle">runs the fast gate</text>
+<text x="751" y="112.4" font-size="12" fill="#0b2545" text-anchor="middle">at the end of</text>
+<text x="751" y="128.4" font-size="12" fill="#0b2545" text-anchor="middle">every turn</text>
+<path d="M826 100 L840 100" fill="none" stroke="#8b949e" stroke-width="2" marker-end="url(#head)"/>
+<rect x="840" y="52" width="150" height="96" rx="8" fill="#cfe3ff"/>
+<text x="915" y="87.9" font-size="14" font-weight="700" fill="#0b2545" text-anchor="middle">SessionEnd</text>
+<text x="915" y="104.4" font-size="12" fill="#0b2545" text-anchor="middle">writes token use</text>
+<text x="915" y="120.4" font-size="12" fill="#0b2545" text-anchor="middle">to costs.tsv</text>
+<rect x="20" y="178" width="330" height="26" rx="8" fill="#1f2937"/>
+<text x="185" y="194.4" font-size="12" fill="#ffffff" text-anchor="middle">Gates: commands that check the store</text>
+<rect x="20" y="214" width="230" height="96" rx="8" fill="#fde9b8"/>
+<text x="135" y="241.9" font-size="14" font-weight="700" fill="#4a2c00" text-anchor="middle">mstack gate</text>
+<text x="135" y="258.4" font-size="12" fill="#4a2c00" text-anchor="middle">fast: store, state and</text>
+<text x="135" y="274.4" font-size="12" fill="#4a2c00" text-anchor="middle">workspace; the Stop</text>
+<text x="135" y="290.4" font-size="12" fill="#4a2c00" text-anchor="middle">hook runs it</text>
+<rect x="264" y="214" width="230" height="96" rx="8" fill="#fde9b8"/>
+<text x="379" y="241.9" font-size="14" font-weight="700" fill="#4a2c00" text-anchor="middle">mstack gate --full</text>
+<text x="379" y="258.4" font-size="12" fill="#4a2c00" text-anchor="middle">also runs the item's</text>
+<text x="379" y="274.4" font-size="12" fill="#4a2c00" text-anchor="middle">verification; the</text>
+<text x="379" y="290.4" font-size="12" fill="#4a2c00" text-anchor="middle">reviewer runs it</text>
+<rect x="508" y="214" width="230" height="96" rx="8" fill="#fde9b8"/>
+<text x="623" y="241.9" font-size="14" font-weight="700" fill="#4a2c00" text-anchor="middle">state set --status done</text>
+<text x="623" y="258.4" font-size="12" fill="#4a2c00" text-anchor="middle">re-checks the close: a</text>
+<text x="623" y="274.4" font-size="12" fill="#4a2c00" text-anchor="middle">verdict, a fresh run,</text>
+<text x="623" y="290.4" font-size="12" fill="#4a2c00" text-anchor="middle">a killed mutation</text>
+<rect x="752" y="214" width="230" height="96" rx="8" fill="#fde9b8"/>
+<text x="867" y="241.9" font-size="14" font-weight="700" fill="#4a2c00" text-anchor="middle">mstack merge-gate &lt;pr&gt;</text>
+<text x="867" y="258.4" font-size="12" fill="#4a2c00" text-anchor="middle">go, wait or stop:</text>
+<text x="867" y="274.4" font-size="12" fill="#4a2c00" text-anchor="middle">green is not safe</text>
+<text x="867" y="290.4" font-size="12" fill="#4a2c00" text-anchor="middle">without a verdict</text>
+<path d="M751 148 L751 162 L135 162 L135 214" fill="none" stroke="#8b949e" stroke-width="2" marker-end="url(#head)"/>
+</svg>

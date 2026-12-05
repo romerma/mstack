@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 990 372" width="990" height="372" role="img" aria-label="The five agents: who writes, who judges, their models and what each writes" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+<defs><marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8b949e"/></marker></defs>
+<rect x="300" y="20" width="360" height="86" rx="8" fill="#e3d9fb"/>
+<text x="480" y="42.9" font-size="14" font-weight="700" fill="#2e1065" text-anchor="middle">orchestrator</text>
+<text x="480" y="59.4" font-size="12" fill="#2e1065" text-anchor="middle">model: inherit</text>
+<text x="480" y="75.4" font-size="12" fill="#2e1065" text-anchor="middle">launches the others and moves the state</text>
+<text x="480" y="91.4" font-size="12" fill="#2e1065" text-anchor="middle">writes no files and no code</text>
+<rect x="20" y="170" width="190" height="104" rx="8" fill="#cdeedb"/>
+<text x="115" y="201.9" font-size="14" font-weight="700" fill="#0b3d20" text-anchor="middle">spec-author</text>
+<text x="115" y="218.4" font-size="12" fill="#0b3d20" text-anchor="middle">model: sonnet</text>
+<text x="115" y="234.4" font-size="12" fill="#0b3d20" text-anchor="middle">writes specs/&lt;slug&gt;/</text>
+<text x="115" y="250.4" font-size="12" fill="#0b3d20" text-anchor="middle">and spec_&lt;slug&gt;.md</text>
+<rect x="260" y="170" width="190" height="104" rx="8" fill="#fde9b8"/>
+<text x="355" y="201.9" font-size="14" font-weight="700" fill="#4a2c00" text-anchor="middle">spec-reviewer</text>
+<text x="355" y="218.4" font-size="12" fill="#4a2c00" text-anchor="middle">model: opus</text>
+<text x="355" y="234.4" font-size="12" fill="#4a2c00" text-anchor="middle">writes spec_review_</text>
+<text x="355" y="250.4" font-size="12" fill="#4a2c00" text-anchor="middle">&lt;slug&gt;.md; never edits</text>
+<rect x="540" y="170" width="190" height="104" rx="8" fill="#cdeedb"/>
+<text x="635" y="201.9" font-size="14" font-weight="700" fill="#0b3d20" text-anchor="middle">implementer</text>
+<text x="635" y="218.4" font-size="12" fill="#0b3d20" text-anchor="middle">model: sonnet</text>
+<text x="635" y="234.4" font-size="12" fill="#0b3d20" text-anchor="middle">writes code, tests and</text>
+<text x="635" y="250.4" font-size="12" fill="#0b3d20" text-anchor="middle">impl_&lt;slug&gt;.md</text>
+<rect x="780" y="170" width="190" height="104" rx="8" fill="#fde9b8"/>
+<text x="875" y="201.9" font-size="14" font-weight="700" fill="#4a2c00" text-anchor="middle">reviewer</text>
+<text x="875" y="218.4" font-size="12" fill="#4a2c00" text-anchor="middle">model: opus</text>
+<text x="875" y="234.4" font-size="12" fill="#4a2c00" text-anchor="middle">writes review_&lt;slug&gt;.md</text>
+<text x="875" y="250.4" font-size="12" fill="#4a2c00" text-anchor="middle">never edits code</text>
+<path d="M210 222 L260 222" fill="none" stroke="#8b949e" stroke-width="2" marker-end="url(#head)"/>
+<path d="M730 222 L780 222" fill="none" stroke="#8b949e" stroke-width="2" marker-end="url(#head)"/>
+<rect x="195.5" y="145" width="79" height="22" rx="8" fill="#e5e7eb"/>
+<text x="235" y="159.4" font-size="12" fill="#111827" text-anchor="middle">judged by</text>
+<rect x="715.5" y="145" width="79" height="22" rx="8" fill="#e5e7eb"/>
+<text x="755" y="159.4" font-size="12" fill="#111827" text-anchor="middle">judged by</text>
+<rect x="36.5" y="281" width="79" height="22" rx="8" fill="#1f2937"/>
+<text x="76" y="295.4" font-size="12" fill="#ffffff" text-anchor="middle">spec path</text>
+<rect x="491.5" y="281" width="225" height="22" rx="8" fill="#1f2937"/>
+<text x="604" y="295.4" font-size="12" fill="#ffffff" text-anchor="middle">direct path and after the spec</text>
+<path d="M480 106 L480 128 L115 128 L115 170" fill="none" stroke="#8b949e" stroke-width="2" marker-end="url(#head)"/>
+<path d="M480 128 L635 128 L635 170" fill="none" stroke="#8b949e" stroke-width="2" marker-end="url(#head)"/>
+<rect x="20" y="318" width="950" height="40" rx="8" fill="#1f2937"/>
+<text x="495" y="341.4" font-size="12" fill="#ffffff" text-anchor="middle">The one who writes is not the one who judges: a different pass reviews it, on a different model by default.</text>
+</svg>
