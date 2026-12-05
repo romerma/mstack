@@ -7,7 +7,7 @@ repository, so a crashed session, or you, can always see where things stand.
 
 mstack is built on [pstack](https://github.com/cursor/plugins/tree/main/pstack) by
 [Lauren Tan](https://github.com/poteto) (poteto), MIT. The name keeps her convention:
-`poteto` is `pstack`, so this Claude Code port is `mstack`. More in [Credit](#credit).
+`poteto` is `pstack`, so this Claude Code port is `mstack`.
 
 ![A work item's statuses and who acts at each one](docs/wiki/images/flow.svg)
 
@@ -38,12 +38,16 @@ matches your words to a playbook and copies its steps into the todo list before 
 about your task, so you see the plan while arguing with it is still cheap. The first item,
 command by command with real output, is [Getting-Started](docs/wiki/Getting-Started.md).
 
+Three words, once. A *skill* is a written procedure Claude follows. An *agent* is a separate
+Claude run with its own tools. A *gate* is `mstack gate`, a command that fails when the files
+in `.mstack/` disagree with the rules; six *hooks* run it and other checks on Claude Code's
+events. Claude reads a skill once and may drift from it, so what must hold for a whole
+session is code, not prose ([Gates-and-Hooks](docs/wiki/Gates-and-Hooks.md)).
+
 ## The eight playbooks
 
 A playbook is a short numbered step list. A step the router declines stays in the list as
 `skip: <reason>`; it is never dropped silently.
-
-![Which playbook or skill runs for each kind of request](docs/wiki/images/playbooks.svg)
 
 | Playbook | Use it when | Example request |
 |---|---|---|
@@ -62,19 +66,17 @@ thirteen skills, are in [Skills-and-Playbooks](docs/wiki/Skills-and-Playbooks.md
 
 ## The five agents
 
-![The five agents: who writes, who judges, their models and what each writes](docs/wiki/images/agents.svg)
-
 | Agent | What it does | Model | Writes |
 |---|---|---|---|
 | **implementer** | builds exactly one item, tests first | sonnet | code, tests, `impl_<slug>.md` |
 | **reviewer** | judges the implementation against its requirements and the real diff, and runs the verification itself | opus | `review_<slug>.md` |
 | **spec-author** | writes the spec on the spec path, with stable requirement ids | sonnet | `specs/<slug>/`, `spec_<slug>.md` |
 | **spec-reviewer** | grills a spec before any code exists | opus | `spec_review_<slug>.md` |
-| **orchestrator** | owns one item from intake to close and picks the next role | inherit | nothing: no `Write`, no `Edit` |
+| **orchestrator** | owns one item from intake to close and picks the next role | inherit | no code; moves state through the CLI |
 
 The reviewers and the orchestrator ship without `Write` and `Edit`. They keep `Bash`, because a
 reviewer has to run the verification, so this is a speed bump with an audit trail, not a
-sandbox. Examples of each agent's brief and report are in [The-Agents](docs/wiki/The-Agents.md).
+sandbox. [The-Agents](docs/wiki/The-Agents.md) gives each agent's brief fields and an example.
 
 ## The lifecycle
 
@@ -91,16 +93,8 @@ A work item is one row in `.mstack/state.json`, with a status:
 | `blocked` | parked, from any step but the last |
 
 `in_progress` to `done` is refused: work passes through `reviewing` and `verifying`. A ninth
-status marks dropped work (the picture shows it). The legal moves, the spec path and the
-product-fork gate are in
-[How-A-Work-Item-Flows](docs/wiki/How-A-Work-Item-Flows.md).
-
-## Why the rules are code
-
-Claude Code reads a skill into the conversation once and never re-reads it, so a rule that
-lives only in prose is one the model can drift from. Judgment lives in skills; what must hold
-for a whole session lives in six hooks and in `mstack gate`, which are code. See
-[Gates-and-Hooks](docs/wiki/Gates-and-Hooks.md) for what each one refuses.
+status marks dropped work. [How-A-Work-Item-Flows](docs/wiki/How-A-Work-Item-Flows.md) lists
+all nine statuses, the legal moves, the spec path and the product-fork gate.
 
 ## Benchmark
 
@@ -121,51 +115,27 @@ are the mean per run; the harness is local and is not in this repository.
 `mstack-before` is the plugin at `a4e6c78` (runs of 2026-11-01 and 2026-11-08), `mstack-after`
 the plugin at `e19e39c` (runs of 2026-12-05).
 
-- **Quality held.** All three arms solved every task with no regression. Both tiers sit at the
-  ceiling, so they show that the workflow loses nothing, not that it gains anything.
-- **The overhead was not cut.** Cost per run is flat against `mstack-before` and still about
-  five to six times plain; tokens rose a third on the easy tier and 6% on the hard one, turns
-  fell on the easy tier and rose on the hard one.
-- **Limits.** Two runs per easy task and one per hard task: a difference of a few percent is
-  noise. The claude version drifted between the two mstack batches (2.1.316-319, then 2.1.337)
-  and no plain arm was rerun, so the plain column is from the earlier version.
+- **Quality held.** All three arms solved every task with no regression; both tiers sit at the
+  ceiling, so the workflow loses nothing, but it does not gain anything either.
+- **The overhead was not cut.** Cost per run is flat against `mstack-before` and about five to
+  six times plain. Two runs per easy task and one per hard: a few percent is noise, and the
+  claude version drifted between batches (2.1.316-319, then 2.1.337), the plain arm not rerun.
 
-## The wiki
+## More
 
-The pages live in [docs/wiki/](docs/wiki/), so they are reviewed like code.
-
-| Page | What it holds |
-|---|---|
-| [Getting-Started](docs/wiki/Getting-Started.md) | Clone to first closed item, every command with its real output |
-| [How-A-Work-Item-Flows](docs/wiki/How-A-Work-Item-Flows.md) | Statuses, the two paths, the decision gate, how a session closes |
-| [Skills-and-Playbooks](docs/wiki/Skills-and-Playbooks.md) | The eight playbooks with steps and examples, and the skills |
-| [The-Agents](docs/wiki/The-Agents.md) | The five agents, with an example of each |
-| [Gates-and-Hooks](docs/wiki/Gates-and-Hooks.md) | The six hooks, what the gate checks, the merge gate |
-| [The-CLI](docs/wiki/The-CLI.md) | Every subcommand, exit codes, the verdict enum |
-| [State-Files](docs/wiki/State-Files.md) | What each file in `.mstack/` holds, and the evidence ladder |
-| [Status-Line](docs/wiki/Status-Line.md) | The status bar and its stale-verdict signal |
-| [The-Story](docs/wiki/The-Story.md) | Where mstack comes from and why it is shaped this way |
-
-`examples/notes-cli/` is a working repository with a seeded queue, including ways to break the
-gate on purpose. To contribute, read [CONTRIBUTING.md](CONTRIBUTING.md); for the security
-posture and private reporting, [SECURITY.md](SECURITY.md).
+The pages live in [docs/wiki/](docs/wiki/Home.md), so they are reviewed like code: start at
+[Home](docs/wiki/Home.md). `examples/notes-cli/` is a working repository with a seeded queue,
+including ways to break the gate on purpose. To contribute, read
+[CONTRIBUTING.md](CONTRIBUTING.md); for the security posture and private reporting,
+[SECURITY.md](SECURITY.md).
 
 ## Credit
 
 mstack is built on [pstack](https://github.com/cursor/plugins/tree/main/pstack) by
-[Lauren Tan](https://github.com/poteto) (MIT, "Copyright (c) 2026 Lauren Tan"). From pstack:
-the router, the playbooks, the evidence ladder, the TSV decision log and the typed
-verification ledger. From a spec-driven harness of my own that had been running in
-production: the lifecycle gate, hooks that enforce, tool-list-as-permission roles, the
-progress-file discipline, `decision_required` as a data field, and the fast/slow gate split.
-What is new here is joining them and making the gates executable on Claude Code's primitives.
-
-The intake step (`skills/router/references/intake.md`) and the implementer's test-first
-reference (`skills/test-first/SKILL.md`) adapt text from
-[mattpocock/skills](https://github.com/mattpocock/skills) and
-[obra/superpowers](https://github.com/obra/superpowers); their MIT notices ship in
-`licenses/`. The full story is [The-Story](docs/wiki/The-Story.md), and the research behind
-it is [docs/research/pstack-port.md](docs/research/pstack-port.md).
+[Lauren Tan](https://github.com/poteto) (MIT, "Copyright (c) 2026 Lauren Tan"); the story is
+[The-Story](docs/wiki/The-Story.md). The intake step and the test-first reference adapt text
+from [mattpocock/skills](https://github.com/mattpocock/skills) and
+[obra/superpowers](https://github.com/obra/superpowers); their MIT notices ship in `licenses/`.
 
 ## License
 
