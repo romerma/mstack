@@ -1,8 +1,6 @@
 # mstack
 
-mstack makes agent work inspectable: you ask in plain words with `/mstack`, and nothing closes
-until a gate that is code has seen the proof. The [README](https://github.com/romerma/mstack#readme)
-has the pitch; this wiki has the detail.
+The [README](https://github.com/romerma/mstack#readme) has the pitch; this wiki has the detail.
 
 ## Start here
 
