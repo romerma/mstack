@@ -6,6 +6,8 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { STATUSES } from "../src/lifecycle.ts";
+
 /**
  * Item 114: scripts/draw-images.mjs draws the SVGs the README and the wiki embed, and
  * `--check` is how CI knows the committed files are what the script draws.
@@ -41,7 +43,12 @@ test("--check exits 1 and names the file when a committed image differs by one b
 });
 
 type Palette = { line: string; tones: Record<string, { fill: string; ink: string }> };
-const palette = (): Palette => JSON.parse(draw("--palette").out) as Palette;
+// the script prints both, and neither changes within a run: ask once
+let paletteOnce: Palette | undefined;
+const palette = (): Palette => (paletteOnce ??= JSON.parse(draw("--palette").out) as Palette);
+let namesOnce: string[] | undefined;
+const imageNames = (): string[] => (namesOnce ??= draw("--list").out.trim().split("\n"));
+const IMAGES_DIR = join(ROOT, "docs", "wiki", "images");
 
 function luminance(hex: string): number {
   const channel = (i: number): number => {
@@ -67,10 +74,10 @@ test("every text colour has 4.5:1 against the fill it sits on, and the line show
 test("the images use only palette colours, have no media query and no background", () => {
   const p = palette();
   const allowed = new Set([p.line, ...Object.values(p.tones).flatMap((t) => [t.fill, t.ink])]);
-  const names = draw("--list").out.trim().split("\n");
+  const names = imageNames();
   assert.ok(names.length >= 5, `${names.length} images`);
   for (const name of names) {
-    const text = readFileSync(join(ROOT, "docs", "wiki", "images", name), "utf8");
+    const text = readFileSync(join(IMAGES_DIR, name), "utf8");
     for (const m of text.matchAll(/(?:fill|stroke)="(#[0-9a-f]{6})"/g)) assert.ok(allowed.has(m[1]!), `${name}: ${m[1]}`);
     assert.doesNotMatch(text, /@media|prefers-color-scheme|<style/, name);
     assert.doesNotMatch(text, /<rect[^>]*width="100%"/, name);
@@ -78,7 +85,7 @@ test("the images use only palette colours, have no media query and no background
 });
 
 test("every image the README and the wiki embed exists and is drawn by the script, and every drawn image is embedded", () => {
-  const drawn = new Set(draw("--list").out.trim().split("\n"));
+  const drawn = new Set(imageNames());
   const pages = [join(ROOT, "README.md"), ...readdirSync(join(ROOT, "docs", "wiki")).filter((f) => f.endsWith(".md")).map((f) => join(ROOT, "docs", "wiki", f))];
   const used = new Set<string>();
   for (const page of pages) {
@@ -93,4 +100,51 @@ test("every image the README and the wiki embed exists and is drawn by the scrip
     }
   }
   for (const name of drawn) assert.ok(used.has(name), `${name} is drawn but no page embeds it`);
+});
+
+test("a stray SVG in the images directory makes --check exit 1", () => {
+  const dir = mkdtempSync(join(tmpdir(), "mstack-images-"));
+  try {
+    assert.equal(draw("--dir", dir).code, 0);
+    writeFileSync(join(dir, "stray.svg"), "<svg xmlns=\"http://www.w3.org/2000/svg\"/>\n");
+    const r = draw("--check", "--dir", dir);
+    assert.equal(r.code, 1, r.out);
+    assert.match(r.out, /not drawn by this script: .*stray\.svg/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("every drawn text sits on a rect of its own tone, and every fill is a palette hex colour", () => {
+  const p = palette();
+  const inkOf = new Map(Object.values(p.tones).map((t) => [t.fill.toLowerCase(), t.ink.toLowerCase()]));
+  for (const name of imageNames()) {
+    const text = readFileSync(join(IMAGES_DIR, name), "utf8");
+    // `none` is allowed on a path (an arrow has no fill) and nowhere else; no named colour, no short hex
+    for (const m of text.matchAll(/<(\w+)\b[^>]*?\b(?:fill|stroke)="([^"]*)"/g)) {
+      const [, tag, value] = m;
+      const ok = /^#[0-9a-f]{6}$/i.test(value!) || (value === "none" && tag === "path");
+      assert.ok(ok, `${name}: <${tag}> uses ${value}`);
+    }
+    let under: string | undefined;
+    let texts = 0;
+    for (const m of text.matchAll(/<(rect|text)\b[^>]*?\bfill="([^"]*)"/g)) {
+      const fill = m[2]!.toLowerCase();
+      if (m[1] === "rect") {
+        assert.ok(inkOf.has(fill), `${name}: a rect is filled ${fill}, which is no palette fill`);
+        under = fill;
+      } else {
+        texts += 1;
+        assert.notEqual(under, undefined, `${name}: a text with no rect before it`);
+        assert.equal(fill, inkOf.get(under!), `${name}: a text in ${fill} sits on a ${under} rect`);
+      }
+    }
+    assert.ok(texts > 0, `${name}: no text drawn`);
+  }
+});
+
+test("flow.svg names every status of src/lifecycle.ts", () => {
+  const text = readFileSync(join(IMAGES_DIR, "flow.svg"), "utf8");
+  const words = [...text.matchAll(/>([^<]+)</g)].map((m) => m[1]!).join(" ");
+  for (const status of STATUSES) assert.match(words, new RegExp(`(^|[^a-z_])${status}([^a-z_]|$)`), `${status} is not in flow.svg`);
 });
