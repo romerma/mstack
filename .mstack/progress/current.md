@@ -6,12 +6,18 @@
 > On close: append the summary to `history.md` and reset this file to the
 > empty template below.
 
-- **Item:** none active. Item 45 closed 2026-12-05 and 0.3.0 is released (tag v0.3.0 pushed).
-- **Status:** phase 4 is closed. Next is a new item the user asked for on 2026-12-05: rewrite the
-  README and the wiki from scratch, short and easy to read, with generated images, always
-  explaining the playbooks and agents with good examples. It needs intake first.
-- **Branch:** main
-- **Base:** none
+- **Item:** 114 docs-rewrite (size m, feature playbook, direct path)
+- **Status:** in_progress. Intake and design rows written 2026-12-05 (images: SVG by script, the
+  user's answer). Feature steps: 1 skip (size m, code read in the session: README, docs/wiki,
+  scripts/check-doc-links.mjs, tests/walkthrough.test.ts, src/budget.ts:73, src/state.ts:207);
+  2 design row written; 3 throughput: one implementer, slices in order (blocking first step is
+  the script, since the pages embed its images; prose is one writer for one voice); 4-5 next:
+  brief the implementer (general-purpose, from agents/implementer.md, Sonnet); 6 verify and
+  verify --mutation (scripts/ is not the CLI's source, so the checkout can run it); 8 panel
+  review (reader and facts lenses), after /simplify and /security-review (/code-review is off
+  in the user's skillOverrides: skip note). Publishing the live wiki is asked of the user first.
+- **Branch:** docs/rewrite-readme-and-wiki
+- **Base:** ccbd575
 - **Worktree:** none
 
 ## Plan
