@@ -7,15 +7,23 @@
 > empty template below.
 
 - **Item:** 114 docs-rewrite (size m, feature playbook, direct path)
-- **Status:** in_progress. Intake and design rows written 2026-12-05 (images: SVG by script, the
-  user's answer). Feature steps: 1 skip (size m, code read in the session: README, docs/wiki,
-  scripts/check-doc-links.mjs, tests/walkthrough.test.ts, src/budget.ts:73, src/state.ts:207);
-  2 design row written; 3 throughput: one implementer, slices in order (blocking first step is
-  the script, since the pages embed its images; prose is one writer for one voice); 4-5 next:
-  brief the implementer (general-purpose, from agents/implementer.md, Sonnet); 6 verify and
-  verify --mutation (scripts/ is not the CLI's source, so the checkout can run it); 8 panel
-  review (reader and facts lenses), after /simplify and /security-review (/code-review is off
-  in the user's skillOverrides: skip note). Publishing the live wiki is asked of the user first.
+- **Status:** in_progress. The implementer finished (report impl_docs-rewrite.md, HEAD 5a6fe7c):
+  README 172 lines, total 1,450, six SVGs, all slices committed, nothing pushed. Its own
+  `ledger record --verifier implementer` was denied by the permission classifier; the
+  coordinator did not record it on its behalf (told the user). SVGs rendered on white and on
+  #0d1117 with headless Chrome: readable; two glitches (enforcement.svg arrow crosses the
+  "Gates" pill, flow.svg CHANGES_REQUESTED pill sits on the loop arrow). Review step 3 done:
+  /security-review no findings, /simplify 4 lenses, findings only, /code-review skipped (off in
+  the user's skillOverrides). Their findings are saved verbatim in the session scratchpad
+  `rev114/security-review.md` and `rev114/simplify.md`; if the scratchpad is gone, re-run them.
+  `gate --full` at 5a6fe7c FAILED on the verification, run while five agents loaded the
+  machine and with no failing test named in its output. Next: re-run the verification terms
+  one by one to find the failure (or a flake, like CI's R16 async on 2026-12-05), then
+  `verify --mutation` (scripts/ is not the CLI's source, so the checkout can run it), then the
+  panel: `fanout plan --kind review --worker reader --worker facts`, reader on Sonnet, facts
+  on Opus, the simplify and security findings to the facts lens. Publishing the live wiki is
+  asked of the user first. To file after this item: the flaky `tests/run-async.test.ts:163`
+  (R16 async, oldest-node job, passed on rerun).
 - **Branch:** docs/rewrite-readme-and-wiki
 - **Base:** ccbd575
 - **Worktree:** none
