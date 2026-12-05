@@ -88,10 +88,11 @@ A work item is one row in `.mstack/state.json`, with a status:
 | `reviewing` | a pass that did not write the code is judging it |
 | `verifying` | the verification and the close checks must hold |
 | `done` | closed on a verdict from a pass that did not write the code, at this commit |
-| `blocked`, `cancelled` | parked from any step, or dropped (a cancelled item can only return to `pending`) |
+| `blocked` | parked, from any step but the last |
 
-`in_progress` to `done` is refused: work passes through `reviewing` and `verifying`. The
-legal moves, the spec path and the product-fork gate are in
+`in_progress` to `done` is refused: work passes through `reviewing` and `verifying`. A ninth
+status marks dropped work (the picture shows it). The legal moves, the spec path and the
+product-fork gate are in
 [How-A-Work-Item-Flows](docs/wiki/How-A-Work-Item-Flows.md).
 
 ## Why the rules are code
