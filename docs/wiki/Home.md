@@ -1,15 +1,8 @@
 # mstack
 
-mstack makes agent work inspectable. You ask for something in plain words with `/mstack`; a
-router turns the request into a plan with named steps; agents that cannot approve their own
-work build and judge it; and nothing closes until a gate that is code has seen the proof.
-Everything it knows lives in files in your repository.
-
-It is a port of [pstack](https://github.com/cursor/plugins/tree/main/pstack) by
-[Lauren Tan](https://github.com/poteto) (poteto), joined to the enforcement machinery of a
-spec-driven harness. The judgment came from pstack, the enforcement from the harness.
-
-![Which playbook runs for each kind of request](images/playbooks.svg)
+mstack makes agent work inspectable: you ask in plain words with `/mstack`, and nothing closes
+until a gate that is code has seen the proof. The [README](https://github.com/romerma/mstack#readme)
+has the pitch; this wiki has the detail.
 
 ## Start here
 
@@ -26,10 +19,3 @@ with real output at every step.
 | what is in `.mstack/` | [State-Files](State-Files.md) |
 | the status bar | [Status-Line](Status-Line.md) |
 | where mstack comes from | [The-Story](The-Story.md) |
-
-## The one idea
-
-Claude Code reads a skill into the conversation once and never re-reads it, so a rule that
-lives only in prose is one the model can drift from. mstack splits the plugin in two:
-judgment lives in skills, and anything that must hold for a whole session lives in a hook or
-in a gate that is code.
