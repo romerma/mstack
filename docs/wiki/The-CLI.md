@@ -84,12 +84,13 @@ $ mstack state set nope --status done
 mstack: no item matches 'nope'
 ```
 
-Record a decision, then allocate report paths for a two-lens review panel on the active item (`export-json` here). Each worker gets its
-own path, because two workers on one filename lose a report silently:
+Record a decision, then allocate report paths for a two-lens review panel on the active item.
+This is a copy of `examples/notes-cli/` with `export-json` at `specifying`. Each worker gets
+its own path, because two workers on one filename lose a report silently:
 
 ```console
-$ mstack decide --phase design --decision "keep the flag a boolean" --why "one use, no value to pass" \
-    --evidence "greet.py:4" --result "chosen" --item greet-flag
+$ mstack decide --phase design --decision "keep the export a plain JSON array" --why "one consumer, no version field needed yet" \
+    --evidence "src/storage.ts" --result "chosen" --item export-json
 recorded
 
 $ mstack fanout plan --kind review --worker correctness --worker facts
@@ -105,7 +106,7 @@ item, so a lone review after a panel is `review_<slug>_r2.md`, and from round 3 
 without `--justify "<why>"`.
 
 A worktree is a second checkout of the repository on its own branch, with its own `.mstack/`,
-so "one active item" means one per worktree. `--base` defaults to `origin/main`:
+so "one active item" means one per worktree. `--base` defaults to `origin/` plus the default branch:
 
 ```console
 $ mstack worktree new try-x --prefix spike --base main

@@ -9,9 +9,8 @@ was refused, or which of the two routes your work takes. Who builds and judges i
 
 ## The statuses
 
-The lifecycle is defined once, in `src/lifecycle.ts`, and `mstack lint-plugin` fails if a second
-copy of the list appears. The legal moves are the table below; `blocked` can be entered from
-any status except `done` and `cancelled`.
+The legal moves are the table below; `blocked` can be entered from any status except `done`
+and `cancelled`. The list lives once, in `src/lifecycle.ts`.
 
 | From | To |
 |---|---|
@@ -52,19 +51,20 @@ on the spec path; sizes are in [Skills-and-Playbooks](Skills-and-Playbooks.md#si
 
 An item can carry `decision_required`: prose naming a choice that changes what the product's
 user can do or get, or that cannot be undone. Open forks are fine while the item is `pending`
-or `specifying`. From `spec_ready` the CLI and the gate refuse to move it:
+or `specifying`. From `spec_ready` the CLI and the gate refuse to move it. In a copy of `examples/notes-cli/`
+(see below), whose item `export-json` carries such a fork:
 
 ```console
-$ mstack state set stable-export --status spec_ready
-mstack: stable-export has an unanswered decision: "Is this a stable public contract other tools may depend on, or a convenience dump we are free to change?"
-        answer it with 'mstack decide --resolves stable-export ...' first
+$ mstack state set export-json --status spec_ready
+mstack: export-json has an unanswered decision: "Is this a stable public contract other tools may depend on, or a convenience dump we are free to change? The two answers produce different work: one needs a version field and a compatibility rule, the other does not."
+        answer it with 'mstack decide --resolves export-json ...' first
 ```
 
 `mstack decide --resolves <slug>` writes one `decisions.tsv` row that names the item and
 stamps the item with a pointer to it. The answer has to say something:
 
 ```console
-$ mstack decide --phase spec --decision "x" --why "y" --evidence "z" --result done --resolves stable-export
+$ mstack decide --phase spec --decision "x" --why "y" --evidence "z" --result done --resolves export-json
 mstack: resolving a fork needs --decision to say something; got 1 characters, and a token is not an answer
         answer it properly or leave the fork open; a row nobody can read is the boolean this mechanism exists to avoid
 ```

@@ -19,11 +19,11 @@ current head, and context use. The verdict segment says `unverified` when there 
 is (a `verifier-failed` renders red as the failure it is). A verdict that is only the author's
 renders yellow as `test-verified (author only)`; one whose evidence cites the implementer's or
 spec-author's own report renders red as `test-verified (not independent)`, the state the gate
-refuses to close on. A real render, against a repository whose active item has no verdict yet:
+refuses to close on. A real render, in a copy of `examples/notes-cli/` with `export-json` moved to `specifying`:
 
 ```console
 $ printf '{"model":{"display_name":"Opus"},"workspace":{"current_dir":"%s"},"context_window":{"used_percentage":31}}' "$PWD" | mstack statusline
-Opus · feat/greet-flag · #3 stable-export · specifying · unverified · ctx 31%
+Opus · feat/export-json · #3 export-json · specifying · unverified · ctx 31%
 ```
 
 ## Wiring
