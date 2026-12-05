@@ -20,6 +20,7 @@ bun run test                      # bun test ./tests AND node --test (with the 2
 bun run typecheck
 ./bin/mstack lint-plugin .
 node scripts/check-doc-links.mjs README.md docs/wiki/*.md
+node scripts/draw-images.mjs --check
 claude plugin validate . --strict
 ```
 
@@ -76,6 +77,60 @@ subject of 72 characters or fewer, one change per commit, no AI attribution and 
 
 Product forks and their answers live in `.mstack/decisions.tsv`, one row per decision.
 If your PR reverses one, add the row that supersedes it and say why.
+
+## Publishing the wiki
+
+`docs/wiki/` is the source of the GitHub wiki, which is a separate git repository. Publishing is
+a copy, and it is the maintainer's step, after the pages and images are reviewed. The images
+are drawn, not edited: change `scripts/draw-images.mjs`, run `node scripts/draw-images.mjs`,
+and commit the SVGs (`--check` fails when they differ, and the tests run it).
+
+1. Wikis are on by default; if the **Wiki** tab is missing, enable it under Settings, Features.
+2. A wiki repository exists only after its first page is saved: on the repository, **Wiki**,
+   **New Page**, save a one-line `Home`. The copy below overwrites it.
+3. Clone it, next to a checkout of this repository:
+
+   ```bash
+   git clone https://github.com/romerma/mstack.wiki.git
+   cd mstack.wiki
+   ```
+
+4. Copy the pages and the images in. `_Sidebar.md` and `_Footer.md` are special files that fill
+   the wiki's sidebar and footer:
+
+   ```bash
+   cp ../mstack/docs/wiki/*.md .
+   mkdir -p images && cp ../mstack/docs/wiki/images/*.svg images/
+   ```
+
+5. Rewrite the links. In the repository pages link to each other as `](Page.md)`; on the wiki
+   pages are addressed without the extension. With [`sd`](https://github.com/chmln/sd), in the
+   wiki clone, over exactly the page set (a `*.md` sweep is wrong for any page that quotes the
+   link shape):
+
+   ```bash
+   sd '\]\(([A-Za-z-][A-Za-z_-]*)\.md(#[A-Za-z0-9_-]+)?\)' ']($1$2)' \
+     Home.md Getting-Started.md How-A-Work-Item-Flows.md Skills-and-Playbooks.md The-Agents.md \
+     Gates-and-Hooks.md The-CLI.md State-Files.md Status-Line.md The-Story.md \
+     _Sidebar.md _Footer.md
+   sd -F '](../research/pstack-port.md)' '](https://github.com/romerma/mstack/blob/main/docs/research/pstack-port.md)' \
+     The-Story.md
+   ```
+
+   The first command leaves `images/<name>.svg` and `../research/...` alone, because its
+   character class cannot match a `/` or a `.`. Then check the images render on the live pages.
+
+6. Commit and push to the wiki's default branch (only that branch goes live):
+
+   ```bash
+   git add -A
+   git commit -m "docs: publish the wiki from docs/wiki"
+   git push
+   ```
+
+Nothing in the wiki clone is hand-edited: a change made in the web UI is overwritten by the
+next publish, so port it back into `docs/wiki/` first. The filename is the page title, so keep
+the names; avoid `\ / : * ? " < > |` in them.
 
 ## Runtime
 
