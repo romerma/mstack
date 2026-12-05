@@ -82,23 +82,16 @@ if the change were reverted. It returns `APPROVED` or `CHANGES_REQUESTED`.
 (`review_<slug>_<lens>.md`) so parallel reviewers do not overwrite each other. It records its
 verdict in the ledger.
 
-**Example,** an excerpt of a real review of this repository's own work
-(`.mstack/progress/review_mutation-run-test-dash.md`):
+**Example** (illustrative, on the same `greet-flag` item):
 
 ```markdown
-# Review - mutation-run-test-dash
-
 **Verdict:** APPROVED
 
-## Requirement to test
 | R | Test | Evidence |
 |---|---|---|
-| R12, Blocked scenario (spec.md:366-370) | `R12 a script removed by the revert is blocked`, tests/mutation-run.test.ts:197 | red under a dash stand-in at `0dd6b2d`, green at the head on bun and node |
+| A1 | `test_shout`, test_greet.py:9 | fails without the change (`TypeError`), passes at the head |
 
-## Acceptance, quoted
-**"CI is green on both jobs at the commit that carries the fix"** - not reachable from here.
-There is no Linux and no Docker. My evidence stops at a macOS dash stand-in, which is not
-rung 4 for CI. CI has to be read on the pushed commit.
+**"`python3 greet.py --shout world` prints HELLO, WORLD"** - met: ran it, got `HELLO, WORLD`.
 ```
 
 ## spec-author
@@ -111,19 +104,13 @@ It does not review its own spec.
 
 **Writes.** `.mstack/specs/<slug>/` and `.mstack/progress/spec_<slug>.md`.
 
-**Example,** an excerpt of a real report (`.mstack/progress/spec_red-receipt.md`):
+**Example** (illustrative): its report names the files and states each requirement in EARS form.
 
 ```markdown
-# Spec report: item 65 red-receipt
+Files: `.mstack/specs/greet-flag/{proposal,design,tasks,spec}.md`. 1 requirement.
 
-Files: `.mstack/specs/red-receipt/{proposal,design,tasks,spec}.md`. 12 requirements (size m cap: 12).
-Not reviewed by me; a different pass reviews.
-
-## Settled
-
-- Two edits: `heldCodeDiff` loses `|| item.size === "s"` (`src/mutation.ts:400`); `MUTATION_SCOPE`
-  (`src/cli.ts:363`) becomes `["base","verification"]`.
-- New requirement ids start at R27 so none collides with item 100's R2..R26.
+R1. WHEN `greet.py` is run with `--shout` and a name, the system MUST print the greeting in capitals.
+    Scenario: WHEN `--shout world` THEN stdout is `HELLO, WORLD`.
 ```
 
 ## spec-reviewer
@@ -135,15 +122,12 @@ a requirement, every requirement to a task). It never reviews a spec it wrote.
 **Writes.** `.mstack/progress/spec_review_<slug>.md`, opening with
 `**Verdict:** APPROVED` or `**Verdict:** CHANGES_REQUESTED`.
 
-**Example,** the head of a real report (`.mstack/progress/spec_review_mutation-check.md`):
+**Example** (illustrative): one finding from a review of that spec.
 
 ```markdown
 **Verdict:** CHANGES_REQUESTED
 
-# Spec review: item 42 mutation-check
-
-Every cited `file:line` in design.md "Context" was checked and is right. The claim the async
-runner rests on is true at rung 4.
+1. A2 ("covers the flag and the default") has no requirement. Add R2 for the default, or drop A2.
 ```
 
 ## orchestrator
@@ -162,7 +146,16 @@ checks that each launched agent left its report. It never writes application cod
 | `reviewing` | the `implementer` again on `CHANGES_REQUESTED` |
 | `verifying` | `mstack merge-gate <pr>` |
 
-**Writes.** Nothing by hand: its changes go through `mstack state set` and
-`mstack decide`, which write `state.json` and `decisions.tsv`. It pauses
-for a human only on a direct request with no issue behind it, a `decision_required` fork, or a
-product fork found while specifying.
+**Example** (illustrative): what it launches for `greet-flag` as the status moves.
+
+```
+pending      -> implementer builds it (direct path)
+in_progress  -> reviewer, once .mstack/progress/impl_greet-flag.md exists
+reviewing    -> the implementer again, if the verdict is CHANGES_REQUESTED
+verifying    -> mstack merge-gate <pr>
+```
+
+**Writes.** No code and no report: it moves state through `mstack state set` and
+`mstack decide`, which write `state.json` and `decisions.tsv`. It pauses for a human only on a
+direct request with no issue behind it, a `decision_required` fork, or a product fork found
+while specifying.
