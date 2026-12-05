@@ -466,6 +466,35 @@ No lockfile is committed, deliberately: Claude Code auto-installs plugin depende
 finds a `package.json` **and** a lockfile together, and there is nothing here for a user to
 install.
 
+## Benchmark
+
+Does the workflow cost quality, and what does it cost in tokens? Same model in every arm
+(opus as the main session, `--permission-mode auto`), six easy tasks (T1-T6, 2 runs each) and
+four hard ones (H1-H4, 1 run each), scored by hidden tests the agent never sees. The numbers
+are the mean per run; the harness is local and is not in this repository.
+
+| tier | arm | solved | regressions | tokens | cost | turns | wall |
+|---|---|---|---|---|---|---|---|
+| easy | plain | 12/12 | 0 | 149,219 | $0.24 | 6.2 | 46 s |
+| easy | mstack-before | 12/12 | 0 | 1,332,343 | $1.49 | 15.2 | 403 s |
+| easy | mstack-after | 12/12 | 0 | 1,789,538 | $1.51 | 11.8 | 381 s |
+| hard | plain | 4/4 | 0 | 374,015 | $0.45 | 11.5 | 91 s |
+| hard | mstack-before | 4/4 | 0 | 2,978,322 | $2.13 | 15.0 | 481 s |
+| hard | mstack-after | 4/4 | 0 | 3,150,137 | $2.21 | 15.8 | 536 s |
+
+`mstack-before` is the plugin at `a4e6c78` (runs of 2026-11-01 and 2026-11-08), `mstack-after`
+the plugin at `e19e39c` (runs of 2026-12-05).
+
+- **Quality held.** All three arms solved every task with no regression. Both tiers sit at the
+  ceiling, so they show that the workflow loses nothing, not that it gains anything.
+- **The overhead was not cut.** Cost per run is flat against `mstack-before` and still about
+  five to six times plain; tokens rose, turns fell on the easy tier.
+- **Where it went.** The implementer moved from Opus to Sonnet and saved there. The reviewer
+  now runs on Opus and its cache reads grew 56%; the main session's grew 24%.
+- **Limits.** Two runs per easy task and one per hard task: a difference of a few percent is
+  noise. The claude version drifted between the two mstack batches (2.1.316-319, then 2.1.337)
+  and no plain arm was rerun, so the plain column is from the earlier version.
+
 ## Development
 
 ```bash
