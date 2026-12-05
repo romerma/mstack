@@ -1,6 +1,21 @@
 # Changelog
 
-## Unreleased
+## 0.3.0
+
+This release adds an intake step before the playbook, test-first work for the implementer, size
+tiers that scale the ceremony of an item, and a mutation check with a red receipt that an item
+needs to close. Roles run on set models and review rounds have a budget; at sizes m and l the
+review also runs the built-in `/code-review`, `/simplify` and `/security-review`. A rerun of the
+benchmark found quality held (16/16 solved, 0 regressions) and the overhead against plain not cut.
+
+- **A benchmark rerun on this workflow found quality held and the overhead not cut** (item 45).
+  `mstack-after` solved 16/16 tasks with 0 regressions, as plain and `mstack-before` did.
+  Cost per run is flat (easy $1.51 against $1.49, hard $2.21 against $2.13), tokens rose (easy
+  1.79 M against 1.33 M, hard 3.15 M against 2.98 M) and turns fell on the easy tier (11.8
+  against 15.2). Plain costs $0.24 and $0.45 per run. The implementer's move to Sonnet saved
+  cost, and the reviewer's cache reads on Opus took it back. Two runs per easy task and one per
+  hard task make a few percent noise, and the claude version drifted between the batches. The
+  table is in the README under Benchmark.
 
 - **At sizes m and l the review runs the built-in `/code-review`, `/simplify` and
   `/security-review`** (item 63). Before an item's first review round, and when the Skill tool
