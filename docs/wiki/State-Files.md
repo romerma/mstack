@@ -7,15 +7,15 @@ lands.
 
 ![The files in the .mstack directory and what each holds](images/store.svg)
 
-Everything is committed except `verification.tsv`, which records what ran on *this* checkout
-and is listed in the store's own `.gitignore`. `.gitattributes` makes the three append-only
+Everything is committed except `verification.tsv` and `hook-errors.log`, which record what
+ran on *this* checkout and are listed in the store's own `.gitignore`. `.gitattributes` makes the three append-only
 tables merge as a union. Two files outside the store belong to the same practice: `GLOSSARY.md`
 at the repository root, which the gate checks for missing or repeated terms when it exists, and
 `docs/adr/` for decisions that were hard to reverse.
 
 ## state.json
 
-Top level: `version`, `project`, an optional `verify` command (what `mstack gate --full`
+Top level: `version`, `project`, an optional `description`, an optional `verify` command (what `mstack gate --full`
 runs), a `rules` block (`one_active_item`, `require_verdict_to_close`,
 `require_spec_for_sdd_items`, `record_costs`, `require_mutation_to_close`) and `items`. The
 gate checks the shape, not only that the file parses. An item's fields:
@@ -83,5 +83,5 @@ a test.
 `costs.tsv` records token use, with columns `ts`, `run`, `target`, `role`,
 `agent_id`, `model`, `input`, `cache_write`, `cache_read`, `output`, `messages`, `cost_usd`,
 `source`. `mstack cost` reads it, and `record_costs` turns it off. `verification.tsv` is the
-receipt `mstack gate --full` writes: `target`, `sha`, `command`, `outcome`, `ts`, and the tree
-it ran on.
+receipt `mstack gate --full` writes: `target`, `sha`, `command`, `outcome`, `ts`, the tree
+it ran on, and the `start` commit of a mutation run.
