@@ -1,11 +1,7 @@
 # Getting started
 
-Install the plugin, then take one small item from filed to closed. Every command below was run
-for this page, and the output under it is what it printed. Where a command is refused, the
-refusal is the product working, so it is shown.
-
-You need Claude Code, `bun` or `node` 22.6 or newer, `git`, and `python3` for the demo
-project. There is no build step.
+Install the plugin and take one small item from filed to closed. You need Claude Code, `bun`
+or `node` 22.6 or newer, `git`, and `python3` for the demo project; there is no build step.
 
 ## Install
 
@@ -15,9 +11,28 @@ project. There is no build step.
 ```
 
 Or point Claude Code at a clone: `git clone https://github.com/romerma/mstack.git`, then
-`claude --plugin-dir "$PWD/mstack"`. Inside Claude Code, `/mstack:setup` creates the store
-and seeds the queue from what the repository says. Below, the same steps run through the CLI,
-spelled `$ mstack ...`, so you see what is underneath.
+`claude --plugin-dir "$PWD/mstack"`.
+
+## What you type
+
+Inside Claude Code, in your repository, two lines:
+
+```
+/mstack:setup
+/mstack add a --shout flag to greet, so `greet.py --shout world` prints HELLO, WORLD
+```
+
+`/mstack:setup` creates the store and seeds the queue from what the repository says. The
+second line files an item (below it is `greet-flag`), an implementer builds it test first, a
+reviewer that did not write the code judges it, and the item closes only when the checks pass.
+What you see at the end is the item `done` and a green `mstack gate`.
+
+The rest of the page is what happens underneath: the commands those agents run, so you can see
+each check and each refusal. Every command below was run for this page, in a demo repository,
+and the output under it is what it printed (your hashes will differ). A refusal is the product
+working, so it is shown. `mstack` is on `PATH` only for Claude's Bash calls, because Claude
+Code adds a plugin's `bin/` to that tool's `PATH`; in your own terminal run `bin/mstack` from a
+clone, or the full path of the installed plugin.
 
 ## The repository this page starts from
 
@@ -99,11 +114,10 @@ $ mstack state set greet-flag --status in_progress
   base: (unset) -> "834c006bb1a27dd91745b3e8ac138f8bdd475e39"
 ```
 
-![The statuses an item passes through](images/flow.svg)
-
 ## The gate holds you to the checkpoint
 
-With the item open and `.mstack/progress/current.md` untouched:
+With the item open and `.mstack/progress/current.md` untouched (in a real session the agent
+fills it in):
 
 ```console
 $ mstack gate
@@ -215,14 +229,14 @@ mstack: greet-flag cannot close: its only verdicts are from the pass that wrote 
 ```
 
 The reviewer, at `reviewing`, runs the verification itself with `gate --full`, then
-`verify --mutation`, which puts the item's code back as it was at its start, runs the
-verification, and puts the code back again. A kill means the tests reach the code (here a
-`TypeError`), not that they check it.
+`verify --mutation`: it undoes the item's change, runs the tests, and puts the change back.
+The tests must fail without the change; here they do, with a `TypeError`.
 
 ```console
 $ mstack gate --full
 ...
 -- verification
+...
 [ok]    python3 -m unittest test_greet -v
 
 PASSED - 0 failures, 1 warning
@@ -230,9 +244,6 @@ PASSED - 0 failures, 1 warning
 $ mstack verify --mutation
 mutation: greet-flag (1), start 834c006b (base), 1 code file(s) to revert
 ...
-mutation: reverting 1 file(s)
-mutation: running `python3 -m unittest test_greet -v` on the reverted tree
-mutation: `python3 -m unittest test_greet -v` exit 1 after 0.1s
 mutation: restored 1, tree verified, lock removed
 ...
   | TypeError: greet() got an unexpected keyword argument 'shout'
