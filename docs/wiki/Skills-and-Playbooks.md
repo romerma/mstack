@@ -38,7 +38,8 @@ Use it when something is broken, wrong or slow. Every shipped line traces to run
 3. Write the failing test first. If it passes on unmodified code, you have not found the bug.
 4. `/mstack:design`, only if the fix crosses a function boundary.
 5. Delegate the fix to `mstack:implementer`, so a different pass reviews the diff.
-6. Verify on the same surface as step 1, and run `mstack verify --mutation`.
+6. Verify on the same surface as step 1, and run `mstack verify --mutation` (it undoes the
+   change and checks that the tests fail).
 7. Commit so the failing repro lands before the fix in history.
 8. `/mstack:review`, then `/mstack:ship`.
 
@@ -77,7 +78,8 @@ Use it when structure changes and behaviour does not.
 
 ## deepen
 
-Use it to find where the code should be deeper. It files candidates and implements nothing.
+Use it to find where the code should be deeper: fewer, bigger modules behind small
+interfaces. It files candidates and implements nothing.
 
 ```
 /mstack where should this codebase be deeper
@@ -85,7 +87,8 @@ Use it to find where the code should be deeper. It files candidates and implemen
 
 1. Scope: the direction you named, or the files that keep changing.
 2. Explore: a small repository yourself, a larger one with at most three readers.
-3. Run the deletion test on whatever looks shallow, and keep a candidate only where it holds.
+3. Run the deletion test on whatever looks shallow (imagine deleting the module: does its
+   complexity vanish, or reappear in its callers?), and keep a candidate only where it holds.
 4. Rank, and keep at most five.
 5. Check the queue so a candidate an open item already covers is not filed twice.
 6. Re-derive every count and file just before filing.
