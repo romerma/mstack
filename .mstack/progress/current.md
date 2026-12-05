@@ -130,8 +130,8 @@ Answered by the user on 2026-11-23 (rows in `decisions.tsv`, phase product):
 - Item 72: an unattended run takes each fork's recommended answer as a provisional ruling.
 - Item 75: no; an item with answered forks keeps the spec path.
 - Item 60: one real PR may be opened for its third criterion (not merged by the session).
-- Item 99: the harness stays unversioned, with a tarball backup in a folder the user still has to
-  name (asked 2026-11-23).
+- Item 99: the harness stays unversioned. The tarball backup of 2026-11-23 was dropped on
+  2026-12-05: no backup.
 - Item 50: ship without an icon for now.
 - Paid headless runs: authorised for the probe of item 63, the runs of item 72 and the benchmark
   rerun of item 45 (about 26 USD by the baseline). The release 0.3.0 is asked separately.
@@ -141,8 +141,8 @@ Standing: push `main` after closing work and check CI (user, 2026-11-17).
 
 Next, not blocked:
 0. Phase 3 is closed: items 100 (2026-11-25), 65 (2026-11-29) and 63 (2026-11-30). Next is phase
-   4, item 45 (the benchmark rerun is authorised; the release 0.3.0 is asked separately). Item 99's
-   backup must land before 45 reruns, and it waits on the user to name the folder. Follow-ups of 63:
+   4, item 45 (the benchmark rerun is authorised; the release 0.3.0 is asked separately). Item 99
+   no longer holds 45 back: on 2026-12-05 the user chose no backup at all (decision row). Follow-ups of 63:
    112 and 113. At m and l the review now runs the built-in review skills from the session (review
    step 3); here `code-review` is off in the user's skillOverrides, so it is skipped with a note. This repository is under require_mutation_to_close, and
    since item 65 at every size: every item with a base, an obligation and a code diff needs its

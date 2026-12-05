@@ -937,12 +937,12 @@
       "size": "m",
       "base": "0135e9ab8186ae6429eccf3804bb82ceeeae9b3f",
       "source": "reports/Mejoras mstack con skills Pocock.md, 2026-11-16",
+      "closed_by": "lone review round 2 test-verified at 4e3f5ea; gate --full passed at cd3d314 (a first run there failed on a 5 s bun timeout in tests/provenance.test.ts:157, item 107); verify --mutation refused, no code changed since the base",
       "seams": [
         "skills/review/SKILL.md and references/size-matrix.md as read by a headless claude -p run with the plugin loaded: the Skill calls the coordinator makes, by item size",
         "CLI: mstack cost, the reviewer and main rows of a size s review before and after the change",
         "CLI: mstack lint-plugin exit code and stdout"
-      ],
-      "closed_by": "lone review round 2 test-verified at 4e3f5ea; gate --full passed at cd3d314 (a first run there failed on a 5 s bun timeout in tests/provenance.test.ts:157, item 107); verify --mutation refused, no code changed since the base"
+      ]
     },
     {
       "id": 64,
@@ -1542,7 +1542,7 @@
       "slug": "bench-trace-and-durability",
       "title": "The benchmark harness is under no version control, and 39 hidden tests were never checked for assertions beyond their mapped sentences",
       "acceptance": [
-        "the harness and the baseline results are under version control or backed up where the user decides, before item 45 reruns the benchmark",
+        "the harness and the baseline results stay unversioned with no backup, as the user decided on 2026-12-05 (decision row of that date); nothing to do before item 45 reruns the benchmark",
         "the other 39 hidden tests of H3 and H4 are matched to mapped sentences assertion by assertion, or the gap is stated in DESIGN.md",
         "from item 49's review: check.mjs's assertion also covers the default home when TMPDIR is unset; DESIGN.md gives finding 5's reason for the self-check rule and its stale lines 53 and 97-99 are corrected; one H4 assertion that reads two ways is settled",
         "from item 49's round 2 review: one H4 test's line 138 holds only if an entry stands for its whole sentence (entry 3's stored text is a prefix of the issue line); adding the test to H4 entry 1 and storing the whole sentence leaves verify.mjs output byte-identical"
