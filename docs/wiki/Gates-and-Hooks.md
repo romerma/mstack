@@ -2,9 +2,9 @@
 
 This page is the part of mstack that does not ask nicely: checks that run by themselves and
 refuse things. Read it when the gate has gone red and you want to know why. There are three
-parts: six hooks that run on Claude Code's events (`hooks/hooks.json`, handlers in
-`src/hooks.ts`), the session gate (`mstack gate`, `src/gate.ts`) and the merge gate
-(`mstack merge-gate`, `src/mergegate.ts`). Skills ask; these enforce.
+parts: six hooks that run on Claude Code's events, the session gate (`mstack gate`) and the
+merge gate (`mstack merge-gate`). Skills ask; these enforce. The code is in
+`hooks/hooks.json`, `src/hooks.ts`, `src/gate.ts` and `src/mergegate.ts`.
 
 ![Where the hooks fire in a session and where the gates run](images/enforcement.svg)
 
@@ -19,8 +19,9 @@ parts: six hooks that run on Claude Code's events (`hooks/hooks.json`, handlers 
 | `Stop` | the main agent ends its turn | runs the fast gate, quiet, and returns the failures as feedback rather than a block |
 | `SessionEnd` | a session ends | writes the session's token use to `.mstack/costs.tsv`; silent, fails open |
 
-Two facts shape every handler: exit code 2 is the only code that blocks, and a hook that times
-out renders no decision, so a gate must never depend on being slow. That is why the `Stop`
+Two facts shape every handler: a hook blocks either with exit code 2 or with a JSON
+`permissionDecision` of `deny` (which is how `PreToolUse` denies, and it exits 0), and a hook
+that times out renders no decision, so a gate must never depend on being slow. That is why the `Stop`
 hook runs only the fast gate, never a test suite.
 
 ### What PreToolUse denies
@@ -40,7 +41,7 @@ These hooks are evaluated before the permission mode, so they hold even under
 ## What `mstack gate` checks
 
 The fast gate touches only the store and the workspace, finishes in milliseconds, and is what
-`Stop` runs. A green run, from a real repository:
+`Stop` runs. A green run, on the `greet-flag` item of [Getting-Started](Getting-Started.md):
 
 ```console
 $ mstack gate
@@ -48,28 +49,21 @@ $ mstack gate
 [ok]    state.json exists
 [ok]    progress/current.md exists
 [ok]    progress/history.md exists
-[ok]    state.json parses and has the right shape (114 items)
+[ok]    state.json parses and has the right shape (1 items)
 
 -- state
 [ok]    ids are unique
 [ok]    slugs are unique
 [ok]    every item has at least one acceptance criterion
-[ok]    one active item: docs-rewrite (in_progress)
+[ok]    one active item: greet-flag (in_progress)
 [ok]    progress/current.md tracks the active item
-[ok]    8 open item(s) with a decision fork, each answered or still in specifying
-[ok]    no sdd item is past specifying
-[ok]    61 closed item(s) carry a ledger verdict
-[ok]    docs-rewrite is in_progress; a verification run is due at verifying
-
--- glossary
-[ok]    GLOSSARY.md: 15 entries, each a term with a one or two sentence definition
+...
 
 -- workspace
-[ok]    store root is an mstack checkout, and this report came from its own ./bin/mstack
-[ok]    on branch docs/rewrite-readme-and-wiki
-[ok]    working tree is clean
+[ok]    on branch feat/greet-flag
+[warn]  2 uncommitted change(s); expected mid-session, not at close
 
-PASSED - 0 failures, 0 warnings
+PASSED - 0 failures, 1 warning
 ```
 
 | Check | It fails when |
@@ -86,8 +80,9 @@ PASSED - 0 failures, 0 warnings
 | provenance | a `mstack` copy other than this checkout's ran against this repository's store |
 | glossary | `GLOSSARY.md` exists and an entry is missing a definition or repeated |
 
-Four more are closing checks, reported from `reviewing` or `verifying` and run again at
-`state set --status done`:
+Four more are closing checks, run again at `state set --status done`. The review budget is
+reported from any active status, the requirement table from `reviewing`, and the mutation
+receipt and the lens panel at `verifying`:
 
 - **Requirement to test.** The newest implementation report must carry a table headed exactly
   `| R | Test | Where |`, one row per acceptance bullet, each `Where` a real `path:line` of a test
