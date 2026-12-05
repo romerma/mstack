@@ -14,11 +14,11 @@ or reset an old clone.
   `mstack-after` solved 16/16 runs with 0 regressions, as plain and `mstack-before` did.
   Cost per run is flat (easy $1.51 against $1.49, hard $2.21 against $2.13), tokens rose (easy
   1.79 M against 1.33 M, hard 3.15 M against 2.98 M) and turns fell on the easy tier (11.8
-  against 15.2) and rose on the hard one (15.8 against 15.0). Plain costs $0.24 and $0.45 per run. The implementer's move to Sonnet saved
-  cost, and the Opus cache reads of the reviewer (up 56%) and the main session (up 24%) took it
-  back. Two runs per easy task and one per
-  hard task make a few percent noise, and the claude version drifted between the batches. The
-  table is in the README under Benchmark.
+  against 15.2) and rose on the hard one (15.8 against 15.0). Plain costs $0.24 and $0.45 per
+  run. The implementer's move to Sonnet saved cost, and the Opus cache reads of the reviewer (up
+  56%) and the main session (up 24%) took it back. Two runs per easy task and one per hard task
+  make a few percent noise, and the claude version drifted between the batches. The table is in
+  the README under Benchmark.
 
 - **At sizes m and l the review runs the built-in `/code-review`, `/simplify` and
   `/security-review`** (item 63). Before an item's first review round, and when the Skill tool
@@ -466,7 +466,7 @@ or reset an old clone.
   This repository's own rules (imperative mood, lower case, a 72-character subject, one change
   per commit, no AI attribution) live in `CONTRIBUTING.md` and `CLAUDE.md`. Nothing enforces
   them yet; a commit guard in the hooks (item 35) would. The router routes commit-message work
-  to the skill. Not released: `plugin.json` still reads 0.2.1 and no tag was cut.
+  to the skill.
 - **This repository's 201 commits were rewritten to that standard.** 143 subjects were noun
   phrases or declarative sentences (`chore: the reviewer's round-4 report and its row at the
   final head`) and are now imperative; the other 58 already were. Trees, authors and both

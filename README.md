@@ -488,13 +488,14 @@ the plugin at `e19e39c` (runs of 2026-12-05).
 - **Quality held.** All three arms solved every task with no regression. Both tiers sit at the
   ceiling, so they show that the workflow loses nothing, not that it gains anything.
 - **The overhead was not cut.** Cost per run is flat against `mstack-before` and still about
-  five to six times plain; tokens rose a third on the
-  easy tier and 6% on the hard one, turns fell on the easy tier and rose on the hard one.
+  five to six times plain; tokens rose a third on the easy tier and 6% on the hard one, turns fell
+  on the easy tier and rose on the hard one.
 - **Where it went.** The implementer moved from Opus to Sonnet and saved there. The reviewer
   runs on Opus in every run now and its cache reads grew 56%; the main session's grew 24%.
 - **Limits.** Two runs per easy task and one per hard task: a difference of a few percent is
-  noise, and one long run lifts each hard-tier wall mean (medians: 369 s after, 365 s before). The claude version drifted between the two mstack batches (2.1.316-319, then 2.1.337)
-  and no plain arm was rerun, so the plain column is from the earlier version.
+  noise, and one long run lifts each hard-tier wall mean (medians: 369 s after, 365 s before).
+  The claude version drifted between the two mstack batches (2.1.316-319, then 2.1.337) and no
+  plain arm was rerun, so the plain column is from the earlier version.
 
 ## Development
 
