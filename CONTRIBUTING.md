@@ -20,7 +20,7 @@ bun run test                      # bun test ./tests AND node --test (with the 2
 bun run typecheck
 ./bin/mstack lint-plugin .
 node scripts/check-doc-links.mjs README.md docs/wiki/*.md
-node scripts/draw-images.mjs --check
+node scripts/draw-images.mjs --check   # the SVGs are drawn, not edited: change the script, run it without --check, commit them
 claude plugin validate . --strict
 ```
 
@@ -81,9 +81,7 @@ If your PR reverses one, add the row that supersedes it and say why.
 ## Publishing the wiki
 
 `docs/wiki/` is the source of the GitHub wiki, which is a separate git repository. Publishing is
-a copy, and it is the maintainer's step, after the pages and images are reviewed. The images
-are drawn, not edited: change `scripts/draw-images.mjs`, run `node scripts/draw-images.mjs`,
-and commit the SVGs (`--check` fails when they differ, and the tests run it).
+a copy, and it is the maintainer's step, after the pages and images are reviewed.
 
 1. Wikis are on by default; if the **Wiki** tab is missing, enable it under Settings, Features.
 2. A wiki repository exists only after its first page is saved: on the repository, **Wiki**,
