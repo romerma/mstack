@@ -90,7 +90,7 @@ its own path, because two workers on one filename lose a report silently:
 
 ```console
 $ mstack decide --phase design --decision "keep the export a plain JSON array" --why "one consumer, no version field needed yet" \
-    --evidence "src/storage.ts" --result "chosen" --item export-json
+    --evidence "src/storage.py" --result "chosen" --item export-json
 recorded
 
 $ mstack fanout plan --kind review --worker correctness --worker facts
