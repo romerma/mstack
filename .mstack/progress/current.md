@@ -6,11 +6,24 @@
 > On close: append the summary to `history.md` and reset this file to the
 > empty template below.
 
-- **Item:** none active (63 closed 2026-11-30; phase 3 is closed)
-- **Status:** -
-- **Branch:** main
-- **Base:** -
+- **Item:** 45 benchmark-rerun-and-release (size s, direct path)
+- **Status:** in_progress; the mstack-after batch finished 2026-12-05 15:17Z (26.89 USD, 16/16
+  solved, 0 regressions; cost per run flat: easy 1.51 vs 1.49, hard 2.21 vs 2.13). By the
+  streams (scratchpad/bench45/split.py, rows of results.tsv only): the Sonnet implementer saved
+  on Opus, but the reviewer's cache reads grew 56% and are all Opus (22 launches against 18; T2
+  r1 took 4 rounds on findings beyond the issue) and the main session's grew 24%. No plain drift
+  control: the user chose to finish the phase (2026-12-05); the README states the drift.
+- **Branch:** docs/benchmark-rerun-and-release
+- **Base:** e19e39c
 - **Worktree:** none
+
+Item 45 in flight. `verify.mjs` and `check.mjs` passed before the batch. The batch script is
+`scratchpad/bench45/batch.sh` (session scratchpad): mstack-after, T1-T6 x 2 reps and H1-H4 x
+1 rep, budget 8 per run, stopping once the arm passes 30 USD. Every run archives the checkout's
+HEAD, so nothing is committed until it ends (version e19e39c). claude 2.1.337 here against
+2.1.316-319 in the baseline, same model (claude-opus-5-5); a plain rerun as a drift control is
+next if the spend allows. Then the README table and CHANGELOG by an implementer, a lone review,
+and the release 0.3.0 asked of the user before any tag.
 
 ## Plan
 
