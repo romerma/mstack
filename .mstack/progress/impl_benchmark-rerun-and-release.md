@@ -138,3 +138,15 @@ Deleted the sentence "Not released: `plugin.json` still reads 0.2.1 and no tag w
 |---|---|---|
 | A1 | n/a: no code change; checked by running `cd sandbox/bench && bun summary.mjs` | n/a: documentation only, table at README.md:469 matches the pasted summary.mjs output |
 | A2 | n/a: no code change; checked by `rg -n '"version"' package.json .claude-plugin/plugin.json` | n/a: version strings only (package.json:3, .claude-plugin/plugin.json:5, CHANGELOG.md:3); history.md and the tag are the coordinator's |
+
+## Round 3
+
+Commit `docs: correct the item 45 reviewer figure and rewrite note` (CHANGELOG.md only); all three held.
+1. Blocking: 56% is the reviewer on all models (2,995,017 to 4,680,928); on Opus alone 99%. Now: "the cache reads of the reviewer (up 56%, all on Opus now) and of the main session (up 24%)".
+2. The same bullet adds "the spec-reviewer also moved from Sonnet to Opus" (split.py: sonnet before, opus after).
+3. The lead now says "first 201 commits" and "reset an old clone and run `git fetch --tags --force`, as the v0.1.0 to v0.2.1 tags moved too". Checked: `git rev-list --count HEAD` is 1077; `git ls-remote --tags origin` shows v0.1.0, v0.2.0, v0.2.1 at fa8b65e, feffbba, 359ca6b (the rewritten objects, as the round 2 review found). The bullet at CHANGELOG.md:470 says only messages changed and SHAs were translated.
+
+```
+$ awk 'length > 100 {print FILENAME":"FNR": "length}' CHANGELOG.md README.md
+(only older lines elsewhere: CHANGELOG.md:39, 121, 157, 159, ...; none in lines 8-24 or the README section)
+```
