@@ -100,3 +100,38 @@ rerun on the new claude version.
 |---|---|---|
 | A1 | n/a: no code change; checked by running `cd sandbox/bench && bun summary.mjs` | n/a: documentation only, table at README.md:469 matches the pasted summary.mjs output |
 | A2 | n/a: no code change; checked by `rg -n '"version"' package.json .claude-plugin/plugin.json` | n/a: version strings only (package.json:3, .claude-plugin/plugin.json:5, CHANGELOG.md:3); history.md and the tag are the coordinator's |
+
+## Round 2
+
+Commit `docs: fix the item 45 release notes after review` (CHANGELOG.md, README.md only).
+
+**Blocking, both held and fixed.**
+1. CHANGELOG now says "the Opus cache reads of the reviewer (up 56%) and the main session (up 24%) took it back". Re-ran `split.py`: main 16,268,401 to 20,232,111 (+3,963,710); reviewer on Opus 2,351,862 to 4,680,928 (+2,329,066); spec-reviewer 0 to 843,189 on Opus. Held.
+2. "solved 16/16 tasks" is now "16/16 runs" (10 tasks, 16 runs). The lead says "16/16 solved", unchanged.
+
+**Non-blocking, all taken.**
+3. README: "tokens rose a third on the easy tier and 6% on the hard one, turns fell on the easy tier and rose on the hard one". CHANGELOG bullet also says turns rose on the hard tier (15.8 against 15.0).
+4. README: "runs on Opus in every run now and its cache reads grew 56%". The CHANGELOG no longer says the reviewer switched.
+5. Lead: "a mutation check whose killed mutation receipt an item needs to close". GLOSSARY.md only defines "Receipt"; the bullets' term is used.
+6. Lead gains: "The repository's 201 commits were rewritten to imperative subjects, so every SHA changed: re-clone or reset an old clone."
+7. README Limits bullet: "one long run lifts each hard-tier wall mean (medians: 369 s after, 365 s before)".
+
+Medians, from results.tsv:
+```
+$ cd sandbox/bench/results && python3 (csv, wall_ms/1000, group by task initial and arm)
+('H', 'mstack-after') 4 mean 536 median 369
+('H', 'mstack-before') 4 mean 481 median 365
+('H', 'plain') 4 mean 91 median 91
+('T', 'mstack-after') 12 mean 381 median 331
+('T', 'mstack-before') 12 mean 403 median 358
+('T', 'plain') 12 mean 46 median 49
+```
+
+Findings not applied: none. No decision row needed. No other CHANGELOG bullet changed.
+
+## R to test
+
+| R | Test | Where |
+|---|---|---|
+| A1 | n/a: no code change; checked by running `cd sandbox/bench && bun summary.mjs` | n/a: documentation only, table at README.md:469 matches the pasted summary.mjs output |
+| A2 | n/a: no code change; checked by `rg -n '"version"' package.json .claude-plugin/plugin.json` | n/a: version strings only (package.json:3, .claude-plugin/plugin.json:5, CHANGELOG.md:3); history.md and the tag are the coordinator's |
