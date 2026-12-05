@@ -2,13 +2,10 @@
 
 ## Unreleased
 
-- **The README and the wiki are rewritten for users, shorter, with drawn images** (item 114).
-  The README is a 170-line front door (one command, the eight playbooks and five agents in a
-  table each with an example request, the lifecycle, the benchmark) and every wiki page is
-  rewritten around an example (4,462 lines before, about 1,500 after). Six SVG images in
-  `docs/wiki/images/` are drawn by `scripts/draw-images.mjs`, which `--check` compares with the
-  committed files; they read on light and dark themes. The runtime rationale and the steps to
-  publish the wiki moved to CONTRIBUTING.md, and `Publishing-the-Wiki` left the wiki.
+- **The README and the wiki are rewritten for users, much shorter, with drawn images** (item 114).
+  Six SVGs in `docs/wiki/images/` are drawn by `scripts/draw-images.mjs`, which `--check`
+  compares with the committed files. The runtime rationale and the steps to publish the wiki
+  moved to CONTRIBUTING.md, and `Publishing-the-Wiki` left the wiki.
 
 ## 0.3.0
 
