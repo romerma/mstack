@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -75,4 +75,22 @@ test("the images use only palette colours, have no media query and no background
     assert.doesNotMatch(text, /@media|prefers-color-scheme|<style/, name);
     assert.doesNotMatch(text, /<rect[^>]*width="100%"/, name);
   }
+});
+
+test("every image the README and the wiki embed exists and is drawn by the script, and every drawn image is embedded", () => {
+  const drawn = new Set(draw("--list").out.trim().split("\n"));
+  const pages = [join(ROOT, "README.md"), ...readdirSync(join(ROOT, "docs", "wiki")).filter((f) => f.endsWith(".md")).map((f) => join(ROOT, "docs", "wiki", f))];
+  const used = new Set<string>();
+  for (const page of pages) {
+    const wiki = page !== join(ROOT, "README.md");
+    for (const m of readFileSync(page, "utf8").matchAll(/!\[[^\]]*\]\(([^)\s]+\.svg)\)/g)) {
+      const target = m[1]!;
+      assert.equal(target.startsWith(wiki ? "images/" : "docs/wiki/images/"), true, `${page}: ${target}`);
+      const name = target.slice(target.lastIndexOf("/") + 1);
+      assert.ok(drawn.has(name), `${page} embeds ${name}, which the script does not draw`);
+      assert.ok(existsSync(join(ROOT, "docs", "wiki", "images", name)), `${name} is missing`);
+      used.add(name);
+    }
+  }
+  for (const name of drawn) assert.ok(used.has(name), `${name} is drawn but no page embeds it`);
 });
