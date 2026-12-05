@@ -90,6 +90,7 @@ verdict in the ledger.
 | R | Test | Evidence |
 |---|---|---|
 | A1 | `test_shout`, test_greet.py:9 | fails without the change (`TypeError`), passes at the head |
+| A2 | `test_default`, `test_shout`, test_greet.py:6, :9 | both pass at the head |
 
 **"`python3 greet.py --shout world` prints HELLO, WORLD"** - met: ran it, got `HELLO, WORLD`.
 ```
@@ -137,6 +138,8 @@ picks the route, and launches the next role by status. It moves the state with
 `mstack state set`, whose refusals keep "no self-approval" true over a long session, and it
 checks that each launched agent left its report. It never writes application code.
 
+Example (illustrative): what it launches for `greet-flag`, and for any item, at each status.
+
 | Status | It launches |
 |---|---|
 | `pending` | `spec-author` (spec path) or `implementer` (direct path) |
@@ -145,15 +148,6 @@ checks that each launched agent left its report. It never writes application cod
 | `in_progress` | `reviewer`, once the implementer reports done |
 | `reviewing` | the `implementer` again on `CHANGES_REQUESTED` |
 | `verifying` | `mstack merge-gate <pr>` |
-
-**Example** (illustrative): what it launches for `greet-flag` as the status moves.
-
-```
-pending      -> implementer builds it (direct path)
-in_progress  -> reviewer, once .mstack/progress/impl_greet-flag.md exists
-reviewing    -> the implementer again, if the verdict is CHANGES_REQUESTED
-verifying    -> mstack merge-gate <pr>
-```
 
 **Writes.** No code and no report: it moves state through `mstack state set` and
 `mstack decide`, which write `state.json` and `decisions.tsv`. It pauses for a human only on a
