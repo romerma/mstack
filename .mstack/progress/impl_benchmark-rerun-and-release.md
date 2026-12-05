@@ -129,6 +129,9 @@ $ cd sandbox/bench/results && python3 (csv, wall_ms/1000, group by task initial 
 
 Findings not applied: none. No decision row needed. No other CHANGELOG bullet changed.
 
+Coordinator follow-up, commit `docs: rewrap the item 45 release notes`: rewrapped the CHANGELOG item 45 bullet and README lines 491 and 496 to about 100 columns, same words; none of my lines is over 100.
+Deleted the sentence "Not released: `plugin.json` still reads 0.2.1 and no tag was cut." from the commit-skill bullet, the one allowed change to an existing bullet.
+
 ## R to test
 
 | R | Test | Where |
