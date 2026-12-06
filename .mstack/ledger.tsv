@@ -254,3 +254,4 @@ docs-rewrite	146e5eef3654197211d2bd0ff577c23d000791aa	test-verified	.mstack/prog
 docs-rewrite	de0c209a209953cd27cbf068736adc6dd2197993	verifier-failed	.mstack/progress/review_docs-rewrite_r2-reader.md (APPROVED, 0 blocking) and .mstack/progress/review_docs-rewrite_r2-facts.md (CHANGES_REQUESTED, 3 blocking): panel round 2, reader on Sonnet, facts on Opus	review panel	2026-12-05T22:49:01.682Z
 docs-rewrite	ef32f79bf889921758488e27c629734d37e9366f	test-verified	.mstack/progress/impl_docs-rewrite_r3.md: both test halves 0 fail, lint, links, --check green	implementer	2026-12-05T23:04:29.725Z
 docs-rewrite	490b992a65aabc47cc3296eb7411bcd18741435b	verifier-failed	.mstack/progress/review_docs-rewrite_r3.md	reviewer	2026-12-06T00:00:49.841Z
+docs-rewrite	2894b774f2314b02435952531199e19082a9977c	test-verified	.mstack/progress/impl_docs-rewrite_r4.md: both test halves 0 fail, lint, links, --check green	implementer	2026-12-06T00:16:00.032Z
