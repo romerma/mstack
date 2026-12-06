@@ -79,8 +79,9 @@ output is not a substitute, and checks that every acceptance bullet has a test t
 if the change were reverted. It returns `APPROVED` or `CHANGES_REQUESTED`.
 
 **Writes.** `.mstack/progress/review_<slug>.md`. A panel writes one file per lens
-(`review_<slug>_<lens>.md`) so parallel reviewers do not overwrite each other. It records its
-verdict in the ledger.
+(`review_<slug>_<lens>.md`) so parallel reviewers do not overwrite each other, and records
+nothing: the pass that synthesises the panel records one ledger row. A lone reviewer records
+its own verdict.
 
 **Example** (illustrative, on the same `greet-flag` item):
 
@@ -93,6 +94,7 @@ verdict in the ledger.
 | A2 | `test_default`, `test_shout`, test_greet.py:6, :9 | both pass at the head |
 
 **"`python3 greet.py --shout world` prints HELLO, WORLD"** - met: ran it, got `HELLO, WORLD`.
+...
 ```
 
 ## spec-author
@@ -105,13 +107,15 @@ It does not review its own spec.
 
 **Writes.** `.mstack/specs/<slug>/` and `.mstack/progress/spec_<slug>.md`.
 
-**Example** (illustrative): its report names the files and states each requirement in EARS form.
+**Example** (illustrative): its report names the files and what it settled; the requirements
+themselves, in EARS form, live in `spec.md`.
 
 ```markdown
-Files: `.mstack/specs/greet-flag/{proposal,design,tasks,spec}.md`. 1 requirement.
+spec_greet-flag.md: Files: `.mstack/specs/greet-flag/{proposal,design,tasks,spec}.md`.
+  Settled: `--shout` is a flag, the default output does not change. Left open: nothing.
 
-R1. WHEN `greet.py` is run with `--shout` and a name, the system MUST print the greeting in capitals.
-    Scenario: WHEN `--shout world` THEN stdout is `HELLO, WORLD`.
+spec.md: R1. WHEN `greet.py` is run with `--shout` and a name, the system MUST print the
+  greeting in capitals. Scenario: WHEN `--shout world` THEN stdout is `HELLO, WORLD`.
 ```
 
 ## spec-reviewer
@@ -138,7 +142,7 @@ picks the route, and launches the next role by status. It moves the state with
 `mstack state set`, whose refusals keep "no self-approval" true over a long session, and it
 checks that each launched agent left its report. It never writes application code.
 
-Example (illustrative): what it launches for `greet-flag`, and for any item, at each status.
+Example: what it launches at each status (the dispatch of `agents/orchestrator.md`).
 
 | Status | It launches |
 |---|---|
