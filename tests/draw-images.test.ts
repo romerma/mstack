@@ -35,10 +35,13 @@ test("--check exits 1 and names the file when any committed image differs by one
     for (const name of imageNames()) {
       const path = join(dir, name);
       const good = readFileSync(path, "utf8");
-      writeFileSync(path, good.replace("<rect", "<rect  "));
-      const r = draw("--check", "--dir", dir);
-      assert.equal(r.code, 1, `${name}: ${r.out}`);
-      assert.match(r.out, new RegExp(`differs: .*${name.replace(".", "\\.")}`));
+      // an insertion changes the length; a case flip keeps it, so a length or a case-blind compare passes it
+      for (const [what, edited] of [["an insertion", good.replace("<rect", "<rect  ")], ["a case flip", good.replace("<rect", "<Rect")]] as const) {
+        writeFileSync(path, edited);
+        const r = draw("--check", "--dir", dir);
+        assert.equal(r.code, 1, `${name}, ${what}: ${r.out}`);
+        assert.match(r.out, new RegExp(`differs: .*${name.replace(".", "\\.")}`));
+      }
       writeFileSync(path, good);
     }
   } finally {
@@ -55,6 +58,7 @@ test("--check and the write mode run, and exit 1 on a differing image, when the 
     mkdirSync(dir);
     const run = (...args: string[]): { out: string; code: number } => {
       const r = spawnSync(process.execPath, [join(link, "draw-images.mjs"), ...args], { encoding: "utf8", timeout: 30_000 });
+      if (r.error !== undefined) throw r.error;
       return { out: `${r.stdout ?? ""}${r.stderr ?? ""}`, code: r.status ?? 1 };
     };
     assert.match(run("--dir", dir).out, /wrote \d+ images/);
@@ -149,7 +153,8 @@ test("every drawn text sits inside a rect of its own tone, and every fill is a p
   const num = (tag: string, attr: string): number => Number(new RegExp(`\\b${attr}="(-?[0-9.]+)"`).exec(tag)?.[1] ?? Number.NaN);
   for (const name of imageNames()) {
     const text = readFileSync(join(IMAGES_DIR, name), "utf8");
-    assert.doesNotMatch(text, /opacity/, `${name}: an opacity attribute can hide a label`);
+    assert.doesNotMatch(text, /opacity|visibility|display/, `${name}: an attribute can hide a label`);
+    for (const m of text.matchAll(/\bfont-size="([^"]*)"/g)) assert.ok(Number(m[1]) > 0, `${name}: a font-size of ${m[1]}`);
     // `none` is allowed on a path (an arrow has no fill) and nowhere else; no named colour, no short hex
     for (const m of text.matchAll(/<(\w+)\b[^>]*?\b(?:fill|stroke)="([^"]*)"/g)) {
       const [, tag, value] = m;
@@ -169,8 +174,9 @@ test("every drawn text sits inside a rect of its own tone, and every fill is a p
         texts += 1;
         assert.notEqual(under, undefined, `${name}: a text with no rect before it`);
         assert.equal(fill, inkOf.get(under!.fill), `${name}: a text in ${fill} sits on a ${under!.fill} rect`);
-        const [x, y] = [num(tag, "x"), num(tag, "y")];
+        const [x, y, size] = [num(tag, "x"), num(tag, "y"), num(tag, "font-size")];
         assert.ok(x >= under!.x && x <= under!.x + under!.w && y >= under!.y && y <= under!.y + under!.h, `${name}: a text at ${x},${y} is outside its rect`);
+        assert.ok(y - size >= under!.y, `${name}: a text whose top ${y - size} is above its rect at ${under!.y}`);
       }
     }
     assert.ok(texts > 0, `${name}: no text drawn`);
