@@ -1,8 +1,6 @@
 # Cleanup
 
-Dead branches and dead worktrees. Cheap to create, and nobody ever gets round to removing them:
-the harness this workflow was drawn from accumulated seventeen worktrees, twelve of them merged
-and abandoned.
+Dead branches and dead worktrees. Cheap to create, and nobody ever gets round to removing them.
 
 1. `mstack worktree list`. Each row is tagged `main`, `merged` or `dirty`.
 2. `mstack worktree prune` with no flags. It lists candidates and removes nothing. A candidate

@@ -5,9 +5,7 @@
 A program of work: many changes, several tracks, more than one session.
 
 **Read this first.** Work one agent could finish inside a single session is not a program. The
-ceremony below costs real throughput, and in at least one measured head-to-head it turned a
-twelve-unit job into one landed unit while a plain agent landed all twelve. Below that line,
-use [feature](feature.md) and move on. Choosing this playbook is a decision worth recording
+ceremony below costs real throughput, so below that line use [feature](feature.md) and move on. Choosing this playbook is a decision worth recording
 with `mstack decide`, including why the simpler route was rejected.
 
 1. **Frame.** One sentence naming the outcome. Then the tracks: groups of work that do not

@@ -98,9 +98,8 @@ interfaces. It files candidates and implements nothing.
 ## orchestrate
 
 Use it only for a program of work: many changes, several tracks, more than one session. Work
-one agent can finish in a session goes to `feature`; in one measured head-to-head this
-playbook's ceremony turned a twelve-unit job into one landed unit while a plain agent landed
-all twelve.
+one agent can finish in a session goes to `feature`, because this playbook's ceremony
+costs real throughput.
 
 ```
 /mstack move all 40 services to the new logger, in tracks, across sessions

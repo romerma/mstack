@@ -7,9 +7,8 @@ argument-hint: [program name]
 # Orchestrate
 
 **Check the threshold first.** Work one agent could finish inside a single session is not a
-program. This machinery costs real throughput: in one measured head-to-head, the equivalent
-ceremony turned a twelve-unit job into one landed unit while a plain agent landed all twelve.
-Below that line, use the feature route.
+program. This machinery costs real throughput, so work one agent can finish in a session goes
+to the feature route.
 
 Choosing this is a decision worth recording, including why the simpler route was rejected:
 
