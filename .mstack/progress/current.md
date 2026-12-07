@@ -15,8 +15,11 @@
   Round 5 implementer: commits 4277ae0 to 3081478, report `impl_docs-rewrite_r5.md`, suite
   green. Coordinator read the diff: The-Story attributes gaps to the harness it never had, and
   CHANGELOG points at the old plugin indirectly (decision row: indirect pointers count); sent
-  back to the same implementer as a follow-up. Next: that follow-up, then a lone review
-  round 5, verify, done, then ask the user before publishing the live wiki. Still to file after
+  back to the same implementer (e3baf89, bdefa1b). Review round 5: CHANGES_REQUESTED, 3
+  blocking (the twelve-unit figure is pstack's, src/lint.ts:616 lineage, CHANGELOG:796);
+  verifier-failed at 38c8bf0; response row taken; round 6 implementer running (report
+  `impl_docs-rewrite_r6.md`). Filed 115 pstack-mit-notice (pending, fork for the user).
+  Next: review round 6, verify, done, then ask the user before publishing the live wiki. Still to file after
   this item: the flaky `tests/run-async.test.ts:163`.
 - **Branch:** docs/rewrite-readme-and-wiki
 - **Base:** ccbd575

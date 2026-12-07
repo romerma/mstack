@@ -1812,6 +1812,23 @@
         "script: node scripts/check-doc-links.mjs README.md docs/wiki/*.md, its exit code",
         "test: tests/walkthrough.test.ts runs the docs/wiki/Getting-Started.md walkthrough through the real CLI"
       ]
+    },
+    {
+      "id": 115,
+      "slug": "pstack-mit-notice",
+      "title": "pstack's MIT notice ships with the text mstack ported from it, or that text is rewritten",
+      "acceptance": [
+        "the user's answer to the fork is recorded with mstack decide --resolves pstack-mit-notice",
+        "if the notice ships: licenses/ holds pstack's LICENSE text, as it does for mattpocock/skills and obra/superpowers, and the README Credit sentence names licenses/ for it",
+        "if the text is rewritten: src/tsv.ts:7-8, skills/router/SKILL.md, skills/orchestrate/SKILL.md and skills/router/references/principles.md carry no sentence taken from pstack, checked against git show 6a00823:docs/research/pstack-port.md"
+      ],
+      "status": "pending",
+      "size": "s",
+      "source": "review_docs-rewrite_r5.md, non-blocking: ported pstack text has no per-file origin and only the copyright line ships, not the MIT permission notice; user request of 2026-12-07 keeps one closing README credit and nothing else",
+      "seams": [
+        "file: licenses/ and the README Credit section"
+      ],
+      "decision_required": "MIT asks that the copyright and permission notice travel with substantial portions. A: ship pstack's LICENSE in licenses/ (one more file that names pstack); B: rewrite the ported sentences in mstack's own words so no notice is owed; C: keep only the README copyright line, as today"
     }
   ]
 }
