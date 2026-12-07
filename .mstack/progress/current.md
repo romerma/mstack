@@ -22,7 +22,10 @@
   Round 6 (bd22d0b to 46780e0; the harness worktree figure restored, row of today). Review
   round 6: CHANGES_REQUESTED, 1 blocking (skills/unslop/SKILL.md:8, pstack's "measured to
   fail"); verifier-failed at 98ff69a; round 7 to the same implementer (report r7).
-  Next: review round 7, verify, done, then ask the user before publishing the live wiki. Still to file after
+  Round 7 (6de5a74). Review round 7: CHANGES_REQUESTED, 1 blocking (router SKILL.md:158, a
+  paraphrased pstack frequency claim); reviewer recorded verifier-failed at c201c47. Response
+  row: fix it, the paraphrase hunt stops, residue goes to item 115. Round 8 implementer running.
+  Next: a narrow review round 8, verify, done, then ask the user before publishing the live wiki. Still to file after
   this item: the flaky `tests/run-async.test.ts:163`.
 - **Branch:** docs/rewrite-readme-and-wiki
 - **Base:** ccbd575
