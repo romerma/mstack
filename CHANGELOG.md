@@ -6,10 +6,9 @@
   Six SVGs in `docs/wiki/images/` are drawn by `scripts/draw-images.mjs`, which `--check`
   compares with the committed files. The runtime rationale and the steps to publish the wiki
   moved to CONTRIBUTING.md, and `Publishing-the-Wiki` left the wiki.
-- **References to the plugin mstack was inspired by are gone from the docs, the code comments and
-  the changelog** (item 114). One closing credit remains in the README. The research document
-  about that plugin is deleted, the story page is rewritten around mstack's own lessons, and no
-  quote or figure borrowed from it is left unattributed.
+- **The docs, the code comments and the changelog no longer compare mstack with another plugin**
+  (item 114). One closing credit remains in the README, the research document is deleted, the
+  story page is rewritten around mstack's own lessons, and no borrowed quote or figure is left.
 
 ## 0.3.0
 
@@ -640,9 +639,7 @@ carries it. `mstack gate` warns with both commands when it finds the file unigno
   the official docs do not state — extension-free page addressing, the wiki repository not
   existing before its first page, dashes rendered as spaces in titles — are marked as
   observed and unverified rather than asserted.
-- Credit to the author of the plugin this one was inspired by made explicit, in the README
-  opening and in a wiki page of its own: authorship, the MIT license, the naming convention
-  this plugin keeps, and that plugin's actual position on planning, quoted, not paraphrased.
+- Credit made explicit, in the README opening and in a wiki page of its own.
 - The README's status line example dropped its "(1)": the renderer deliberately prints
   `verdict stale` without a count, because the number of rows at other SHAs grows with the age
   of the item and says nothing about how stale anything is.
@@ -678,8 +675,7 @@ drifted from their sources.
 - The illustrative fork item was two different items with two different questions across three
   pages, and neither matched the shipped example's ids. The scratch queue now mirrors
   `examples/notes-cli`: same slug, same id, same fork text.
-- A quote about stale verdicts was attributed to the wrong playbook of the plugin this one was
-  inspired by. Fixed in three pages and in both `src/` comments that carried it.
+- A quote about stale verdicts was attributed to the wrong playbook. Fixed in three pages and in both `src/` comments that carried it.
 - The shape-check block showed a bare `state.json` where the command prints an absolute path;
   "a parent never sees a subagent's reply body in full" contradicted the sub-agents docs
   (what a parent never sees is the working context); the harness's fast gate finishes in
@@ -797,8 +793,7 @@ documentation — which the evidence ladder demands and writing them from knowle
   runs a command. It shipped in the playbook whose job is to *start* an investigation. The linter
   refuses that shape now.
 - "The branch commits, which no longer exist" is false: a squash merge removes them from the
-  trunk only, and they survive on the PR at `refs/pull/<n>/head`. Inherited from the plugin this one
-  was inspired by and strengthened in the rewrite.
+  trunk only, and they survive on the PR at `refs/pull/<n>/head`. Strengthened in the rewrite.
 - Grafana and Datadog dashboards both keep dated, attributed version history — the one telemetry
   artifact that reads like a commit, and the page said it did not exist.
 - Datadog keeps metrics 15 months, not weeks; Slack DMs are searchable by the participant; Linear
