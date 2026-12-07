@@ -19,7 +19,10 @@
   blocking (the twelve-unit figure is pstack's, src/lint.ts:616 lineage, CHANGELOG:796);
   verifier-failed at 38c8bf0; response row taken; round 6 implementer running (report
   `impl_docs-rewrite_r6.md`). Filed 115 pstack-mit-notice (pending, fork for the user).
-  Next: review round 6, verify, done, then ask the user before publishing the live wiki. Still to file after
+  Round 6 (bd22d0b to 46780e0; the harness worktree figure restored, row of today). Review
+  round 6: CHANGES_REQUESTED, 1 blocking (skills/unslop/SKILL.md:8, pstack's "measured to
+  fail"); verifier-failed at 98ff69a; round 7 to the same implementer (report r7).
+  Next: review round 7, verify, done, then ask the user before publishing the live wiki. Still to file after
   this item: the flaky `tests/run-async.test.ts:163`.
 - **Branch:** docs/rewrite-readme-and-wiki
 - **Base:** ccbd575
