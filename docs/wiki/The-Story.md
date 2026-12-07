@@ -8,7 +8,7 @@ convention, and was rebuilt on Claude Code's primitives.
 
 ## The harness
 
-The harness enforced its rules. Its items carry a lifecycle a gate checks, split fast and slow
+The harness was spec-driven. Its items carry a lifecycle a gate checks, split fast and slow
 ("a gate nobody waits for is a gate nobody runs"). Its reviewer roles ship without `Write` or
 `Edit`, so "never review your own work" is a tool list rather than a request. Its state lives
 on disk: a live checkpoint overwritten every session, and an append-only history. Two of its
@@ -19,22 +19,22 @@ the file is" is now the `SubagentStop` hook's whole job.
 
 ## Five lessons
 
-mstack rests on five principles, each learned the hard way: evidence over assertion; author is
+mstack rests on five principles: evidence over assertion; author is
 not reviewer, enforced structurally; typed verdicts voided by a new commit; state on disk
 because context windows die; and gates must be code.
 
 ## What it fixed
 
 mstack makes the spec path opt-in per item, with one ledger and one set of gates for both
-paths, and it closed gaps the harness had:
+paths, and it closes these gaps:
 
 | Fix | The gap it closes |
 |---|---|
-| six real hooks | every rule was prose, so an agent had to choose to obey it |
+| six real hooks | a rule written only as prose is advisory: an agent has to choose to obey it |
 | the merge gate as code, exit 0, 1 or 2 | the harness had the policy as prose |
 | `mstack worktree new/list/prune` | the harness had none, and twelve stale worktrees to show for it |
 | the lifecycle in one file, linted against copies | the harness carried six copies |
-| `mstack lint-plugin` over the prose itself | Markdown instructions had no validation |
+| `mstack lint-plugin` over the prose itself | prose has no validation, so a renamed reference reads like a working one |
 | report paths allocated before fan-out | fixed temp paths collide across concurrent runs |
 | a status line that surfaces stale verdicts | the harness had none |
 | bun or node 22.6+, zero dependencies | the harness required bash and `jq` |
