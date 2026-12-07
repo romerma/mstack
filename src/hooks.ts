@@ -14,8 +14,7 @@ import { parseState, type Item } from "./state.ts";
 /**
  * Hook handlers.
  *
- * Skill content enters the conversation
- * once and is never re-read, so anything that must hold for a whole session
+ * Skill content enters the conversation once and is never re-read, so anything that must hold for a whole session
  * either lives in a hook or does not hold. Three rules shape every handler
  * below:
  *

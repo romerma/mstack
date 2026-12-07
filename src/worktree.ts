@@ -8,10 +8,10 @@ import { lockExistsIn, rescuesIn } from "./mutation-lock.ts";
 import { UserError, type Store } from "./paths.ts";
 
 /**
- * Worktree tooling, which enxvo documents but never shipped: `git worktree
- * list` there shows seventeen worktrees, twelve of them merged and never
- * cleaned up. Creating one is cheap; noticing that thirty of them are dead is
- * not, so prune is the half that actually earns its place.
+ * Worktree tooling, which enxvo documents but never shipped, so merged
+ * worktrees there were never cleaned up. Creating one is cheap; noticing that
+ * many of them are dead is not, so prune is the half that actually earns its
+ * place.
  */
 
 export interface WorktreeInfo {

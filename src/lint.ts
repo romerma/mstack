@@ -614,10 +614,7 @@ function lintLifecycleDuplication(root: string, report: Report): void {
  * Every markdown file under `skills/` that is not a SKILL.md.
  *
  * Links were checked in skills and agents and nowhere else, which left the
- * playbooks and references — more than half the prose — unvalidated. That is
- * the exact defect this plugin was written in response to: 125 prose files with
- * no validation at all, and a mode skill forbidding a command two of its own
- * files tell you to run.
+ * playbooks and references, more than half the prose, unvalidated.
  */
 function lintReferenceFiles(root: string, report: Report): void {
   const files = collectAll(join(root, "skills")).filter(
