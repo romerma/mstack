@@ -258,3 +258,4 @@ docs-rewrite	2894b774f2314b02435952531199e19082a9977c	test-verified	.mstack/prog
 docs-rewrite	04e98c51131dff43a52b1c49941ed1965e7a9836	test-verified	.mstack/progress/review_docs-rewrite_r4.md	reviewer	2026-12-06T01:16:21.004Z
 docs-rewrite	38c8bf029874d9a73d475fa3207e7ea7ddfdee9c	verifier-failed	.mstack/progress/review_docs-rewrite_r5.md	reviewer	2026-12-07T13:49:51.256Z
 docs-rewrite	98ff69a4963f07eed23ced166300b433077363d0	verifier-failed	.mstack/progress/review_docs-rewrite_r6.md	reviewer	2026-12-07T14:24:53.421Z
+docs-rewrite	c201c47baa0b39a4e571d0b260916e2be853ceeb	verifier-failed	.mstack/progress/review_docs-rewrite_r7.md	reviewer	2026-12-07T14:55:23.238Z
