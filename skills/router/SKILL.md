@@ -155,9 +155,9 @@ Write it clean as you draft it: do not generate the bad sentence in the first pl
   produced this session.
 - Report what happened. If a test failed, say so and show it. If a step was skipped, say that.
 
-The same rule governs comments in code: write them clean as you go. The case that keeps
-recurring is a script narrating its own phases. Delete it. The assertion or the log line is the
-only documentation it needed.
+The same rule governs comments in code: write them clean as you go. If a script narrates
+its own phases, delete the narration: the assertion or the log line is the only documentation it
+needed.
 
 ## Closing a session
 
