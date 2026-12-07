@@ -5,8 +5,8 @@ description: Cut the tells that make writing read as machine-generated, in repli
 
 # Unslop
 
-Write it clean as you draft it. The cleanup-afterwards pass has been measured to fail, so the
-rule is not "fix the bad sentence", it is **do not generate it**.
+Write it clean as you draft it. The rule is not "fix the bad sentence", it is **do not generate
+it**.
 
 ## Content
 

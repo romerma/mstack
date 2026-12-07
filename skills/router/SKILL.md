@@ -146,8 +146,7 @@ mstack decide --phase <phase> --decision "..." --why "..." --evidence "..." --re
 
 ## Writing the reply
 
-Write it clean as you draft it. The cleanup-afterwards pass does not work, so do not generate
-the bad sentence in the first place.
+Write it clean as you draft it: do not generate the bad sentence in the first place.
 
 - No em dashes. If a sentence needs one, it is two sentences.
 - Terse is not an excuse to drop content. Say the thing, then stop.
