@@ -32,7 +32,7 @@ paths, and it closes these gaps:
 |---|---|
 | six real hooks | a rule written only as prose is advisory: an agent has to choose to obey it |
 | the merge gate as code, exit 0, 1 or 2 | the harness had the policy as prose |
-| `mstack worktree new/list/prune` | the harness had none, and merged worktrees were never cleaned up |
+| `mstack worktree new/list/prune` | the harness had none, and twelve stale worktrees to show for it |
 | the lifecycle in one file, linted against copies | the harness carried six copies |
 | `mstack lint-plugin` over the prose itself | prose has no validation, so a renamed reference reads like a working one |
 | report paths allocated before fan-out | fixed temp paths collide across concurrent runs |

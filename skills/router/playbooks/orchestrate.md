@@ -5,8 +5,9 @@
 A program of work: many changes, several tracks, more than one session.
 
 **Read this first.** Work one agent could finish inside a single session is not a program. The
-ceremony below costs real throughput, so below that line use [feature](feature.md) and move on. Choosing this playbook is a decision worth recording
-with `mstack decide`, including why the simpler route was rejected.
+ceremony below costs real throughput, so below that line use [feature](feature.md) and move on.
+Choosing this playbook is a decision worth recording with `mstack decide`, including why the
+simpler route was rejected.
 
 1. **Frame.** One sentence naming the outcome. Then the tracks: groups of work that do not
    write the same files. A unit is the smallest piece that carries its own test cycle and
