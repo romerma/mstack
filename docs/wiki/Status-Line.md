@@ -3,9 +3,8 @@
 The status line is an optional one-line display in Claude Code's status bar. It exists for one
 signal nothing else can deliver in time: **a verdict going stale**. A ledger row is keyed by
 `(target, sha)`, so a new head commit voids it. The gate catches that, but only when something
-runs the gate, and by then the work has usually moved on. pstack's own shipping playbook
-records what that costs: "twenty-one verdicts went stale this way in one run with no signal
-at all".
+runs the gate, and by then the work has usually moved on. Without a signal, verdicts go stale
+unnoticed, and each one is work that has to be verified again.
 
 For example, with a stale verdict:
 

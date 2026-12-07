@@ -5,10 +5,6 @@ mstack plans it, an agent that cannot approve its own work builds it, and nothin
 done until a check that is code has seen the proof. Everything lives in files in your
 repository, so a crashed session, or you, can always see where things stand.
 
-mstack is built on [pstack](https://github.com/cursor/plugins/tree/main/pstack) by
-[Lauren Tan](https://github.com/poteto) (poteto), MIT. The name keeps her convention:
-`poteto` is `pstack`, so this Claude Code port is `mstack`.
-
 ![A work item's statuses and who acts at each one](docs/wiki/images/flow.svg)
 
 ## Install
@@ -131,11 +127,12 @@ including ways to break the gate on purpose. To contribute, read
 
 ## Credit
 
-mstack is built on [pstack](https://github.com/cursor/plugins/tree/main/pstack) by
-[Lauren Tan](https://github.com/poteto) (MIT, "Copyright (c) 2026 Lauren Tan"); the story is
-[The-Story](docs/wiki/The-Story.md). The intake step and the test-first reference adapt text
-from [mattpocock/skills](https://github.com/mattpocock/skills) and
+The intake step and the test-first reference adapt text from
+[mattpocock/skills](https://github.com/mattpocock/skills) and
 [obra/superpowers](https://github.com/obra/superpowers); their MIT notices ship in `licenses/`.
+
+mstack was inspired by [pstack](https://github.com/cursor/plugins/tree/main/pstack) by
+Lauren Tan (MIT, "Copyright (c) 2026 Lauren Tan").
 
 ## License
 
