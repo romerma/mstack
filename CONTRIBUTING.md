@@ -111,12 +111,10 @@ a copy, and it is the maintainer's step, after the pages and images are reviewed
      Home.md Getting-Started.md How-A-Work-Item-Flows.md Skills-and-Playbooks.md The-Agents.md \
      Gates-and-Hooks.md The-CLI.md State-Files.md Status-Line.md The-Story.md \
      _Sidebar.md _Footer.md
-   sd -F '](../research/pstack-port.md)' '](https://github.com/romerma/mstack/blob/main/docs/research/pstack-port.md)' \
-     The-Story.md
    ```
 
-   The first command leaves `images/<name>.svg` and `../research/...` alone, because its
-   character class cannot match a `/` or a `.`. Then check the images render on the live pages.
+   The command leaves `images/<name>.svg` alone, because its character class cannot match a
+   `/` or a `.`. Then check the images render on the live pages.
 
 6. Commit and push to the wiki's default branch (only that branch goes live):
 
