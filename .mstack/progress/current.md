@@ -7,17 +7,17 @@
 > empty template below.
 
 - **Item:** 114 docs-rewrite (size m, feature playbook, direct path)
-- **Status:** in_progress, round 2. Round 1 (HEAD af88dc2): `gate --full` passed unloaded (the
-  earlier red ran under load); `verify --mutation` from a worktree copy killed (5 draw-images
-  tests fail without the script; the checkout refuses since scripts/ is in the running tree).
-  Panel: reader (Sonnet) and facts (Opus) both CHANGES_REQUESTED, 3 and 5 blocking; ledger row
-  verifier-failed at af88dc2 (--verifier "review panel"); the response row lists what is taken.
-  Next: `mstack:implementer` round 2 on both reports, then a round 2 review (lone or panel), then
-  reviewing -> verifying -> done, then ask the user before publishing the live wiki. Built-in
-  review findings: scratchpad `rev114/simplify.md` and `rev114/security-review.md`. To file
-  after this item: the flaky `tests/run-async.test.ts:163` (R16 async, passed on rerun). This
-  session loaded the marketplace plugin, so the Stop hook runs the cached 0.3.0 CLI and warns;
-  `./bin/mstack gate` is green.
+- **Status:** in_progress, round 5 (2026-12-07). Round 4 review approved at 9bd421e and the item
+  was verifying at 6a00823. The user then asked to remove every pstack reference, keeping one
+  closing README section that says mstack was inspired by pstack. Folded into 114 (decision rows
+  of 2026-12-07: intake, scope, unattributed quotes); criterion 6 lost the "credit in the README
+  opening" clause and criterion 8 (the pstack sweep) was added; status back to in_progress.
+  Round 5 implementer: commits 4277ae0 to 3081478, report `impl_docs-rewrite_r5.md`, suite
+  green. Coordinator read the diff: The-Story attributes gaps to the harness it never had, and
+  CHANGELOG points at the old plugin indirectly (decision row: indirect pointers count); sent
+  back to the same implementer as a follow-up. Next: that follow-up, then a lone review
+  round 5, verify, done, then ask the user before publishing the live wiki. Still to file after
+  this item: the flaky `tests/run-async.test.ts:163`.
 - **Branch:** docs/rewrite-readme-and-wiki
 - **Base:** ccbd575
 - **Worktree:** none
