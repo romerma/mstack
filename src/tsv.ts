@@ -6,8 +6,8 @@ import { UserError } from "./paths.ts";
 
 /**
  * TSV because GitHub renders it as a sortable table, `column -s$'\t' -t` and
- * spreadsheets read it, and a row appends with one command. Taken from pstack's
- * show-me-your-work skill, along with its formula guard.
+ * spreadsheets read it, and a row appends with one command. Cells that a spreadsheet would
+ * read as a formula are guarded.
  */
 
 const FORMULA_LEADERS = new Set(["=", "+", "-", "@"]);

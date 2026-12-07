@@ -178,7 +178,7 @@ test("done without proof is rejected, and prose is not proof", () => {
     // This test used to assert the opposite: that any non-empty closed_by
     // cleared the requirement. It locked in the escape hatch — `--closed-by
     // "I checked it myself"` passed a gate with an empty ledger, which is the
-    // requirement-plus-escape-hatch shape this project criticises pstack for.
+    // requirement-plus-escape-hatch shape this project exists to avoid.
     sb.writeState(state([item({ status: "done", closed_by: "I checked it myself" })]));
     expectFail(gate(sb), /no ledger verdict at all/, "closed_by is a note, not a verdict");
 

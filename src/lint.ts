@@ -9,11 +9,8 @@ import { Report } from "./report.ts";
 /**
  * Validate the prose.
  *
- * pstack ships 125 Markdown files and four test files, all four covering its
- * two TypeScript CLIs. Ninety-eight percent of its behaviour has no validation
- * at all, its own authoring guide asks for a checker, and its own reflect skill
- * says to skip that step if the environment does not ship one. This is that
- * checker.
+ * A plugin made of Markdown has most of its behaviour in prose, and nothing
+ * else validates prose. This is the checker.
  */
 
 /** Front-matter keys Claude Code accepts on a skill. */
@@ -374,10 +371,9 @@ function distance(a: string, b: string): number {
 /**
  * Every `mstack:<name>` reference resolves to a skill or an agent that exists.
  *
- * This is the drift class that catches prose workflows. pstack's mode skill
- * forbids the built-in babysit skill by name while two of its own files
- * instruct you to run it, and nothing in that repository could notice. A
- * reference to a role that was renamed reads exactly like a working one.
+ * This is the drift class that catches prose workflows: one file forbids a
+ * skill by name while two others instruct you to run it, and nothing notices.
+ * A reference to a role that was renamed reads exactly like a working one.
  */
 function lintReferences(
   root: string,

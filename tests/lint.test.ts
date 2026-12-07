@@ -81,8 +81,8 @@ test("a plugin-root CLAUDE.md is not a warning where .mstack/ shows the repo is 
 });
 
 test("a reference to an agent that does not exist is caught", () => {
-  // pstack forbids the built-in babysit skill by name in one file while two of
-  // its own files tell you to run it. Nothing there could notice.
+  // One file forbids a skill by name while two others tell you to run it.
+  // Nothing in a prose workflow could notice.
   const c = copy();
   try {
     const file = join(c.root, "skills", "review", "SKILL.md");

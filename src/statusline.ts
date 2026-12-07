@@ -13,9 +13,8 @@ import { reportKind, roleOf, substantialReports } from "./roles.ts";
  *
  * A ledger row is keyed by `(target, sha)` and a new head SHA voids it. The
  * gate catches that, but only when something runs the gate — by then the work
- * has usually moved on. pstack's own shipping playbook records the cost:
- * "twenty-one verdicts went stale this way in one run with no signal at all".
- * A row that is re-read every turn is where that signal belongs.
+ * has usually moved on, and every verdict that went stale unnoticed is work to
+ * verify again. A row that is re-read every turn is where that signal belongs.
  *
  * Everything else here is context that happens to be free once `.mstack/` is
  * already open.

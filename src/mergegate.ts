@@ -9,9 +9,9 @@ import { UserError, type Store } from "./paths.ts";
  * enxvo carries this policy as prose in a skill and a runbook, which means an
  * agent has to choose to obey it. The policy is good enough to deserve
  * enforcement: UNSTABLE is not green, a completed FAILURE is a stop even when
- * it is infrastructure, and a job that never started is not a failure. pstack
- * adds the half enxvo lacks: green is not safe. Safe is a verdict from someone
- * who did not write the code, recorded against this exact head SHA.
+ * it is infrastructure, and a job that never started is not a failure. Green
+ * is not safe either: safe is a verdict from someone who did not write the
+ * code, recorded against this exact head SHA.
  */
 
 export type Decision = "GO" | "WAIT" | "STOP";

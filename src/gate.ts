@@ -476,8 +476,8 @@ function checkClosedItems(store: Store, state: State, report: Report): void {
   }
   // `closed_by` used to clear this on its own, so any non-empty string closed an
   // item with an empty ledger — `--closed-by "I checked it myself"` passed. That
-  // is the requirement-with-an-escape-hatch shape this project criticises pstack
-  // for, shipped in the check that exists to prevent it.
+  // is the requirement-with-an-escape-hatch shape this project exists to
+  // avoid, shipped in the check that exists to prevent it.
   //
   // The escape hatch belongs in the ledger, where it already exists and is
   // typed: `verifier-blocked` says a check could not be run, keyed to a SHA and

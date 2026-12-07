@@ -7,12 +7,11 @@ import { append, readRecords } from "./tsv.ts";
 /**
  * The verification ledger.
  *
- * This is the piece of pstack that actually gates, because it is code with a
- * typed enum rather than prose asking nicely. Two rules travel with it:
- * CI green is an *input* to a verdict, never a verdict; and a new head SHA
- * voids the row. pstack's own shipping playbook records twenty-one verdicts
- * going stale in a single run with no signal at all, which is what happens when
- * the second rule is left to memory.
+ * This is the piece that actually gates, because it is code with a typed enum
+ * rather than prose asking nicely. Two rules travel with it: CI green is an
+ * *input* to a verdict, never a verdict; and a new head SHA voids the row.
+ * Verdicts going stale with no signal is what happens when the second rule is
+ * left to memory.
  */
 
 export const VERDICTS = [

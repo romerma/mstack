@@ -14,7 +14,7 @@ import { parseState, type Item } from "./state.ts";
 /**
  * Hook handlers.
  *
- * This is the half pstack does not have. Skill content enters the conversation
+ * Skill content enters the conversation
  * once and is never re-read, so anything that must hold for a whole session
  * either lives in a hook or does not hold. Three rules shape every handler
  * below:
