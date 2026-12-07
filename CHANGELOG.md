@@ -519,8 +519,8 @@ Two corrections to what 0.2.0 shipped. No behaviour changed.
 - **0.2.0's entry above claims the alias mechanism "is documented in neither Claude Code's
   skill docs nor this project's research". Only the second half was ever checked.** The first
   is a negative claim about Anthropic's published documentation, written from a session with no
-  access to it. What is established: searching the project's research document of the time for `alias` returned
-  nothing, and the mechanism was worked out here by reading the skill loader in the installed
+  access to it. What is established: searching the project's research document of the time for `alias`
+  returned nothing, and the mechanism was worked out here by reading the skill loader in the installed
   `claude 2.1.241` binary and running its own expressions against this repository's twelve
   skill directories. The v0.2.0 tag message carries the original sentence and is not being
   rewritten; this entry is the correction on record. It is the third time in one episode that
@@ -675,7 +675,8 @@ drifted from their sources.
 - The illustrative fork item was two different items with two different questions across three
   pages, and neither matched the shipped example's ids. The scratch queue now mirrors
   `examples/notes-cli`: same slug, same id, same fork text.
-- A quote about stale verdicts was attributed to the wrong playbook. Fixed in three pages and in both `src/` comments that carried it.
+- A quote about stale verdicts was attributed to the wrong source document. Fixed in three pages
+  and in both `src/` comments that carried it.
 - The shape-check block showed a bare `state.json` where the command prints an absolute path;
   "a parent never sees a subagent's reply body in full" contradicted the sub-agents docs
   (what a parent never sees is the working context); the harness's fast gate finishes in
@@ -734,7 +735,7 @@ pass over the whole plugin. Everything below was reproduced before being fixed.
 - `require_verdict_to_close` did not require a verdict. Any non-empty `closed_by` cleared it, so
   `--closed-by "I checked it myself"` closed an item against an empty ledger, and the shipped
   example taught the shortcut. That is the requirement-with-an-escape-hatch shape this project
-  exists to prevent, shipped inside the check meant to prevent it. The escape hatch now lives
+  exists to avoid, shipped inside the check meant to prevent it. The escape hatch now lives
   where it belongs: `verifier-blocked` in the ledger, typed, keyed to a SHA, carrying its reason.
 - A `verifier-failed` verdict *at the current head* rendered as "verdict stale" — the status line
   saying nobody had verified this, when the verifier had run and failed.
@@ -793,7 +794,7 @@ documentation — which the evidence ladder demands and writing them from knowle
   runs a command. It shipped in the playbook whose job is to *start* an investigation. The linter
   refuses that shape now.
 - "The branch commits, which no longer exist" is false: a squash merge removes them from the
-  trunk only, and they survive on the PR at `refs/pull/<n>/head`. Strengthened in the rewrite.
+  trunk only, and they survive on the PR at `refs/pull/<n>/head`.
 - Grafana and Datadog dashboards both keep dated, attributed version history — the one telemetry
   artifact that reads like a commit, and the page said it did not exist.
 - Datadog keeps metrics 15 months, not weeks; Slack DMs are searchable by the participant; Linear
