@@ -259,3 +259,4 @@ docs-rewrite	04e98c51131dff43a52b1c49941ed1965e7a9836	test-verified	.mstack/prog
 docs-rewrite	38c8bf029874d9a73d475fa3207e7ea7ddfdee9c	verifier-failed	.mstack/progress/review_docs-rewrite_r5.md	reviewer	2026-12-07T13:49:51.256Z
 docs-rewrite	98ff69a4963f07eed23ced166300b433077363d0	verifier-failed	.mstack/progress/review_docs-rewrite_r6.md	reviewer	2026-12-07T14:24:53.421Z
 docs-rewrite	c201c47baa0b39a4e571d0b260916e2be853ceeb	verifier-failed	.mstack/progress/review_docs-rewrite_r7.md	reviewer	2026-12-07T14:55:23.238Z
+docs-rewrite	c0536cb8625c2cbdcb09ee16193320723d30ba62	test-verified	.mstack/progress/review_docs-rewrite_r8.md: b1afad2 drops the frequency claim and keeps the instruction; 66852da meets A10 (--scope project on both commands, per claude --help); link check, lint-plugin, walkthrough 5/5, gate green	reviewer	2026-12-13T08:15:50.372Z
