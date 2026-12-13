@@ -24,9 +24,16 @@
   fail"); verifier-failed at 98ff69a; round 7 to the same implementer (report r7).
   Round 7 (6de5a74). Review round 7: CHANGES_REQUESTED, 1 blocking (router SKILL.md:158, a
   paraphrased pstack frequency claim); reviewer recorded verifier-failed at c201c47. Response
-  row: fix it, the paraphrase hunt stops, residue goes to item 115. Round 8 implementer running.
-  Next: a narrow review round 8, verify, done, then ask the user before publishing the live wiki. Still to file after
-  this item: the flaky `tests/run-async.test.ts:163`.
+  row: fix it, the paraphrase hunt stops, residue goes to item 115. Round 8 (b1afad2), report r8.
+  2026-12-13: the user ruled mstack is installed per project only, never at user scope, and had
+  the user-scope 0.3.0 install and its marketplace removed from this machine until the review-speed
+  program (`~/Desktop/mstack-analisis-velocidad.md`, fast mode as the new default) lands; no plugin
+  is loaded, so roles run as general-purpose agents briefed from `agents/*.md`. Criterion 10 added
+  (decision row of today, intake): install lines take `--scope project`. Round 9 implementer
+  (report `impl_docs-rewrite_r9.md`). Next: the allocated round 8 review over b1afad2 plus round 9,
+  verify, mutation, done, then ask the user before publishing the live wiki. Still to file after
+  this item: the flaky `tests/run-async.test.ts:163`, item 116 project-scope-only (gate fails on a
+  user-scope install), and the review-speed program.
 - **Branch:** docs/rewrite-readme-and-wiki
 - **Base:** ccbd575
 - **Worktree:** none
