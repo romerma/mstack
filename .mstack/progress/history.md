@@ -1909,3 +1909,28 @@ x 1 rep, budget 8 per run) for 26.89 USD. The README has a Benchmark section wit
 
 **Not filed yet.** Reviewer findings beyond the issue inflate rounds at size s, and the main
 session is the largest cost. Both are candidates for the next phase.
+
+## 2026-12-13: item 114 docs-rewrite closed
+
+**What it did.** The README and the 13 wiki pages are rewritten for users: README 142 lines,
+README plus wiki 1,370 (4,431 before). Six SVGs drawn by `scripts/draw-images.mjs`, which
+`--check` compares with the committed files. On 2026-12-07 the user widened it: every pstack
+reference removed, one closing README credit kept. On 2026-12-13: the docs install mstack per
+project only (`--scope project`), never at user scope.
+
+**Rounds.** Nine implementer rounds, eight reviews. Rounds 5 to 7 kept finding borrowed pstack
+claims in shipped skills (a throughput figure, a "measured to fail", a paraphrased frequency); the
+row of 2026-12-07 stopped the paraphrase hunt and sent the residue to item 115. Round 8 (a lone
+review over b1afad2 and round 9's 66852da, no full suite, 10-minute budget, about 2.5 minutes)
+APPROVED, test-verified at c0536cb.
+
+**Closing.**
+- `gate --full` passed both verification commands at 37bff8b, in 26 min 49 s of wall time.
+- Mutation forced: every src/ and tests/ change since the killed run at 9bd421e is a comment.
+- Criterion 9, the live wiki, is not done at close: it waits for the user's yes.
+
+**Also on 2026-12-13.** The user had the user-scope mstack 0.3.0 install, its marketplace, its
+cache and its data folders removed from this machine until the review-speed program lands
+(`~/Desktop/mstack-analisis-velocidad.md`; fast mode as the new default, the user's answer).
+Not filed yet: item 116 project-scope-only (the gate fails on a user-scope install), the
+review-speed program, the flaky `tests/run-async.test.ts:163`.

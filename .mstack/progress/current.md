@@ -6,36 +6,14 @@
 > On close: append the summary to `history.md` and reset this file to the
 > empty template below.
 
-- **Item:** 114 docs-rewrite (size m, feature playbook, direct path)
-- **Status:** in_progress, round 5 (2026-12-07). Round 4 review approved at 9bd421e and the item
-  was verifying at 6a00823. The user then asked to remove every pstack reference, keeping one
-  closing README section that says mstack was inspired by pstack. Folded into 114 (decision rows
-  of 2026-12-07: intake, scope, unattributed quotes); criterion 6 lost the "credit in the README
-  opening" clause and criterion 8 (the pstack sweep) was added; status back to in_progress.
-  Round 5 implementer: commits 4277ae0 to 3081478, report `impl_docs-rewrite_r5.md`, suite
-  green. Coordinator read the diff: The-Story attributes gaps to the harness it never had, and
-  CHANGELOG points at the old plugin indirectly (decision row: indirect pointers count); sent
-  back to the same implementer (e3baf89, bdefa1b). Review round 5: CHANGES_REQUESTED, 3
-  blocking (the twelve-unit figure is pstack's, src/lint.ts:616 lineage, CHANGELOG:796);
-  verifier-failed at 38c8bf0; response row taken; round 6 implementer running (report
-  `impl_docs-rewrite_r6.md`). Filed 115 pstack-mit-notice (pending, fork for the user).
-  Round 6 (bd22d0b to 46780e0; the harness worktree figure restored, row of today). Review
-  round 6: CHANGES_REQUESTED, 1 blocking (skills/unslop/SKILL.md:8, pstack's "measured to
-  fail"); verifier-failed at 98ff69a; round 7 to the same implementer (report r7).
-  Round 7 (6de5a74). Review round 7: CHANGES_REQUESTED, 1 blocking (router SKILL.md:158, a
-  paraphrased pstack frequency claim); reviewer recorded verifier-failed at c201c47. Response
-  row: fix it, the paraphrase hunt stops, residue goes to item 115. Round 8 (b1afad2), report r8.
-  2026-12-13: the user ruled mstack is installed per project only, never at user scope, and had
-  the user-scope 0.3.0 install and its marketplace removed from this machine until the review-speed
-  program (`~/Desktop/mstack-analisis-velocidad.md`, fast mode as the new default) lands; no plugin
-  is loaded, so roles run as general-purpose agents briefed from `agents/*.md`. Criterion 10 added
-  (decision row of today, intake): install lines take `--scope project`. Round 9 implementer
-  (report `impl_docs-rewrite_r9.md`). Next: the allocated round 8 review over b1afad2 plus round 9,
-  verify, mutation, done, then ask the user before publishing the live wiki. Still to file after
-  this item: the flaky `tests/run-async.test.ts:163`, item 116 project-scope-only (gate fails on a
-  user-scope install), and the review-speed program.
+- **Item:** none active. Item 114 docs-rewrite closed 2026-12-13 (history.md); its criterion 9,
+  the live wiki, waits for the user's yes.
+- **Status:** mstack is uninstalled from this machine (user's request, 2026-12-13) until the
+  review-speed program lands; roles run as general-purpose agents briefed from `agents/*.md`.
+  Next: ask about the wiki push and merging the branch, then file item 116 project-scope-only and
+  the review-speed program (fast mode as the new default) through intake.
 - **Branch:** docs/rewrite-readme-and-wiki
-- **Base:** ccbd575
+- **Base:** none
 - **Worktree:** none
 
 ## Plan

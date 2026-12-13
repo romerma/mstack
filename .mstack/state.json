@@ -1802,7 +1802,7 @@
         "the GitHub wiki matches docs/wiki, pages and images, pushed after the user's yes, and the images render on the live pages",
         "\"mstack nunca debe ser instalado de raiz, solo por proyecto\" (user, 2026-12-13): every install command in README.md and docs/wiki/*.md passes --scope project to both claude plugin marketplace add and claude plugin install, the --plugin-dir clone stays as the development path, no page names ~/.claude/settings.json as a place to put mstack, and CHANGELOG records it under Unreleased"
       ],
-      "status": "in_progress",
+      "status": "done",
       "description": "The README (544 lines) and the 13 wiki pages (3,887 lines) are rewritten for users. Behaviour changes only in the new image script; the rest is docs, checked by the link check, the walkthrough test and a facts review.",
       "size": "m",
       "base": "ccbd575f28c12ef6c02096d038749034bd2db7ff",
@@ -1812,7 +1812,8 @@
         "script: node scripts/draw-images.mjs [--check], its exit code and the SVG files in docs/wiki/images/",
         "script: node scripts/check-doc-links.mjs README.md docs/wiki/*.md, its exit code",
         "test: tests/walkthrough.test.ts runs the docs/wiki/Getting-Started.md walkthrough through the real CLI"
-      ]
+      ],
+      "closed_by": "closed without a killed mutation receipt (forced): review round 8 APPROVED (test-verified at c0536cb, reviewer); gate --full passed both verification commands at 37bff8b; mutation forced: every src/ and tests/ change since the mutation-killed run at 9bd421e is a comment (the pstack sweep), which no test can notice, so a rerun would only report survived; criterion 9 (the live wiki) is pushed after the user's yes"
     },
     {
       "id": 115,
