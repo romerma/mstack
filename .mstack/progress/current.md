@@ -6,13 +6,13 @@
 > On close: append the summary to `history.md` and reset this file to the
 > empty template below.
 
-- **Item:** none active. Item 114 docs-rewrite closed 2026-12-13 (history.md); its criterion 9,
-  the live wiki, waits for the user's yes.
+- **Item:** none active. Item 114 docs-rewrite closed 2026-12-13 (history.md); the live wiki is
+  published (71430fe) and main is at its close.
 - **Status:** mstack is uninstalled from this machine (user's request, 2026-12-13) until the
   review-speed program lands; roles run as general-purpose agents briefed from `agents/*.md`.
-  Next: ask about the wiki push and merging the branch, then file item 116 project-scope-only and
-  the review-speed program (fast mode as the new default) through intake.
-- **Branch:** docs/rewrite-readme-and-wiki
+  Next: file item 116 project-scope-only and the review-speed program (fast mode as the new
+  default) through intake.
+- **Branch:** main
 - **Base:** none
 - **Worktree:** none
 
