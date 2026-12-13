@@ -6,9 +6,12 @@ or `node` 22.6 or newer, `git`, and `python3` for the demo project; there is no 
 ## Install
 
 ```bash
-/plugin marketplace add romerma/mstack
-/plugin install mstack@mstack
+claude plugin marketplace add romerma/mstack --scope project
+claude plugin install mstack@mstack --scope project
 ```
+Run these in the repository you want mstack in. mstack is installed per project, never at user
+scope (the default scope of `claude plugin install` is user).
+
 
 Or point Claude Code at a clone: `git clone https://github.com/romerma/mstack.git`, then
 `claude --plugin-dir "$PWD/mstack"`.

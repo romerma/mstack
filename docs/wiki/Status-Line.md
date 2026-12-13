@@ -28,7 +28,7 @@ Opus · feat/export-json · #3 export-json · specifying · unverified · ctx 31
 ## Wiring
 
 Claude Code takes `statusLine` from your settings, not from a plugin. Add this to
-`~/.claude/settings.json` or the project's `.claude/settings.json`:
+the project's `.claude/settings.json`:
 
 ```json
 {

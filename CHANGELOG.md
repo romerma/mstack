@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **The docs install mstack per project** (`--scope project`), never at user scope (item 114).
+  The status line goes in the project's `.claude/settings.json` only.
 - **The README and the wiki are rewritten for users, much shorter, with drawn images** (item 114).
   Six SVGs in `docs/wiki/images/` are drawn by `scripts/draw-images.mjs`, which `--check`
   compares with the committed files. The runtime rationale and the steps to publish the wiki
