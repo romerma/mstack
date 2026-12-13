@@ -1934,3 +1934,10 @@ cache and its data folders removed from this machine until the review-speed prog
 (`~/Desktop/mstack-analisis-velocidad.md`; fast mode as the new default, the user's answer).
 Not filed yet: item 116 project-scope-only (the gate fails on a user-scope install), the
 review-speed program, the flaky `tests/run-async.test.ts:163`.
+
+**Criterion 9, done 2026-12-13 after the user's yes.** main fast-forwarded to 17c608c and pushed.
+The wiki published at 71430fe (master of mstack.wiki): 12 pages and 6 images copied from
+docs/wiki, links rewritten with CONTRIBUTING's `sd` command (no `.md` link left, so item 24's 404
+does not occur here), and Publishing-the-Wiki.md deleted, since it left docs/wiki. Live checks:
+the 6 image URLs return 200 image/svg+xml; Getting-Started shows both install lines with
+`--scope project`; /wiki/Publishing-the-Wiki redirects to the wiki home.
